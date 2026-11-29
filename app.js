@@ -1,0 +1,10 @@
+(() => {
+ const cfg=window.KBEM_CONFIG||{}, ready=cfg.SUPABASE_URL.startsWith("https://")&&cfg.SUPABASE_ANON_KEY.startsWith("ey");
+ const sb=ready?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
+ let lang="fr";
+ document.getElementById("year").textContent=new Date().getFullYear();
+ document.getElementById("langBtn").addEventListener("click",()=>{lang=lang==="fr"?"en":"fr";document.documentElement.lang=lang;document.getElementById("langBtn").textContent=lang==="fr"?"EN":"FR";document.querySelectorAll("[data-fr]").forEach(el=>el.textContent=el.dataset[lang]);});
+ document.getElementById("menuBtn").addEventListener("click",()=>document.getElementById("nav").classList.toggle("open"));
+ async function submitForm(formId,table,statusId){const form=document.getElementById(formId);form.addEventListener("submit",async e=>{e.preventDefault();const status=document.getElementById(statusId);if(!sb){status.textContent="Configuration Supabase requise avant l'envoi.";return;}const data=Object.fromEntries(new FormData(form).entries());try{const {error}=await sb.from(table).insert(data);if(error)throw error;status.textContent=lang==="fr"?"Votre demande a été envoyée. Merci !":"Your request has been sent. Thank you!";form.reset();}catch(err){status.textContent="Erreur : "+err.message;}});}
+ submitForm("contactForm","contact_messages","contactStatus");submitForm("quoteForm","quote_requests","quoteStatus");
+})();
