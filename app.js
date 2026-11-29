@@ -1,5 +1,5 @@
 (() => {
- const cfg=window.KBEM_CONFIG||{}, ready=cfg.SUPABASE_URL.startsWith("https://")&&cfg.SUPABASE_ANON_KEY.startsWith("ey");
+ const cfg=window.KBEM_CONFIG||{}, ready=typeof cfg.SUPABASE_URL==="string"&&cfg.SUPABASE_URL.startsWith("https://")&&typeof cfg.SUPABASE_ANON_KEY==="string"&&(cfg.SUPABASE_ANON_KEY.startsWith("ey")||cfg.SUPABASE_ANON_KEY.startsWith("sb_publishable_"));
  const sb=ready?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
  let lang="fr";
  document.getElementById("year").textContent=new Date().getFullYear();
