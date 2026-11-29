@@ -51,42 +51,30 @@ async function loadServices() {
     `).join("")
     : "Aucun service enregistré.";
 
-  // MODIFIER UN SERVICE
-  document.querySelectorAll("[data-edit]").forEach(button => {
-    button.addEventListener("click", async () => {
-      const id = button.dataset.edit;
-      const service = data.find(x => x.id === id);
+// MODIFIER UN SERVICE
+document.querySelectorAll("[data-edit]").forEach(button => {
+  button.addEventListener("click", () => {
 
-      const title_fr = prompt("Nom du service en français :", service.title_fr || "");
-      if (title_fr === null) return;
+    const id = button.dataset.edit;
+    const service = data.find(x => x.id === id);
 
-      const title_en = prompt("Nom du service en anglais :", service.title_en || "");
-      if (title_en === null) return;
+    $("editServiceId").value = service.id;
+    $("editTitleFr").value = service.title_fr || "";
+    $("editTitleEn").value = service.title_en || "";
+    $("editDescriptionFr").value = service.description_fr || "";
+    $("editDescriptionEn").value = service.description_en || "";
 
-      const description_fr = prompt("Description en français :", service.description_fr || "");
-      if (description_fr === null) return;
+    $("editServiceStatus").textContent = "";
 
-      const description_en = prompt("Description en anglais :", service.description_en || "");
-      if (description_en === null) return;
+    $("editServicePanel").hidden = false;
 
-      const { error } = await sb
-        .from("services")
-        .update({
-          title_fr,
-          title_en,
-          description_fr,
-          description_en
-        })
-        .eq("id", id);
-
-      if (error) {
-        alert("Erreur : " + error.message);
-      } else {
-        alert("Service modifié avec succès !");
-        loadServices();
-      }
+    $("editServicePanel").scrollIntoView({
+      behavior: "smooth",
+      block: "center"
     });
+
   });
+});
 
   // PUBLIER OU DÉPUBLIER
   document.querySelectorAll("[data-toggle]").forEach(button => {
