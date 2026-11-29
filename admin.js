@@ -1,5 +1,5 @@
 (() => {
- const c=window.KBEM_CONFIG||{}, ready=c.SUPABASE_URL.startsWith("https://")&&c.SUPABASE_ANON_KEY.startsWith("ey");
+const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABASE_URL.startsWith("https://")&&typeof c.SUPABASE_ANON_KEY==="string"&&(c.SUPABASE_ANON_KEY.startsWith("ey")||c.SUPABASE_ANON_KEY.startsWith("sb_publishable_"));
  const sb=ready?window.supabase.createClient(c.SUPABASE_URL,c.SUPABASE_ANON_KEY):null;
  const $=id=>document.getElementById(id), status=(id,msg)=>$(id).textContent=msg;
  if(!sb){status("loginStatus","Ajoutez d'abord l'URL et la clé publique Supabase dans config.js.");}
