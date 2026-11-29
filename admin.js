@@ -8,40 +8,122 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
  $("logoutBtn").addEventListener("click",async()=>{await sb.auth.signOut();location.reload();});
  async function count(table,id){const {count,error}=await sb.from(table).select("*",{count:"exact",head:true});$(id).textContent=error?"—":count;}
  async function refresh(){await Promise.all([count("contact_messages","messagesCount"),count("quote_requests","quotesCount"),count("applications","appsCount")]);await loadServices();await loadRecent("contact_messages","messagesList");await loadRecent("quote_requests","quotesList");}
- async function loadServices(){
-  const {data,error}=await sb.from("services")
+async function loadServices() {
+  const { data, error } = await sb
+    .from("services")
     .select("*")
-    .order("created_at",{ascending:false});
+    .order("created_at", { ascending: false });
 
-  if(error){
-    $("servicesList").textContent=error.message;
+  if (error) {
+    $("servicesList").textContent = error.message;
     return;
   }
 
-  $("servicesList").innerHTML=data.length
-    ? data.map(x=>`
+  $("servicesList").innerHTML = data.length
+    ? data.map(x => `
       <div class="list-row">
         <h3>${escapeHtml(x.title_fr || "")}</h3>
+
         <p><strong>English:</strong> ${escapeHtml(x.title_en || "")}</p>
-        <p><strong>Description FR:</strong> ${escapeHtml(x.description_fr || "Non renseignée")}</p>
-        <p><strong>Description EN:</strong> ${escapeHtml(x.description_en || "Not provided")}</p>
+
+        <p><strong>Description FR:</strong>
+          ${escapeHtml(x.description_fr || "Non renseignée")}
+        </p>
+
+        <p><strong>Description EN:</strong>
+          ${escapeHtml(x.description_en || "Not provided")}
+        </p>
+
         <span>${x.is_published ? "Publié" : "Brouillon"}</span>
-        <button data-del="${x.id}" class="delete-btn">Supprimer</button>
+
+        <br><br>
+
+        <button data-edit="${x.id}">Modifier</button>
+
+        <button data-toggle="${x.id}">
+          ${x.is_published ? "Dépublier" : "Publier"}
+        </button>
+
+        <button data-del="${x.id}" class="delete-btn">
+          Supprimer
+        </button>
       </div>
     `).join("")
     : "Aucun service enregistré.";
 
-  document.querySelectorAll("[data-del]").forEach(b=>
-    b.addEventListener("click",async()=>{
-      if(confirm("Supprimer ce service ?")){
-        const {error}=await sb.from("services")
-          .delete().eq("id",b.dataset.del);
+  // MODIFIER UN SERVICE
+  document.querySelectorAll("[data-edit]").forEach(button => {
+    button.addEventListener("click", async () => {
+      const id = button.dataset.edit;
+      const service = data.find(x => x.id === id);
 
-        if(error) alert(error.message);
-        else loadServices();
+      const title_fr = prompt("Nom du service en français :", service.title_fr || "");
+      if (title_fr === null) return;
+
+      const title_en = prompt("Nom du service en anglais :", service.title_en || "");
+      if (title_en === null) return;
+
+      const description_fr = prompt("Description en français :", service.description_fr || "");
+      if (description_fr === null) return;
+
+      const description_en = prompt("Description en anglais :", service.description_en || "");
+      if (description_en === null) return;
+
+      const { error } = await sb
+        .from("services")
+        .update({
+          title_fr,
+          title_en,
+          description_fr,
+          description_en
+        })
+        .eq("id", id);
+
+      if (error) {
+        alert("Erreur : " + error.message);
+      } else {
+        alert("Service modifié avec succès !");
+        loadServices();
       }
-    })
-  );
+    });
+  });
+
+  // PUBLIER OU DÉPUBLIER
+  document.querySelectorAll("[data-toggle]").forEach(button => {
+    button.addEventListener("click", async () => {
+      const service = data.find(x => x.id === button.dataset.toggle);
+
+      const { error } = await sb
+        .from("services")
+        .update({ is_published: !service.is_published })
+        .eq("id", service.id);
+
+      if (error) {
+        alert("Erreur : " + error.message);
+      } else {
+        loadServices();
+      }
+    });
+  });
+
+  // SUPPRIMER UN SERVICE
+  document.querySelectorAll("[data-del]").forEach(button => {
+    button.addEventListener("click", async () => {
+      if (confirm("Voulez-vous vraiment supprimer ce service ?")) {
+        const { error } = await sb
+          .from("services")
+          .delete()
+          .eq("id", button.dataset.del);
+
+        if (error) {
+          alert("Erreur : " + error.message);
+        } else {
+          alert("Service supprimé avec succès !");
+          loadServices();
+        }
+      }
+    });
+  });
 }
  async function loadRecent(table,id){const {data,error}=await sb.from(table).select("*").order("created_at",{ascending:false}).limit(5);$(id).innerHTML=error?escapeHtml(error.message):data.length?data.map(x=>`<div class="list-row"><b>${escapeHtml(x.full_name)}</b><span>${escapeHtml(x.email)}</span><small>${escapeHtml(x.message||x.description||"")}</small></div>`).join(""):"Aucune demande pour le moment.";}
  $("serviceForm").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target);const payload={title_fr:f.get("title_fr"),title_en:f.get("title_en"),description_fr:f.get("description_fr"),description_en:f.get("description_en"),is_published:f.get("is_published")==="on"};const {error}=await sb.from("services").insert(payload);status("serviceStatus",error?error.message:"Service enregistré.");if(!error){e.target.reset();loadServices();}});
