@@ -1,35 +1,146 @@
 (() => {
- const cfg=window.KBEM_CONFIG||{}, ready=typeof cfg.SUPABASE_URL==="string"&&cfg.SUPABASE_URL.startsWith("https://")&&typeof cfg.SUPABASE_ANON_KEY==="string"&&(cfg.SUPABASE_ANON_KEY.startsWith("ey")||cfg.SUPABASE_ANON_KEY.startsWith("sb_publishable_"));
- const sb=ready?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
- let lang="fr";
- document.getElementById("year").textContent=new Date().getFullYear();
- document.getElementById("langBtn").addEventListener("click",()=>{lang=lang==="fr"?"en":"fr";document.documentElement.lang=lang;document.getElementById("langBtn").textContent=lang==="fr"?"EN":"FR";document.querySelectorAll("[data-fr]").forEach(el=>el.textContent=el.dataset[lang]);});
- document.getElementById("menuBtn").addEventListener("click",()=>document.getElementById("nav").classList.toggle("open"));
- async function submitForm(formId,table,statusId){const form=document.getElementById(formId);form.addEventListener("submit",async e=>{e.preventDefault();const status=document.getElementById(statusId);if(!sb){status.textContent="Configuration Supabase requise avant l'envoi.";return;}const data=Object.fromEntries(new FormData(form).entries());try{const {error}=await sb.from(table).insert(data);if(error)throw error;status.textContent=lang==="fr"?"Votre demande a été envoyée. Merci !":"Your request has been sent. Thank you!";form.reset();}catch(err){status.textContent="Erreur : "+err.message;}});}
- submitForm("contactForm","contact_messages","contactStatus");submitForm("quoteForm","quote_requests","quoteStatus");
+  const cfg = window.KBEM_CONFIG || {};
+
+  const ready =
+    typeof cfg.SUPABASE_URL === "string" &&
+    cfg.SUPABASE_URL.startsWith("https://") &&
+    typeof cfg.SUPABASE_ANON_KEY === "string" &&
+    (
+      cfg.SUPABASE_ANON_KEY.startsWith("ey") ||
+      cfg.SUPABASE_ANON_KEY.startsWith("sb_publishable_")
+    );
+
+  const sb = ready
+    ? window.supabase.createClient(
+        cfg.SUPABASE_URL,
+        cfg.SUPABASE_ANON_KEY
+      )
+    : null;
+
+  let lang = "fr";
+
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]);
+  }
+
+  // Année
+  const year = document.getElementById("year");
+  if (year) {
+    year.textContent = new Date().getFullYear();
+  }
+
+  // Changement de langue
+  const langBtn = document.getElementById("langBtn");
+
+  if (langBtn) {
+    langBtn.addEventListener("click", () => {
+      lang = lang === "fr" ? "en" : "fr";
+
+      document.documentElement.lang = lang;
+      langBtn.textContent = lang === "fr" ? "EN" : "FR";
+
+      document.querySelectorAll("[data-fr]").forEach(el => {
+        el.textContent = el.dataset[lang];
+      });
+
+      loadPublicServices();
+    });
+  }
+
+  // Menu mobile
+  const menuBtn = document.getElementById("menuBtn");
+
+  if (menuBtn) {
+    menuBtn.addEventListener("click", () => {
+      document.getElementById("nav").classList.toggle("open");
+    });
+  }
+
+  // Formulaires
+  async function submitForm(formId, table, statusId) {
+    const form = document.getElementById(formId);
+    if (!form) return;
+
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+
+      const status = document.getElementById(statusId);
+
+      if (!sb) {
+        status.textContent = "Configuration Supabase requise avant l'envoi.";
+        return;
+      }
+
+      const data = Object.fromEntries(
+        new FormData(form).entries()
+      );
+
+      try {
+        const { error } = await sb.from(table).insert(data);
+
+        if (error) throw error;
+
+        status.textContent = lang === "fr"
+          ? "Votre demande a été envoyée. Merci !"
+          : "Your request has been sent. Thank you!";
+
+        form.reset();
+
+      } catch (err) {
+        status.textContent = "Erreur : " + err.message;
+      }
+    });
+  }
+
+  submitForm("contactForm", "contact_messages", "contactStatus");
+  submitForm("quoteForm", "quote_requests", "quoteStatus");
+
+  // Chargement dynamique des services depuis Supabase
+  async function loadPublicServices() {
+    const grid = document.getElementById("servicesGrid");
+
+    if (!grid) return;
+
+    if (!sb) {
+      console.error("Configuration Supabase introuvable.");
+      return;
+    }
+
+    const { data, error } = await sb
+      .from("services")
+      .select("title_fr,title_en,description_fr,description_en,is_published,created_at")
+      .eq("is_published", true)
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error("Erreur chargement services :", error);
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      grid.innerHTML = "<p>Aucun service publié pour le moment.</p>";
+      return;
+    }
+
+    grid.innerHTML = data.map(service => `
+      <article class="card">
+        <h3>${escapeHtml(service[`title_${lang}`] || service.title_fr || "")}</h3>
+        <p>${escapeHtml(service[`description_${lang}`] || service.description_fr || "")}</p>
+      </article>
+    `).join("");
+  }
+
+  // Charger les services au démarrage
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", loadPublicServices);
+  } else {
+    loadPublicServices();
+  }
+
 })();
-function escapeHtml(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[char]);
-}
-}
-
-  const grid = document.getElementById("servicesGrid");
-  if (!grid) return;
-
-  const lang = document.documentElement.lang === "en" ? "en" : "fr";
-
-  grid.innerHTML = data.map(service => `
-    <article class="card">
-      <h3>${escapeHtml(service[`title_${lang}`] || service.title_fr || "")}</h3>
-      <p>${escapeHtml(service[`description_${lang}`] || service.description_fr || "")}</p>
-    </article>
-  `).join("");
-}
-
-document.addEventListener("DOMContentLoaded", loadPublicServices);
