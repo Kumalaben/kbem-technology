@@ -118,3 +118,40 @@ document.querySelectorAll("[data-edit]").forEach(button => {
  function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
  sb?.auth.getSession().then(({data})=>{if(data.session)showDashboard(data.session.user);});
 })();
+// ENREGISTRER LES MODIFICATIONS DU SERVICE
+$("editServiceForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const id = $("editServiceId").value;
+
+  const updates = {
+    title_fr: $("editTitleFr").value.trim(),
+    title_en: $("editTitleEn").value.trim(),
+    description_fr: $("editDescriptionFr").value.trim(),
+    description_en: $("editDescriptionEn").value.trim()
+  };
+
+  $("editServiceStatus").textContent = "Enregistrement en cours...";
+
+  const { error } = await sb
+    .from("services")
+    .update(updates)
+    .eq("id", id);
+
+  if (error) {
+    $("editServiceStatus").textContent = "Erreur : " + error.message;
+    return;
+  }
+
+  $("editServiceStatus").textContent = "Modifications enregistrées avec succès !";
+
+  $("editServicePanel").hidden = true;
+
+  await loadServices();
+});
+
+// ANNULER LA MODIFICATION
+$("cancelEdit").addEventListener("click", () => {
+  $("editServicePanel").hidden = true;
+  $("editServiceForm").reset();
+});
