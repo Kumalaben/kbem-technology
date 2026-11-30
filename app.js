@@ -137,6 +137,7 @@
   }
 // CHARGER LES PROJETS PUBLICS
 async function loadPublicProjects() {
+  console.log("CHARGEMENT DES PROJETS KBEM");
   const grid = document.getElementById("projectsGrid");
   const emptyState = document.getElementById("projectsEmptyState");
 
