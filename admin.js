@@ -6,9 +6,36 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
  $("loginForm").addEventListener("submit",async e=>{e.preventDefault();if(!sb)return;const d=Object.fromEntries(new FormData(e.target));const {data,error}=await sb.auth.signInWithPassword({email:d.email,password:d.password});if(error){status("loginStatus",error.message);return;}await showDashboard(data.user);});
  async function showDashboard(user){const {data:profile,error}=await sb.from("profiles").select("full_name,role").eq("id",user.id).single();if(error||!profile||profile.role!=="admin"){await sb.auth.signOut();status("loginStatus","Ce compte ne possède pas le rôle administrateur.");return;} $("loginPanel").hidden=true;$("dashboard").hidden=false;$("welcome").textContent="Connecté : "+(profile.full_name||user.email);await refresh();}
  $("logoutBtn").addEventListener("click",async()=>{await sb.auth.signOut();location.reload();});
+ // CHARGER LES PROJETS
+async function loadProjects() {
+  const { data, error } = await sb
+    .from("projects")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    $("projectsList").textContent = error.message;
+    return;
+  }
+
+  $("projectsList").innerHTML = data.length
+    ? data.map(x => `
+      <div class="list-row">
+        <h3>${escapeHtml(x.title_fr || "")}</h3>
+
+        <p><strong>English:</strong>
+          ${escapeHtml(x.title_en || "")}
+        </p>
+
+        <p>${escapeHtml(x.description_fr || "")}</p>
+
+        <span>${x.is_published ? "Publié" : "Brouillon"}</span>
+      </div>
+    `).join("")
+    : "Aucun projet enregistré.";
+}
  async function count(table,id){const {count,error}=await sb.from(table).select("*",{count:"exact",head:true});$(id).textContent=error?"—":count;}
- async function refresh(){await Promise.all([count("contact_messages","messagesCount"),count("quote_requests","quotesCount"),count("applications","appsCount")]);await loadServices();await loadRecent("contact_messages","messagesList");await loadRecent("quote_requests","quotesList");}
-async function loadServices() {
+ async function refresh(){await Promise.all([count("contact_messages","messagesCount"),count("quote_requests","quotesCount"),count("applications","appsCount")]);await loadServices();await loadProjects();await loadRecent("contact_messages","messagesList");await loadRecent("quote_requests","quotesList");}
   const { data, error } = await sb
     .from("services")
     .select("*")
@@ -115,6 +142,30 @@ document.querySelectorAll("[data-edit]").forEach(button => {
 }
  async function loadRecent(table,id){const {data,error}=await sb.from(table).select("*").order("created_at",{ascending:false}).limit(5);$(id).innerHTML=error?escapeHtml(error.message):data.length?data.map(x=>`<div class="list-row"><b>${escapeHtml(x.full_name)}</b><span>${escapeHtml(x.email)}</span><small>${escapeHtml(x.message||x.description||"")}</small></div>`).join(""):"Aucune demande pour le moment.";}
  $("serviceForm").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target);const payload={title_fr:f.get("title_fr"),title_en:f.get("title_en"),description_fr:f.get("description_fr"),description_en:f.get("description_en"),is_published:f.get("is_published")==="on"};const {error}=await sb.from("services").insert(payload);status("serviceStatus",error?error.message:"Service enregistré.");if(!error){e.target.reset();loadServices();}});
+// ENREGISTRER UN PROJET
+$("projectForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const f = new FormData(e.target);
+
+  const payload = {
+    title_fr: f.get("title_fr"),
+    title_en: f.get("title_en"),
+    description_fr: f.get("description_fr"),
+    description_en: f.get("description_en"),
+    image_url: f.get("image_url"),
+    is_published: f.get("is_published") === "on"
+  };
+
+  const { error } = await sb.from("projects").insert(payload);
+
+  status("projectStatus", error ? error.message : "Projet enregistré avec succès.");
+
+  if (!error) {
+    e.target.reset();
+    await loadProjects();
+  }
+});
  function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
  function showSuccessPopup(message) {
   const overlay = document.createElement("div");
