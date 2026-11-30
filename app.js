@@ -170,6 +170,7 @@ console.log("TITRE À AFFICHER :", data[0].title_fr);
       <p>${escapeHtml(project[`description_${lang}`] || project.description_fr || "")}</p>
     </article>
   `).join("");
+  console.log("HTML DU PROJET :", grid.innerHTML);
 }
   // Charger les services au démarrage
  if (document.readyState === "loading") {
