@@ -116,6 +116,32 @@ document.querySelectorAll("[data-edit]").forEach(button => {
  async function loadRecent(table,id){const {data,error}=await sb.from(table).select("*").order("created_at",{ascending:false}).limit(5);$(id).innerHTML=error?escapeHtml(error.message):data.length?data.map(x=>`<div class="list-row"><b>${escapeHtml(x.full_name)}</b><span>${escapeHtml(x.email)}</span><small>${escapeHtml(x.message||x.description||"")}</small></div>`).join(""):"Aucune demande pour le moment.";}
  $("serviceForm").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target);const payload={title_fr:f.get("title_fr"),title_en:f.get("title_en"),description_fr:f.get("description_fr"),description_en:f.get("description_en"),is_published:f.get("is_published")==="on"};const {error}=await sb.from("services").insert(payload);status("serviceStatus",error?error.message:"Service enregistré.");if(!error){e.target.reset();loadServices();}});
  function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+ function showSuccessPopup(message) {
+  const overlay = document.createElement("div");
+  overlay.className = "success-popup-overlay";
+
+  overlay.innerHTML = `
+    <div class="success-popup">
+      <div class="success-icon">✓</div>
+      <h2>Modification réussie !</h2>
+      <p class="success-popup-message"></p>
+      <button class="success-popup-close">Parfait, merci</button>
+    </div>
+  `;
+
+  overlay.querySelector(".success-popup-message").textContent = message;
+
+  document.body.appendChild(overlay);
+
+  requestAnimationFrame(() => {
+    overlay.classList.add("show");
+  });
+
+  overlay.querySelector(".success-popup-close").addEventListener("click", () => {
+    overlay.classList.remove("show");
+    setTimeout(() => overlay.remove(), 300);
+  });
+}
  // ENREGISTRER LES MODIFICATIONS DU SERVICE
 $("editServiceForm").addEventListener("submit", async event => {
   event.preventDefault();
