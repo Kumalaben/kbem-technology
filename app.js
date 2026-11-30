@@ -111,7 +111,7 @@
       console.error("Configuration Supabase introuvable.");
       return;
     }
-
+console.log("AVANT REQUÊTE SUPABASE");
     const { data, error } = await sb
       .from("services")
       .select("title_fr,title_en,description_fr,description_en,is_published,created_at")
