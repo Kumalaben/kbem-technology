@@ -36,6 +36,7 @@ async function loadProjects() {
 }
  async function count(table,id){const {count,error}=await sb.from(table).select("*",{count:"exact",head:true});$(id).textContent=error?"—":count;}
  async function refresh(){await Promise.all([count("contact_messages","messagesCount"),count("quote_requests","quotesCount"),count("applications","appsCount")]);await loadServices();await loadProjects();await loadRecent("contact_messages","messagesList");await loadRecent("quote_requests","quotesList");}
+ async function loadServices() {
   const { data, error } = await sb
     .from("services")
     .select("*")
