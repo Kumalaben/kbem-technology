@@ -30,6 +30,20 @@ async function loadProjects() {
         <p>${escapeHtml(x.description_fr || "")}</p>
 
         <span>${x.is_published ? "Publié" : "Brouillon"}</span>
+
+        <div class="project-actions">
+          <button class="btn" onclick="editProject('${x.id}')">
+            Modifier
+          </button>
+
+          <button class="btn" onclick="toggleProject('${x.id}', ${x.is_published})">
+            ${x.is_published ? "Dépublier" : "Publier"}
+          </button>
+
+          <button class="btn" onclick="deleteProject('${x.id}')">
+            Supprimer
+          </button>
+        </div>
       </div>
     `).join("")
     : "Aucun projet enregistré.";
