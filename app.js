@@ -148,6 +148,7 @@ async function loadPublicProjects() {
     .select("title_fr,title_en,description_fr,description_en,image_url,is_published,created_at")
     .eq("is_published", true)
     .order("created_at", { ascending: false });
+  console.log("PROJETS RÉCUPÉRÉS :", { data, error });
 
   if (error) {
     console.error("Erreur chargement projets :", error);
