@@ -31,22 +31,79 @@ async function loadProjects() {
 
         <span>${x.is_published ? "Publié" : "Brouillon"}</span>
 
-        <div class="project-actions">
-          <button class="btn" onclick="editProject('${x.id}')">
-            Modifier
-          </button>
+        <br><br>
 
-          <button class="btn" onclick="toggleProject('${x.id}', ${x.is_published})">
-            ${x.is_published ? "Dépublier" : "Publier"}
-          </button>
+        <button data-project-edit="${x.id}">Modifier</button>
 
-          <button class="btn" onclick="deleteProject('${x.id}')">
-            Supprimer
-          </button>
-        </div>
+        <button data-project-toggle="${x.id}">
+          ${x.is_published ? "Dépublier" : "Publier"}
+        </button>
+
+        <button data-project-del="${x.id}" class="delete-btn">
+          Supprimer
+        </button>
       </div>
     `).join("")
     : "Aucun projet enregistré.";
+
+  // MODIFIER UN PROJET
+  document.querySelectorAll("[data-project-edit]").forEach(button => {
+    button.addEventListener("click", () => {
+      const project = data.find(x => x.id === button.dataset.projectEdit);
+
+      $("editProjectId").value = project.id;
+      $("editProjectTitleFr").value = project.title_fr || "";
+      $("editProjectTitleEn").value = project.title_en || "";
+      $("editProjectDescriptionFr").value = project.description_fr || "";
+      $("editProjectDescriptionEn").value = project.description_en || "";
+      $("editProjectImage").value = project.image_url || "";
+
+      $("editProjectStatus").textContent = "";
+      $("editProjectPanel").hidden = false;
+
+      $("editProjectPanel").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
+    });
+  });
+
+  // PUBLIER OU DÉPUBLIER UN PROJET
+  document.querySelectorAll("[data-project-toggle]").forEach(button => {
+    button.addEventListener("click", async () => {
+      const project = data.find(x => x.id === button.dataset.projectToggle);
+
+      const { error } = await sb
+        .from("projects")
+        .update({ is_published: !project.is_published })
+        .eq("id", project.id);
+
+      if (error) {
+        alert("Erreur : " + error.message);
+      } else {
+        await loadProjects();
+      }
+    });
+  });
+
+  // SUPPRIMER UN PROJET
+  document.querySelectorAll("[data-project-del]").forEach(button => {
+    button.addEventListener("click", async () => {
+      if (confirm("Voulez-vous vraiment supprimer ce projet ?")) {
+        const { error } = await sb
+          .from("projects")
+          .delete()
+          .eq("id", button.dataset.projectDel);
+
+        if (error) {
+          alert("Erreur : " + error.message);
+        } else {
+          alert("Projet supprimé avec succès !");
+          await loadProjects();
+        }
+      }
+    });
+  });
 }
  async function count(table,id){const {count,error}=await sb.from(table).select("*",{count:"exact",head:true});$(id).textContent=error?"—":count;}
  async function refresh(){await Promise.all([count("contact_messages","messagesCount"),count("quote_requests","quotesCount"),count("applications","appsCount")]);await loadServices();await loadProjects();await loadRecent("contact_messages","messagesList");await loadRecent("quote_requests","quotesList");}
@@ -245,7 +302,45 @@ $("editServiceForm").addEventListener("submit", async event => {
 
   await loadServices();
 });
+// ENREGISTRER LES MODIFICATIONS DU PROJET
+$("editProjectForm").addEventListener("submit", async event => {
+  event.preventDefault();
 
+  const id = $("editProjectId").value;
+
+  const updates = {
+    title_fr: $("editProjectTitleFr").value.trim(),
+    title_en: $("editProjectTitleEn").value.trim(),
+    description_fr: $("editProjectDescriptionFr").value.trim(),
+    description_en: $("editProjectDescriptionEn").value.trim(),
+    image_url: $("editProjectImage").value.trim()
+  };
+
+  $("editProjectStatus").textContent = "Enregistrement en cours...";
+
+  const { error } = await sb
+    .from("projects")
+    .update(updates)
+    .eq("id", id);
+
+  if (error) {
+    $("editProjectStatus").textContent = "Erreur : " + error.message;
+    return;
+  }
+
+  $("editProjectPanel").hidden = true;
+
+  showSuccessPopup("Les informations du projet ont été mises à jour avec succès.");
+
+  await loadProjects();
+  await loadPublicProjects();
+});
+
+// ANNULER LA MODIFICATION DU PROJET
+$("cancelProjectEdit").addEventListener("click", () => {
+  $("editProjectPanel").hidden = true;
+  $("editProjectForm").reset();
+});
 // ANNULER LA MODIFICATION
 $("cancelEdit").addEventListener("click", () => {
   $("editServicePanel").hidden = true;
