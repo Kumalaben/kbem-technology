@@ -144,7 +144,9 @@ document.querySelectorAll("[data-edit]").forEach(button => {
  async function loadRecent(table,id){const {data,error}=await sb.from(table).select("*").order("created_at",{ascending:false}).limit(5);$(id).innerHTML=error?escapeHtml(error.message):data.length?data.map(x=>`<div class="list-row"><b>${escapeHtml(x.full_name)}</b><span>${escapeHtml(x.email)}</span><small>${escapeHtml(x.message||x.description||"")}</small></div>`).join(""):"Aucune demande pour le moment.";}
  $("serviceForm").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target);const payload={title_fr:f.get("title_fr"),title_en:f.get("title_en"),description_fr:f.get("description_fr"),description_en:f.get("description_en"),is_published:f.get("is_published")==="on"};const {error}=await sb.from("services").insert(payload);status("serviceStatus",error?error.message:"Service enregistré.");if(!error){e.target.reset();loadServices();}});
 // ENREGISTRER UN PROJET
+
 $("projectForm").addEventListener("submit", async e => {
+  alert("FORMULAIRE PROJET DÉCLENCHÉ");
   e.preventDefault();
 
   const f = new FormData(e.target);
