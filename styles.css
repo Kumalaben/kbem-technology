@@ -54,3 +54,6 @@
 .success-popup-close:hover {
   background: #1d4ed8;
 }
+#projectsGrid .card h3 {
+  color: #ffffff;
+}
