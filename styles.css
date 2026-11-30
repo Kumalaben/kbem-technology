@@ -71,9 +71,11 @@
 #projectsGrid .card{
   background:linear-gradient(145deg,#102744,#0a1b31);
   border:1px solid #243b58;
-  border-radius:12px;
-  padding:25px;
-  min-height:180px;
+  border-radius:14px;
+  padding:30px;
+  min-height:260px;
+  width:100%;
+  box-sizing:border-box;
 }
 
 #projectsGrid .card h3{
