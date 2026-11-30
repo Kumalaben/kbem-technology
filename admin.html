@@ -32,4 +32,37 @@
     <p id="editServiceStatus" class="form-status"></p>
 
   </form>
-</div></section></div><div class="admin-columns"><section class="admin-card"><h2>Derniers messages</h2><div id="messagesList">Chargement…</div></section><section class="admin-card"><h2>Dernières demandes de devis</h2><div id="quotesList">Chargement…</div></section></div></section></main><script src="config.js"></script><script src="admin.js"></script></body></html>
+</div></section></div><!-- GESTION DES PROJETS -->
+<div class="admin-columns">
+  <section class="admin-card">
+    <h2>Ajouter un projet</h2>
+
+    <form id="projectForm" class="form">
+
+      <input name="title_fr" placeholder="Titre du projet en français" required>
+
+      <input name="title_en" placeholder="Project title in English">
+
+      <textarea name="description_fr" placeholder="Description du projet en français"></textarea><textarea name="description_en" placeholder="Project description in English"></textarea>
+
+      <input name="image_url" placeholder="URL de l'image du projet">
+
+      <label class="check">
+        <input type="checkbox" name="is_published">
+        Publier immédiatement
+      </label>
+
+      <button class="btn">Enregistrer le projet</button>
+
+      <p class="form-status" id="projectStatus"></p>
+
+    </form>
+  </section>
+  <section class="admin-card">
+    <h2>Projets enregistrés</h2>
+    <div id="projectsList">Chargement...</div>
+  </section>
+
+</div>
+<!-- FIN GESTION DES PROJETS -->
+<div class="admin-columns"><section class="admin-card"><h2>Derniers messages</h2><div id="messagesList">Chargement…</div></section><section class="admin-card"><h2>Dernières demandes de devis</h2><div id="quotesList">Chargement…</div></section></div></section></main><script src="config.js"></script><script src="admin.js"></script></body></html>
