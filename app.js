@@ -127,7 +127,7 @@ console.log("AVANT REQUÊTE SUPABASE");
       grid.innerHTML = "<p>Aucun service publié pour le moment.</p>";
       return;
     }
-
+console.log("APRÈS VÉRIFICATION :", data.length);
     grid.innerHTML = data.map(service => `
       <article class="card">
         <h3>${escapeHtml(service[`title_${lang}`] || service.title_fr || "")}</h3>
