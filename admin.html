@@ -60,7 +60,38 @@
   </section>
   <section class="admin-card">
     <h2>Projets enregistrés</h2>
-    <div id="projectsList">Chargement...</div>
+    <div id="projectsList">Chargement...</div><div id="editProjectPanel" class="admin-card" hidden>
+  <h2>Modifier le projet</h2>
+
+  <form id="editProjectForm" class="form">
+
+    <input type="hidden" id="editProjectId">
+
+    <input id="editProjectTitleFr"
+      placeholder="Titre du projet en français" required>
+
+    <input id="editProjectTitleEn"
+      placeholder="Project title in English">
+
+    <textarea id="editProjectDescriptionFr"
+      placeholder="Description en français"></textarea>
+
+    <textarea id="editProjectDescriptionEn"
+      placeholder="Project description in English"></textarea>
+
+    <input id="editProjectImage"
+      placeholder="URL de l'image du projet">
+
+    <button class="btn">Enregistrer les modifications</button>
+
+    <button type="button" id="cancelProjectEdit" class="btn">
+      Annuler
+    </button>
+
+    <p id="editProjectStatus" class="form-status"></p>
+
+  </form>
+</div>
   </section>
 
 </div>
