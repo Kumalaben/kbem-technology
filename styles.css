@@ -39,3 +39,18 @@
   background: #b91c1c;
   transform: translateY(-2px);
 }
+.success-popup-close {
+  background: #2563eb;
+  color: white;
+  border: none;
+  padding: 13px 28px;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.success-popup-close:hover {
+  background: #1d4ed8;
+}
