@@ -150,6 +150,7 @@ $("projectForm").addEventListener("submit", async e => {
   e.preventDefault();
 
   const f = new FormData(e.target);
+ alert("Titre reçu : " + f.get("title_fr"));
 
   const payload = {
    title: f.get("title_fr"),
