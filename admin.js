@@ -143,7 +143,7 @@ $("editServiceForm").addEventListener("submit", async event => {
 
   $("editServicePanel").hidden = true;
 
-  alert("Modifications enregistrées avec succès !");
+  showSuccessPopup("Les informations du service ont été mises à jour avec succès.");
 
   await loadServices();
 });
