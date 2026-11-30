@@ -158,7 +158,9 @@ $("projectForm").addEventListener("submit", async e => {
     is_published: f.get("is_published") === "on"
   };
 
-  const { error } = await sb.from("projects").insert(payload);
+ console.log("DONNÉES DU PROJET :", payload);
+const { data, error } = await sb.from("projects").insert(payload).select();
+console.log("RÉSULTAT SUPABASE :", { data, error });
 
   status("projectStatus", error ? error.message : "Projet enregistré avec succès.");
 
