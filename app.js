@@ -171,11 +171,14 @@ async function loadPublicProjects() {
   `).join("");
 }
   // Charger les services au démarrage
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", loadPublicServices);
-  } else {
-    loadPublicProjects();
+ if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", () => {
     loadPublicServices();
-  }
+    loadPublicProjects();
+  });
+} else {
+  loadPublicServices();
+  loadPublicProjects();
+}
 
 })();
