@@ -162,7 +162,7 @@ async function loadPublicProjects() {
   }
 
   if (emptyState) emptyState.style.display = "none";
-
+console.log("TITRE À AFFICHER :", data[0].title_fr);
   grid.innerHTML = data.map(project => `
     <article class="card">
       ${project.image_url ? `<img src="${escapeHtml(project.image_url)}" alt="${escapeHtml(project.title_fr || "Projet KBEM")}" style="width:100%;border-radius:10px;">` : ""}
