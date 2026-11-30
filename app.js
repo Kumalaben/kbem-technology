@@ -135,11 +135,45 @@
       </article>
     `).join("");
   }
+// CHARGER LES PROJETS PUBLICS
+async function loadPublicProjects() {
+  const grid = document.getElementById("projectsGrid");
+  const emptyState = document.getElementById("projectsEmptyState");
 
+  if (!grid) return;
+
+  const { data, error } = await sb
+    .from("projects")
+    .select("title_fr,title_en,description_fr,description_en,image_url,is_published,created_at")
+    .eq("is_published", true)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Erreur chargement projets :", error);
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    grid.innerHTML = "";
+    if (emptyState) emptyState.style.display = "block";
+    return;
+  }
+
+  if (emptyState) emptyState.style.display = "none";
+
+  grid.innerHTML = data.map(project => `
+    <article class="card">
+      ${project.image_url ? `<img src="${escapeHtml(project.image_url)}" alt="${escapeHtml(project.title_fr || "Projet KBEM")}" style="width:100%;border-radius:10px;">` : ""}
+      <h3>${escapeHtml(project[`title_${lang}`] || project.title_fr || "")}</h3>
+      <p>${escapeHtml(project[`description_${lang}`] || project.description_fr || "")}</p>
+    </article>
+  `).join("");
+}
   // Charger les services au démarrage
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", loadPublicServices);
   } else {
+    loadPublicProjects();
     loadPublicServices();
   }
 
