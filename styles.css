@@ -397,6 +397,95 @@
     grid-template-columns: 1fr;
   }
 }
+/* ===== KBEM WHY CHOOSE US ===== */
 
+.why-section {
+  background: #fff;
+}
 
+.why-list {
+  max-width: 950px;
+  margin: 35px auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
 
+.why-item {
+  background: #35a9e8;
+  border: 1px solid #35a9e8;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: all .3s ease;
+  box-shadow: 0 8px 25px rgba(7, 19, 38, .08);
+}
+
+.why-item:hover,
+.why-item.active {
+  background: #1677ff;
+  border-color: #1677ff;
+  box-shadow: 0 15px 35px rgba(22, 119, 255, .18);
+}
+
+.why-question {
+  width: 100%;
+  padding: 22px 25px;
+  background: transparent;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.why-icon {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255,255,255,.2);
+  color: #fff;
+  font-size: 21px;
+  transition: transform .3s ease;
+}
+
+.why-answer {
+  display: none;
+  padding: 0 25px 22px;
+}
+
+.why-answer p {
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.8;
+  margin: 0;
+}
+
+.why-item.active .why-answer {
+  display: block;
+}
+
+.why-item.active .why-icon {
+  transform: rotate(45deg);
+  background: #fff;
+  color: #1677ff;
+}
+
+@media(max-width:600px) {
+  .why-question {
+    padding: 18px;
+    font-size: 14px;
+  }
+
+  .why-answer {
+    padding: 0 18px 18px;
+  }
+}
