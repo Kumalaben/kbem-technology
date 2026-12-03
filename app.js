@@ -211,34 +211,6 @@ document.addEventListener("keydown", function(e) {
     document.getElementById("projectLightbox")?.remove();
   }
 });
-/* ===== KBEM PROJECT LIGHTBOX ===== */
 
-#projectLightbox {
-  position: fixed;
-  inset: 0;
-  z-index: 99999;
-  background: rgba(3, 10, 22, 0.95);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 30px;
-}
 
-#projectLightbox img {
-  max-width: 95%;
-  max-height: 90vh;
-  object-fit: contain;
-  border-radius: 12px;
-  box-shadow: 0 0 40px rgba(22, 119, 255, 0.25);
-}
 
-#closeLightbox {
-  position: absolute;
-  top: 20px;
-  right: 30px;
-  background: transparent;
-  border: none;
-  color: white;
-  font-size: 45px;
-  cursor: pointer;
-}
