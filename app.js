@@ -201,9 +201,22 @@ document.addEventListener("click", function(e) {
     const overlay = document.createElement("div");
     overlay.id = "projectLightbox";
 
-   
+  
+    overlay.innerHTML = `
   <button id="closeLightbox">&times;</button>
   <button id="prevProject">&#10094;</button>
+
+  <div class="lightbox-content">
+    <img id="lightboxImage" src="" alt="Projet KBEM">
+
+    <div id="lightboxInfo">
+      <h3 id="lightboxTitle"></h3>
+      <p id="lightboxCounter"></p>
+    </div>
+  </div>
+
+  <button id="nextProject">&#10095;</button>
+`;
 
   <div class="lightbox-content">
     <img id="lightboxImage" src="" alt="Projet KBEM">
