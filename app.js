@@ -165,7 +165,7 @@ async function loadPublicProjects() {
 console.log("TITRE À AFFICHER :", data[0].title_fr);
   grid.innerHTML = data.map(project => `
    <article class="project-card">
-      ${project.image_url ? `<img src="${escapeHtml(project.image_url)}" alt="${escapeHtml(project.title_fr || "Projet KBEM")}" style="width:100%;border-radius:10px;">` : ""}
+     ${project.image_url ? `<img class="project-image" src="${escapeHtml(project.image_url)}" alt="${escapeHtml(project.title_fr || "Projet KBEM")}" style="width:100%;border-radius:10px;cursor:zoom-in;">` : ""}
       <h3>${escapeHtml(project[`title_${lang}`] || project.title_fr || "")}</h3>
       <p>${escapeHtml(project[`description_${lang}`] || project.description_fr || "")}</p>
     </article>
@@ -184,3 +184,61 @@ console.log("TITRE À AFFICHER :", data[0].title_fr);
 }
 
 })();
+// ===== KBEM PROJECT LIGHTBOX =====
+
+document.addEventListener("click", function(e) {
+  if (e.target.classList.contains("project-image")) {
+    const overlay = document.createElement("div");
+
+    overlay.id = "projectLightbox";
+    overlay.innerHTML = `
+      <button id="closeLightbox">&times;</button>
+      <img src="${e.target.src}" alt="Projet KBEM">
+    `;
+
+    document.body.appendChild(overlay);
+
+    overlay.addEventListener("click", function(event) {
+      if (event.target === overlay || event.target.id === "closeLightbox") {
+        overlay.remove();
+      }
+    });
+  }
+});
+
+document.addEventListener("keydown", function(e) {
+  if (e.key === "Escape") {
+    document.getElementById("projectLightbox")?.remove();
+  }
+});
+/* ===== KBEM PROJECT LIGHTBOX ===== */
+
+#projectLightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: rgba(3, 10, 22, 0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+}
+
+#projectLightbox img {
+  max-width: 95%;
+  max-height: 90vh;
+  object-fit: contain;
+  border-radius: 12px;
+  box-shadow: 0 0 40px rgba(22, 119, 255, 0.25);
+}
+
+#closeLightbox {
+  position: absolute;
+  top: 20px;
+  right: 30px;
+  background: transparent;
+  border: none;
+  color: white;
+  font-size: 45px;
+  cursor: pointer;
+}
