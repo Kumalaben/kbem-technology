@@ -164,7 +164,7 @@ async function loadPublicProjects() {
   if (emptyState) emptyState.style.display = "none";
 console.log("TITRE À AFFICHER :", data[0].title_fr);
   grid.innerHTML = data.map(project => `
-    <article class="card">
+   <article class="project-card">
       ${project.image_url ? `<img src="${escapeHtml(project.image_url)}" alt="${escapeHtml(project.title_fr || "Projet KBEM")}" style="width:100%;border-radius:10px;">` : ""}
       <h3>${escapeHtml(project[`title_${lang}`] || project.title_fr || "")}</h3>
       <p>${escapeHtml(project[`description_${lang}`] || project.description_fr || "")}</p>
