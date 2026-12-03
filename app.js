@@ -186,30 +186,86 @@ console.log("TITRE À AFFICHER :", data[0].title_fr);
 })();
 // ===== KBEM PROJECT LIGHTBOX =====
 
-document.addEventListener("click", function(e) {
-  if (e.target.classList.contains("project-image")) {
-    const overlay = document.createElement("div");
+let currentProjectIndex = 0;
 
+document.addEventListener("click", function(e) {
+
+  if (e.target.classList.contains("project-image")) {
+
+    const images = Array.from(
+      document.querySelectorAll("#projectsGrid .project-image")
+    );
+
+    currentProjectIndex = images.indexOf(e.target);
+
+    const overlay = document.createElement("div");
     overlay.id = "projectLightbox";
+
     overlay.innerHTML = `
       <button id="closeLightbox">&times;</button>
-      <img src="${e.target.src}" alt="Projet KBEM">
+      <button id="prevProject">&#10094;</button>
+      <img id="lightboxImage" src="" alt="Projet KBEM">
+      <button id="nextProject">&#10095;</button>
     `;
 
     document.body.appendChild(overlay);
 
+    function showProject(index) {
+      if (index < 0) {
+        currentProjectIndex = images.length - 1;
+      } else if (index >= images.length) {
+        currentProjectIndex = 0;
+      } else {
+        currentProjectIndex = index;
+      }
+
+      const img = images[currentProjectIndex];
+
+      document.getElementById("lightboxImage").src = img.src;
+      document.getElementById("lightboxImage").alt = img.alt;
+    }
+
+    showProject(currentProjectIndex);
+
     overlay.addEventListener("click", function(event) {
-      if (event.target === overlay || event.target.id === "closeLightbox") {
+
+      if (
+        event.target === overlay ||
+        event.target.id === "closeLightbox"
+      ) {
         overlay.remove();
       }
+
+      if (event.target.id === "prevProject") {
+        showProject(currentProjectIndex - 1);
+      }
+
+      if (event.target.id === "nextProject") {
+        showProject(currentProjectIndex + 1);
+      }
+
     });
   }
 });
 
 document.addEventListener("keydown", function(e) {
+
+  const overlay = document.getElementById("projectLightbox");
+
+  if (!overlay) return;
+
   if (e.key === "Escape") {
-    document.getElementById("projectLightbox")?.remove();
+    overlay.remove();
   }
+
+  if (e.key === "ArrowLeft") {
+    document.getElementById("prevProject").click();
+  }
+
+  if (e.key === "ArrowRight") {
+    document.getElementById("nextProject").click();
+  }
+
 });
 
 
