@@ -281,6 +281,25 @@ document.addEventListener("keydown", function(e) {
   }
 
 });
+// ===== KBEM WHY CHOOSE US ACCORDION =====
 
+document.querySelectorAll(".why-question").forEach(button => {
+  button.addEventListener("click", () => {
+
+    const currentItem = button.closest(".why-item");
+    const isAlreadyOpen = currentItem.classList.contains("active");
+
+    // Fermer toutes les cartes
+    document.querySelectorAll(".why-item").forEach(item => {
+      item.classList.remove("active");
+    });
+
+    // Ouvrir la carte sélectionnée si elle était fermée
+    if (!isAlreadyOpen) {
+      currentItem.classList.add("active");
+    }
+
+  });
+});
 
 
