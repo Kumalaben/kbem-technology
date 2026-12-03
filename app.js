@@ -218,17 +218,7 @@ document.addEventListener("click", function(e) {
   <button id="nextProject">&#10095;</button>
 `;
 
-  <div class="lightbox-content">
-    <img id="lightboxImage" src="" alt="Projet KBEM">
-    <div id="lightboxInfo">
-      <h3 id="lightboxTitle"></h3>
-      <p id="lightboxCounter"></p>
-    </div>
-  </div>
-
-  <button id="nextProject">&#10095;</button>
-`;
-
+  
     document.body.appendChild(overlay);
 
     function showProject(index) {
