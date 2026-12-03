@@ -201,12 +201,20 @@ document.addEventListener("click", function(e) {
     const overlay = document.createElement("div");
     overlay.id = "projectLightbox";
 
-    overlay.innerHTML = `
-      <button id="closeLightbox">&times;</button>
-      <button id="prevProject">&#10094;</button>
-      <img id="lightboxImage" src="" alt="Projet KBEM">
-      <button id="nextProject">&#10095;</button>
-    `;
+   
+  <button id="closeLightbox">&times;</button>
+  <button id="prevProject">&#10094;</button>
+
+  <div class="lightbox-content">
+    <img id="lightboxImage" src="" alt="Projet KBEM">
+    <div id="lightboxInfo">
+      <h3 id="lightboxTitle"></h3>
+      <p id="lightboxCounter"></p>
+    </div>
+  </div>
+
+  <button id="nextProject">&#10095;</button>
+`;
 
     document.body.appendChild(overlay);
 
@@ -223,6 +231,9 @@ document.addEventListener("click", function(e) {
 
       document.getElementById("lightboxImage").src = img.src;
       document.getElementById("lightboxImage").alt = img.alt;
+      document.getElementById("lightboxTitle").textContent = img.alt;
+document.getElementById("lightboxCounter").textContent =
+  `${currentProjectIndex + 1} / ${images.length}`;
     }
 
     showProject(currentProjectIndex);
