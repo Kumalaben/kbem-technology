@@ -340,6 +340,46 @@ console.log("RÉSULTAT SUPABASE :", { data, error });
     await loadProjects();
   }
 });
+
+ // ===== ENREGISTRER UN MEMBRE DE L'EQUIPE =====
+
+$("teamForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const payload = {
+    full_name: $("teamFullName").value.trim(),
+    position_fr: $("teamPositionFr").value.trim(),
+    position_en: $("teamPositionEn").value.trim(),
+    bio_fr: $("teamBioFr").value.trim(),
+    bio_en: $("teamBioEn").value.trim(),
+    expertise_fr: $("teamExpertiseFr").value.trim(),
+    expertise_en: $("teamExpertiseEn").value.trim(),
+    photo_url: $("teamPhotoUrl").value.trim(),
+    linkedin_url: $("teamLinkedin").value.trim(),
+    display_order: Number($("teamOrder").value) || 0,
+    is_published: $("teamPublished").checked
+  };
+
+  $("teamStatus").textContent = "Enregistrement en cours...";
+
+  const { error } = await sb
+    .from("team_members")
+    .insert(payload);
+
+  if (error) {
+    $("teamStatus").textContent = "Erreur : " + error.message;
+    return;
+  }
+
+  $("teamStatus").textContent = "Membre enregistré avec succès !";
+
+  $("teamForm").reset();
+
+  $("teamOrder").value = 0;
+
+  await loadTeam();
+});
+
  function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
  function showSuccessPopup(message) {
   const overlay = document.createElement("div");
