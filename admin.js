@@ -105,9 +105,105 @@ async function loadProjects() {
     });
   });
 }
+ 
+// ===== CHARGER LES MEMBRES DE L'EQUIPE =====
+
+async function loadTeam() {
+  const { data, error } = await sb
+    .from("team_members")
+    .select("*")
+    .order("display_order", { ascending: true });
+
+  if (error) {
+    $("teamList").textContent = error.message;
+    return;
+  }
+
+  $("teamList").innerHTML = data.length
+    ? data.map(member => `
+      <div class="list-row">
+        <h3>${escapeHtml(member.full_name || "")}</h3>
+
+        <p><strong>Fonction :</strong>
+          ${escapeHtml(member.position_fr || "")}
+        </p>
+
+        <p><strong>Expertise :</strong>
+          ${escapeHtml(member.expertise_fr || "")}
+        </p>
+
+        <span>${member.is_published ? "Publié" : "Brouillon"}</span>
+
+        <br><br>
+
+        <button data-team-toggle="${member.id}">
+          ${member.is_published ? "Dépublier" : "Publier"}
+        </button>
+
+        <button data-team-del="${member.id}" class="delete-btn">
+          Supprimer
+        </button>
+      </div>
+    `).join("")
+    : "Aucun membre enregistré.";
+
+  // PUBLIER OU DEPUBLIER UN MEMBRE
+  document.querySelectorAll("[data-team-toggle]").forEach(button => {
+    button.addEventListener("click", async () => {
+      const member = data.find(
+        x => String(x.id) === button.dataset.teamToggle
+      );
+
+      const { error } = await sb
+        .from("team_members")
+        .update({ is_published: !member.is_published })
+        .eq("id", member.id);
+
+      if (error) {
+        alert("Erreur : " + error.message);
+      } else {
+        await loadTeam();
+      }
+    });
+  });
+
+  // SUPPRIMER UN MEMBRE
+  document.querySelectorAll("[data-team-del]").forEach(button => {
+    button.addEventListener("click", async () => {
+      if (confirm("Voulez-vous vraiment supprimer ce membre ?")) {
+        const { error } = await sb
+          .from("team_members")
+          .delete()
+          .eq("id", button.dataset.teamDel);
+
+        if (error) {
+          alert("Erreur : " + error.message);
+        } else {
+          alert("Membre supprimé avec succès !");
+          await loadTeam();
+        }
+      }
+    });
+  });
+}
+
  async function count(table,id){const {count,error}=await sb.from(table).select("*",{count:"exact",head:true});$(id).textContent=error?"—":count;}
- async function refresh(){await Promise.all([count("contact_messages","messagesCount"),count("quote_requests","quotesCount"),count("applications","appsCount")]);await loadServices();await loadProjects();await loadRecent("contact_messages","messagesList");await loadRecent("quote_requests","quotesList");}
- async function loadServices() {
+
+async function refresh() {
+  await Promise.all([
+    count("contact_messages", "messagesCount"),
+    count("quote_requests", "quotesCount"),
+    count("applications", "appsCount")
+  ]);
+
+  await loadServices();
+  await loadProjects();
+  await loadTeam();
+
+  await loadRecent("contact_messages", "messagesList");
+  await loadRecent("quote_requests", "quotesList");
+}
+
   const { data, error } = await sb
     .from("services")
     .select("*")
