@@ -236,7 +236,7 @@ async function loadPublicTeam() {
     </article>
   `).join("");
 }
-}
+
   // Charger les contenus publics au démarrage
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", () => {
