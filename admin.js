@@ -136,6 +136,14 @@ async function loadTeam() {
 
         <br><br>
 
+<button data-team-edit="${member.id}">
+  Modifier
+</button>
+
+<button data-team-toggle="${member.id}">
+  ${member.is_published ? "Dépublier" : "Publier"}
+</button>
+
         <button data-team-toggle="${member.id}">
           ${member.is_published ? "Dépublier" : "Publier"}
         </button>
@@ -146,6 +154,38 @@ async function loadTeam() {
       </div>
     `).join("")
     : "Aucun membre enregistré.";
+
+  // MODIFIER UN MEMBRE
+  document.querySelectorAll("[data-team-edit]").forEach(button => {
+    button.addEventListener("click", () => {
+      const member = data.find(
+        x => String(x.id) === button.dataset.teamEdit
+      );
+
+      if (!member) return;
+
+      $("editTeamId").value = member.id;
+      $("editTeamFullName").value = member.full_name || "";
+      $("editTeamPositionFr").value = member.position_fr || "";
+      $("editTeamPositionEn").value = member.position_en || "";
+      $("editTeamBioFr").value = member.bio_fr || "";
+      $("editTeamBioEn").value = member.bio_en || "";
+      $("editTeamExpertiseFr").value = member.expertise_fr || "";
+      $("editTeamExpertiseEn").value = member.expertise_en || "";
+      $("editTeamPhotoUrl").value = member.photo_url || "";
+      $("editTeamLinkedin").value = member.linkedin_url || "";
+      $("editTeamOrder").value = member.display_order || 0;
+      $("editTeamPublished").checked = member.is_published;
+
+      $("editTeamStatus").textContent = "";
+      $("editTeamPanel").hidden = false;
+
+      $("editTeamPanel").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
+    });
+  });
 
   // PUBLIER OU DEPUBLIER UN MEMBRE
   document.querySelectorAll("[data-team-toggle]").forEach(button => {
@@ -380,6 +420,46 @@ $("teamForm").addEventListener("submit", async event => {
   await loadTeam();
 });
 
+ // ===== ENREGISTRER LES MODIFICATIONS DE L'EQUIPE =====
+
+$("editTeamForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const id = $("editTeamId").value;
+
+  const updates = {
+    full_name: $("editTeamFullName").value.trim(),
+    position_fr: $("editTeamPositionFr").value.trim(),
+    position_en: $("editTeamPositionEn").value.trim(),
+    bio_fr: $("editTeamBioFr").value.trim(),
+    bio_en: $("editTeamBioEn").value.trim(),
+    expertise_fr: $("editTeamExpertiseFr").value.trim(),
+    expertise_en: $("editTeamExpertiseEn").value.trim(),
+    photo_url: $("editTeamPhotoUrl").value.trim(),
+    linkedin_url: $("editTeamLinkedin").value.trim(),
+    display_order: Number($("editTeamOrder").value) || 0,
+    is_published: $("editTeamPublished").checked
+  };
+
+  $("editTeamStatus").textContent = "Enregistrement en cours...";
+
+  const { error } = await sb
+    .from("team_members")
+    .update(updates)
+    .eq("id", id);
+
+  if (error) {
+    $("editTeamStatus").textContent = "Erreur : " + error.message;
+    return;
+  }
+
+  $("editTeamPanel").hidden = true;
+
+  showSuccessPopup("Les informations du membre ont été mises à jour avec succès.");
+
+  await loadTeam();
+});
+
  function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
  function showSuccessPopup(message) {
   const overlay = document.createElement("div");
@@ -477,6 +557,15 @@ $("cancelProjectEdit").addEventListener("click", () => {
   $("editProjectPanel").hidden = true;
   $("editProjectForm").reset();
 });
+
+// ANNULER LA MODIFICATION D'UN MEMBRE
+
+$("cancelTeamEdit").addEventListener("click", () => {
+  $("editTeamPanel").hidden = true;
+  $("editTeamForm").reset();
+  $("editTeamStatus").textContent = "";
+});
+
 // ANNULER LA MODIFICATION
 $("cancelEdit").addEventListener("click", () => {
   $("editServicePanel").hidden = true;
