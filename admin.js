@@ -243,7 +243,8 @@ async function refresh() {
   await loadRecent("contact_messages", "messagesList");
   await loadRecent("quote_requests", "quotesList");
 }
-
+// CHARGER LES SERVICES
+async function loadServices() {
   const { data, error } = await sb
     .from("services")
     .select("*")
