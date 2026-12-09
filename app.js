@@ -171,19 +171,85 @@ console.log("TITRE À AFFICHER :", data[0].title_fr);
     </article>
   `).join("");
   console.log("HTML DU PROJET :", grid.innerHTML);
+  // ===== CHARGER LES MEMBRES DE L'EQUIPE =====
+
+async function loadPublicTeam() {
+  console.log("CHARGEMENT DE L'EQUIPE KBEM");
+
+  const grid = document.getElementById("teamGrid");
+
+  if (!grid) return;
+
+  const { data, error } = await sb
+    .from("team_members")
+    .select("full_name,position_fr,position_en,bio_fr,bio_en,expertise_fr,expertise_en,photo_url,linkedin_url,display_order,is_published")
+    .eq("is_published", true)
+    .order("display_order", { ascending: true });
+
+  console.log("MEMBRES RECUPERES :", { data, error });
+
+  if (error) {
+    console.error("Erreur chargement équipe :", error);
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    grid.innerHTML = "";
+    return;
+  }
+
+  grid.innerHTML = data.map(member => `
+    <article class="team-card">
+
+      ${member.photo_url ? `
+        <img class="team-photo"
+             src="${escapeHtml(member.photo_url)}"
+             alt="${escapeHtml(member.full_name)}">
+      ` : ""}
+
+      <div class="team-info">
+
+        <h3>${escapeHtml(member.full_name)}</h3>
+
+        <p class="team-position">
+          ${escapeHtml(member[`position_${lang}`] || member.position_fr || "")}
+        </p>
+
+        <p class="team-bio">
+          ${escapeHtml(member[`bio_${lang}`] || member.bio_fr || "")}
+        </p>
+
+        <p class="team-expertise">
+          ${escapeHtml(member[`expertise_${lang}`] || member.expertise_fr || "")}
+        </p>
+
+        ${member.linkedin_url ? `
+          <a class="team-linkedin"
+             href="${escapeHtml(member.linkedin_url)}"
+             target="_blank"
+             rel="noopener noreferrer">
+            LinkedIn
+          </a>
+        ` : ""}
+
+      </div>
+    </article>
+  `).join("");
 }
-  // Charger les services au démarrage
- if (document.readyState === "loading") {
+}
+  // Charger les contenus publics au démarrage
+if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", () => {
     loadPublicServices();
     loadPublicProjects();
+    loadPublicTeam();
   });
 } else {
   loadPublicServices();
   loadPublicProjects();
+  loadPublicTeam();
 }
-
-})();
+  })();
 // ===== KBEM PROJECT LIGHTBOX =====
 
 let currentProjectIndex = 0;
