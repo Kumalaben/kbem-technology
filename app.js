@@ -171,6 +171,7 @@ console.log("TITRE À AFFICHER :", data[0].title_fr);
     </article>
   `).join("");
   console.log("HTML DU PROJET :", grid.innerHTML);
+  }
   // ===== CHARGER LES MEMBRES DE L'EQUIPE =====
 
 async function loadPublicTeam() {
