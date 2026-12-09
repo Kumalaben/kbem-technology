@@ -18,29 +18,44 @@
   color: white;
 }
 
-.list-row button[data-edit] {
+/* MODIFIER */
+.list-row button[data-edit],
+.list-row button[data-team-edit],
+.list-row button[data-project-edit] {
   background: #2563eb;
 }
 
-.list-row button[data-edit]:hover {
+.list-row button[data-edit]:hover,
+.list-row button[data-team-edit]:hover,
+.list-row button[data-project-edit]:hover {
   background: #1d4ed8;
   transform: translateY(-2px);
 }
 
-.list-row button[data-toggle] {
+/* PUBLIER / DEPUBLIER */
+.list-row button[data-toggle],
+.list-row button[data-team-toggle],
+.list-row button[data-project-toggle] {
   background: #059669;
 }
 
-.list-row button[data-toggle]:hover {
+.list-row button[data-toggle]:hover,
+.list-row button[data-team-toggle]:hover,
+.list-row button[data-project-toggle]:hover {
   background: #047857;
   transform: translateY(-2px);
 }
 
-.list-row button[data-del] {
+/* SUPPRIMER */
+.list-row button[data-del],
+.list-row button[data-team-del],
+.list-row button[data-project-del] {
   background: #dc2626;
 }
 
-.list-row button[data-del]:hover {
+.list-row button[data-del]:hover,
+.list-row button[data-team-del]:hover,
+.list-row button[data-project-del]:hover {
   background: #b91c1c;
   transform: translateY(-2px);
 }
