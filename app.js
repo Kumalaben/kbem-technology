@@ -238,18 +238,18 @@ async function loadPublicTeam() {
 }
 
   // Charger les contenus publics au démarrage
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", () => {
-    loadPublicServices();
-    loadPublicProjects();
-    loadPublicTeam();
-  });
-} else {
+function initPublicContent() {
   loadPublicServices();
   loadPublicProjects();
   loadPublicTeam();
 }
-  })();
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initPublicContent);
+} else {
+  initPublicContent();
+}
+})();
 // ===== KBEM PROJECT LIGHTBOX =====
 
 let currentProjectIndex = 0;
