@@ -96,4 +96,73 @@
 
 </div>
 <!-- FIN GESTION DES PROJETS -->
+  
+<!-- ===== GESTION DE L'EQUIPE KBEM ===== -->
+
+<section class="admin-card">
+  <h2>Gestion de l'équipe</h2>
+
+  <form id="teamForm" class="form">
+
+    <h3>Informations générales</h3>
+
+    <input id="teamFullName"
+      placeholder="Nom complet du membre" required>
+
+    <input id="teamPositionFr"
+      placeholder="Fonction en français">
+
+    <input id="teamPositionEn"
+      placeholder="Position in English">
+
+    <h3>Biographie</h3>
+
+    <textarea id="teamBioFr"
+      placeholder="Biographie en français"></textarea>
+
+    <textarea id="teamBioEn"
+      placeholder="Biography in English"></textarea>
+
+    <h3>Expertise</h3>
+
+    <textarea id="teamExpertiseFr"
+      placeholder="Domaines d'expertise en français"></textarea>
+
+    <textarea id="teamExpertiseEn"
+      placeholder="Areas of expertise in English"></textarea>
+
+    <h3>Photo et contact</h3>
+
+    <input id="teamPhotoUrl"
+      placeholder="URL de la photo du membre">
+
+    <input id="teamLinkedin"
+      placeholder="Lien du profil LinkedIn">
+
+    <input id="teamOrder"
+      type="number"
+      placeholder="Ordre d'affichage"
+      value="0">
+
+    <label>
+      <input type="checkbox" id="teamPublished">
+      Publier ce membre sur le site
+    </label>
+
+    <button type="submit" class="btn">
+      Ajouter le membre
+    </button>
+
+    <p id="teamStatus" class="form-status"></p>
+
+  </form>
+</section>
+
+<section class="admin-card">
+  <h2>Membres de l'équipe enregistrés</h2>
+  <div id="teamList">Chargement...</div>
+</section>
+
+<!-- ===== FIN GESTION DE L'EQUIPE ===== -->
+
 <div class="admin-columns"><section class="admin-card"><h2>Derniers messages</h2><div id="messagesList">Chargement…</div></section><section class="admin-card"><h2>Dernières demandes de devis</h2><div id="quotesList">Chargement…</div></section></div></section></main><script src="config.js"></script><script src="admin.js"></script></body></html>
