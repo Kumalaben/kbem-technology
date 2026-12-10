@@ -239,6 +239,49 @@ async function loadPublicTeam() {
   `).join("");
 }
 
+  // ===== CHARGER LES VALEURS ET OBJECTIFS =====
+
+async function loadPublicAboutItems() {
+  if (!sb) return;
+
+  const { data, error } = await sb
+    .from("about_items")
+    .select("*")
+    .eq("is_published", true)
+    .order("display_order", { ascending: true });
+
+  if (error) {
+    console.error("Erreur chargement valeurs et objectifs :", error);
+    return;
+  }
+
+  const valuesGrid = document.getElementById("valuesGrid");
+  const objectivesGrid = document.getElementById("objectivesGrid");
+
+  if (valuesGrid) {
+    const values = data.filter(item => item.category === "value");
+
+    valuesGrid.innerHTML = values.map((item, index) => `
+      <article class="value-card">
+        <span class="value-number">${String(index + 1).padStart(2, "0")}</span>
+        <h3>${escapeHtml(item[`title_${lang}`] || item.title_fr || "")}</h3>
+        <p>${escapeHtml(item[`description_${lang}`] || item.description_fr || "")}</p>
+      </article>
+    `).join("");
+  }
+
+  if (objectivesGrid) {
+    const objectives = data.filter(item => item.category === "objective");
+
+    objectivesGrid.innerHTML = objectives.map((item, index) => `
+      <article class="objective-card">
+        <span>${String(index + 1).padStart(2, "0")}</span>
+        <h3>${escapeHtml(item[`title_${lang}`] || item.title_fr || "")}</h3>
+        <p>${escapeHtml(item[`description_${lang}`] || item.description_fr || "")}</p>
+      </article>
+    `).join("");
+  }
+}
   // Charger les contenus publics au démarrage
 function initPublicContent() {
   loadPublicServices();
@@ -351,23 +394,20 @@ document.addEventListener("keydown", function(e) {
 });
 // ===== KBEM WHY CHOOSE US ACCORDION =====
 
-document.querySelectorAll(".why-question").forEach(button => {
-  button.addEventListener("click", () => {
+document.addEventListener("click", event => {
+  const button = event.target.closest(".why-question");
+  if (!button) return;
 
-    const currentItem = button.closest(".why-item");
-    const isAlreadyOpen = currentItem.classList.contains("active");
+  const currentItem = button.closest(".why-item");
+  if (!currentItem) return;
 
-    // Fermer toutes les cartes
-    document.querySelectorAll(".why-item").forEach(item => {
-      item.classList.remove("active");
-    });
+  const isAlreadyOpen = currentItem.classList.contains("active");
 
-    // Ouvrir la carte sélectionnée si elle était fermée
-    if (!isAlreadyOpen) {
-      currentItem.classList.add("active");
-    }
-
+  document.querySelectorAll(".why-item").forEach(item => {
+    item.classList.remove("active");
   });
+
+  if (!isAlreadyOpen) {
+    currentItem.classList.add("active");
+  }
 });
-
-
