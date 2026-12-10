@@ -201,9 +201,18 @@
 
     <textarea id="editTeamExpertiseEn"
       placeholder="Expertise in English"></textarea>
+<label for="editTeamPhotoFile">Remplacer la photo du membre</label>
 
-    <input id="editTeamPhotoUrl"
-      placeholder="URL de la photo">
+<input
+  type="file"
+  id="editTeamPhotoFile"
+  accept="image/*"
+>
+
+<input
+  type="hidden"
+  id="editTeamPhotoUrl"
+>
 
     <input id="editTeamLinkedin"
       placeholder="Lien LinkedIn">
