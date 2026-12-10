@@ -593,18 +593,47 @@ $("editServiceForm").addEventListener("submit", async event => {
 
   await loadServices();
 });
+
 // ENREGISTRER LES MODIFICATIONS DU PROJET
 $("editProjectForm").addEventListener("submit", async event => {
   event.preventDefault();
 
   const id = $("editProjectId").value;
 
+  // CONSERVATION DE L'ANCIENNE PHOTO
+  let imageUrl = $("editProjectImage").value.trim();
+
+  // NOUVELLE PHOTO SELECTIONNEE
+  const photoFile = $("editProjectImageFile").files[0];
+
+  if (photoFile) {
+    $("editProjectStatus").textContent = "Envoi de la nouvelle photo en cours...";
+
+    const fileName = `projects/${Date.now()}-${photoFile.name.replace(/[^\w.-]/g, "_")}`;
+
+    const { error: uploadError } = await sb.storage
+      .from("imageProjet")
+      .upload(fileName, photoFile);
+
+    if (uploadError) {
+      $("editProjectStatus").textContent = "Erreur photo : " + uploadError.message;
+      return;
+    }
+
+    const { data: publicData } = sb.storage
+      .from("imageProjet")
+      .getPublicUrl(fileName);
+
+    imageUrl = publicData.publicUrl;
+  }
+
   const updates = {
+    title: $("editProjectTitleFr").value.trim(),
     title_fr: $("editProjectTitleFr").value.trim(),
     title_en: $("editProjectTitleEn").value.trim(),
     description_fr: $("editProjectDescriptionFr").value.trim(),
     description_en: $("editProjectDescriptionEn").value.trim(),
-    image_url: $("editProjectImage").value.trim()
+    image_url: imageUrl
   };
 
   $("editProjectStatus").textContent = "Enregistrement en cours...";
