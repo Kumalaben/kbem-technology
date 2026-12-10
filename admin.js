@@ -384,7 +384,30 @@ console.log("RÉSULTAT SUPABASE :", { data, error });
 
 $("teamForm").addEventListener("submit", async event => {
   event.preventDefault();
+// TELEVERSEMENT DE LA PHOTO
+const photoFile = $("teamPhotoFile").files[0];
+let photoUrl = $("teamPhotoUrl").value.trim();
 
+if (photoFile) {
+  $("teamStatus").textContent = "Envoi de la photo en cours...";
+
+  const fileName = `team/${Date.now()}-${photoFile.name.replace(/[^\w.-]/g, "_")}`;
+
+  const { error: uploadError } = await sb.storage
+    .from("team-photos")
+    .upload(fileName, photoFile);
+
+  if (uploadError) {
+    $("teamStatus").textContent = "Erreur photo : " + uploadError.message;
+    return;
+  }
+
+  const { data: publicData } = sb.storage
+    .from("team-photos")
+    .getPublicUrl(fileName);
+
+  photoUrl = publicData.publicUrl;
+}
   const payload = {
     full_name: $("teamFullName").value.trim(),
     position_fr: $("teamPositionFr").value.trim(),
@@ -393,7 +416,7 @@ $("teamForm").addEventListener("submit", async event => {
     bio_en: $("teamBioEn").value.trim(),
     expertise_fr: $("teamExpertiseFr").value.trim(),
     expertise_en: $("teamExpertiseEn").value.trim(),
-    photo_url: $("teamPhotoUrl").value.trim(),
+  photo_url: photoUrl,
     linkedin_url: $("teamLinkedin").value.trim(),
     display_order: Number($("teamOrder").value) || 0,
     is_published: $("teamPublished").checked
