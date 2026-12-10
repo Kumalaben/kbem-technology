@@ -144,9 +144,7 @@ async function loadTeam() {
   ${member.is_published ? "Dépublier" : "Publier"}
 </button>
 
-        <button data-team-toggle="${member.id}">
-          ${member.is_published ? "Dépublier" : "Publier"}
-        </button>
+       
 
         <button data-team-del="${member.id}" class="delete-btn">
           Supprimer
