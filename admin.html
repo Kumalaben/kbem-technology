@@ -82,8 +82,18 @@
     <textarea id="editProjectDescriptionEn"
       placeholder="Project description in English"></textarea>
 
-    <input id="editProjectImage"
-      placeholder="URL de l'image du projet">
+    <label for="editProjectImageFile">Remplacer la photo du projet</label>
+
+<input
+  type="file"
+  id="editProjectImageFile"
+  accept="image/*"
+>
+
+<input
+  type="hidden"
+  id="editProjectImage"
+>
 
     <button class="btn">Enregistrer les modifications</button>
 
