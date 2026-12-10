@@ -600,3 +600,67 @@
     height: 260px;
   }
 }
+
+
+/* ===== PARCOURS PROFESSIONNEL DE L'EQUIPE ===== */
+
+.team-journey-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 18px;
+  padding: 12px 16px;
+  border: 1px solid var(--cyan);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--cyan);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.team-journey-toggle:hover {
+  background: var(--cyan);
+  color: var(--navy);
+}
+
+.team-journey-arrow {
+  font-size: 22px;
+  transition: transform 0.3s ease;
+}
+
+.team-journey-content {
+  margin-top: 16px;
+  padding: 18px;
+  border-left: 3px solid var(--cyan);
+  border-radius: 0 8px 8px 0;
+  background: rgba(53, 197, 255, 0.06);
+  animation: teamJourneyAppear 0.3s ease;
+}
+
+.team-journey-content[hidden] {
+  display: none;
+}
+
+.team-journey-content h4 {
+  margin: 14px 0 8px;
+  color: var(--cyan);
+}
+
+.team-journey-content p {
+  color: var(--muted);
+  line-height: 1.7;
+  white-space: pre-line;
+}
+
+@keyframes teamJourneyAppear {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
