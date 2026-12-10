@@ -179,12 +179,12 @@ console.log("TITRE À AFFICHER :", data[0].title_fr);
   }
   // ===== CHARGER LES MEMBRES DE L'EQUIPE =====
 
+
 async function loadPublicTeam() {
   console.log("CHARGEMENT DE L'EQUIPE KBEM");
 
   const grid = document.getElementById("teamGrid");
-
-  if (!grid) return;
+  if (!grid || !sb) return;
 
   const { data, error } = await sb
     .from("team_members")
@@ -204,7 +204,7 @@ async function loadPublicTeam() {
     return;
   }
 
-  grid.innerHTML = data.map(member => `
+  grid.innerHTML = data.map((member, index) => `
     <article class="team-card">
 
       ${member.photo_url ? `
@@ -214,35 +214,65 @@ async function loadPublicTeam() {
       ` : ""}
 
       <div class="team-info">
-
         <h3>${escapeHtml(member.full_name)}</h3>
 
         <p class="team-position">
           ${escapeHtml(member[`position_${lang}`] || member.position_fr || "")}
         </p>
 
-        <p class="team-bio">
-          ${escapeHtml(member[`bio_${lang}`] || member.bio_fr || "")}
-        </p>
+        <button type="button"
+                class="team-journey-toggle"
+                aria-expanded="false"
+                data-team-index="${index}">
+          <span>${lang === "fr" ? "Voir le parcours" : "View profile"}</span>
+          <span class="team-journey-arrow">⌄</span>
+        </button>
 
-        <p class="team-expertise">
-          ${escapeHtml(member[`expertise_${lang}`] || member.expertise_fr || "")}
-        </p>
+        <div class="team-journey-content" hidden>
+          <h4>${lang === "fr" ? "Parcours professionnel" : "Professional background"}</h4>
+          <p>${escapeHtml(member[`bio_${lang}`] || member.bio_fr || "")}</p>
 
-        ${member.linkedin_url ? `
-          <a class="team-linkedin"
-             href="${escapeHtml(member.linkedin_url)}"
-             target="_blank"
-             rel="noopener noreferrer">
-            LinkedIn
-          </a>
-        ` : ""}
+          <h4>${lang === "fr" ? "Domaines d'expertise" : "Areas of expertise"}</h4>
+          <p>${escapeHtml(member[`expertise_${lang}`] || member.expertise_fr || "")}</p>
 
+          ${member.linkedin_url ? `
+            <a class="team-linkedin"
+               href="${escapeHtml(member.linkedin_url)}"
+               target="_blank"
+               rel="noopener noreferrer">LinkedIn</a>
+          ` : ""}
+        </div>
       </div>
     </article>
   `).join("");
 }
 
+
+// OUVRIR / FERMER LE PARCOURS D'UN MEMBRE
+document.addEventListener("click", event => {
+  const button = event.target.closest(".team-journey-toggle");
+  if (!button) return;
+
+  const content = button.nextElementSibling;
+  if (!content) return;
+
+  const isOpen = button.getAttribute("aria-expanded") === "true";
+
+  content.hidden = isOpen;
+  button.setAttribute("aria-expanded", String(!isOpen));
+
+  button.querySelector("span:first-child").textContent =
+    isOpen
+      ? (lang === "fr" ? "Voir le parcours" : "View profile")
+      : (lang === "fr" ? "Fermer le parcours" : "Close profile");
+
+  button.querySelector(".team-journey-arrow").textContent =
+    isOpen ? "⌄" : "⌃";
+});
+
+
+
+  
   // ===== CHARGER LES VALEURS ET OBJECTIFS =====
 
 async function loadPublicAboutItems() {
