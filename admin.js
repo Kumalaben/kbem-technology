@@ -409,7 +409,62 @@ $("projectForm").addEventListener("submit", async e => {
   }
 });
 
+// ===== GESTION DE LA PRESENTATION =====
 
+async function loadAboutSection() {
+  const key = $("aboutSectionKey").value;
+
+  $("aboutSectionsStatus").textContent = "Chargement...";
+
+  const { data, error } = await sb
+    .from("about_sections")
+    .select("*")
+    .eq("section_key", key)
+    .single();
+
+  if (error) {
+    $("aboutSectionsStatus").textContent = "Erreur : " + error.message;
+    return;
+  }
+
+  $("aboutTitleFr").value = data.title_fr || "";
+  $("aboutTitleEn").value = data.title_en || "";
+  $("aboutContentFr").value = data.content_fr || "";
+  $("aboutContentEn").value = data.content_en || "";
+
+  $("aboutSectionsStatus").textContent = "";
+}
+
+$("aboutSectionKey").addEventListener("change", loadAboutSection);
+
+$("aboutSectionsForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const key = $("aboutSectionKey").value;
+
+  const updates = {
+    title_fr: $("aboutTitleFr").value.trim(),
+    title_en: $("aboutTitleEn").value.trim(),
+    content_fr: $("aboutContentFr").value.trim(),
+    content_en: $("aboutContentEn").value.trim()
+  };
+
+  $("aboutSectionsStatus").textContent = "Enregistrement en cours...";
+
+  const { error } = await sb
+    .from("about_sections")
+    .update(updates)
+    .eq("section_key", key);
+
+  if (error) {
+    $("aboutSectionsStatus").textContent = "Erreur : " + error.message;
+    return;
+  }
+
+  $("aboutSectionsStatus").textContent = "Section mise à jour avec succès !";
+});
+
+loadAboutSection();
  // ===== ENREGISTRER UN MEMBRE DE L'EQUIPE =====
 
 $("teamForm").addEventListener("submit", async event => {
@@ -472,7 +527,7 @@ if (photoFile) {
   await loadTeam();
 });
 
- photo_url: $("editTeamPhotoUrl").value.trim(),
+
 
 $("editTeamForm").addEventListener("submit", async event => {
   event.preventDefault();
