@@ -45,7 +45,10 @@
 
       <textarea name="description_fr" placeholder="Description du projet en français"></textarea><textarea name="description_en" placeholder="Project description in English"></textarea>
 
-      <input name="image_url" placeholder="URL de l'image du projet">
+      <label for="projectImageFile">Photo du projet</label>
+<input type="file" id="projectImageFile" accept="image/*">
+
+<input type="hidden" name="image_url" id="projectImageUrl">
 
       <label class="check">
         <input type="checkbox" name="is_published">
