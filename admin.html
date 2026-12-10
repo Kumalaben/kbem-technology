@@ -34,6 +34,36 @@
   </form>
 </div></section></div><!-- GESTION DES PROJETS -->
 <div class="admin-columns">
+<section class="admin-card">
+  <h2>Gestion : Pourquoi nous choisir</h2>
+
+  <form id="whyChooseForm" class="form">
+    <input type="hidden" id="whyChooseId">
+
+    <h3>Français</h3>
+    <input id="whyTitleFr" placeholder="Titre en français" required>
+    <textarea id="whyDescriptionFr" placeholder="Description en français"></textarea>
+
+    <h3>English</h3>
+    <input id="whyTitleEn" placeholder="Title in English" required>
+    <textarea id="whyDescriptionEn" placeholder="Description in English"></textarea>
+
+    <label>Ordre d'affichage</label>
+    <input type="number" id="whyOrder" value="0">
+
+    <label>
+      <input type="checkbox" id="whyPublished" checked>
+      Publier cet élément
+    </label>
+
+    <button type="submit" class="btn">Enregistrer</button>
+    <p id="whyStatus" class="form-status"></p>
+  </form>
+
+  <h3>Raisons enregistrées</h3>
+  <div id="whyChooseList">Chargement...</div>
+</section>
+  
   <section class="admin-card">
     <h2>Ajouter un projet</h2>
 
