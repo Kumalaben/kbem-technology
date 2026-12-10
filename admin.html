@@ -133,8 +133,18 @@
 
     <h3>Photo et contact</h3>
 
-    <input id="teamPhotoUrl"
-      placeholder="URL de la photo du membre">
+   <label for="teamPhotoFile">Photo du membre</label>
+
+<input
+  type="file"
+  id="teamPhotoFile"
+  accept="image/*"
+>
+
+<input
+  type="hidden"
+  id="teamPhotoUrl"
+>
 
     <input id="teamLinkedin"
       placeholder="Lien du profil LinkedIn">
