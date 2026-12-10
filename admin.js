@@ -596,12 +596,138 @@ $("aboutItemsList").addEventListener("click", async event => {
     await loadAboutItems();
   }
 });
+// ===== GESTION DE POURQUOI NOUS CHOISIR =====
 
+async function loadWhyChooseUs() {
+  const list = $("whyChooseList");
+  list.textContent = "Chargement...";
+
+  const { data, error } = await sb
+    .from("why_choose_us")
+    .select("*")
+    .order("display_order", { ascending: true });
+
+  if (error) {
+    list.textContent = "Erreur : " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    list.textContent = "Aucune raison enregistrée.";
+    return;
+  }
+
+  list.innerHTML = data.map(item => `
+    <div class="admin-list-item">
+      <h3>${escapeHtml(item.title_fr)}</h3>
+      <p>${item.is_published ? "Publié" : "Non publié"}</p>
+      <button type="button" data-why-edit="${item.id}">Modifier</button>
+      <button type="button" data-why-delete="${item.id}">Supprimer</button>
+    </div>
+  `).join("");
+}
+
+loadWhyChooseUs();
+ // AJOUTER OU MODIFIER UNE RAISON
+
+$("whyChooseForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const id = $("whyChooseId").value;
+
+  const payload = {
+    title_fr: $("whyTitleFr").value.trim(),
+    title_en: $("whyTitleEn").value.trim(),
+    description_fr: $("whyDescriptionFr").value.trim(),
+    description_en: $("whyDescriptionEn").value.trim(),
+    display_order: Number($("whyOrder").value) || 0,
+    is_published: $("whyPublished").checked
+  };
+
+  $("whyStatus").textContent = "Enregistrement en cours...";
+
+  let result;
+
+  if (id) {
+    result = await sb.from("why_choose_us").update(payload).eq("id", id);
+  } else {
+    result = await sb.from("why_choose_us").insert(payload);
+  }
+
+  if (result.error) {
+    $("whyStatus").textContent = "Erreur : " + result.error.message;
+    return;
+  }
+
+  $("whyStatus").textContent = id
+    ? "Modification enregistrée avec succès !"
+    : "Raison ajoutée avec succès !";
+
+  $("whyChooseForm").reset();
+  $("whyChooseId").value = "";
+  $("whyOrder").value = 0;
+  $("whyPublished").checked = true;
+
+  await loadWhyChooseUs();
+});
+// MODIFIER OU SUPPRIMER UNE RAISON
+
+$("whyChooseList").addEventListener("click", async event => {
+  const editButton = event.target.closest("[data-why-edit]");
+  const deleteButton = event.target.closest("[data-why-delete]");
+
+  if (editButton) {
+    const id = editButton.dataset.whyEdit;
+
+    const { data, error } = await sb
+      .from("why_choose_us")
+      .select("*")
+      .eq("id", id)
+      .single();
+
+    if (error) {
+      $("whyStatus").textContent = "Erreur : " + error.message;
+      return;
+    }
+
+    $("whyChooseId").value = data.id;
+    $("whyTitleFr").value = data.title_fr || "";
+    $("whyTitleEn").value = data.title_en || "";
+    $("whyDescriptionFr").value = data.description_fr || "";
+    $("whyDescriptionEn").value = data.description_en || "";
+    $("whyOrder").value = data.display_order || 0;
+    $("whyPublished").checked = data.is_published;
+
+    $("whyStatus").textContent = "Modification de : " + data.title_fr;
+  }
+
+  if (deleteButton) {
+    const id = deleteButton.dataset.whyDelete;
+
+    if (!confirm("Voulez-vous vraiment supprimer cette raison ?")) return;
+
+    const { error } = await sb
+      .from("why_choose_us")
+      .delete()
+      .eq("id", id);
+
+    if (error) {
+      $("whyStatus").textContent = "Erreur : " + error.message;
+      return;
+    }
+
+    $("whyStatus").textContent = "Raison supprimée.";
+    await loadWhyChooseUs();
+  }
+});
+ 
 loadAboutItems();
  // ===== ENREGISTRER UN MEMBRE DE L'EQUIPE =====
 
 $("teamForm").addEventListener("submit", async event => {
   event.preventDefault();
+
+ 
 // TELEVERSEMENT DE LA PHOTO
 const photoFile = $("teamPhotoFile").files[0];
 let photoUrl = $("teamPhotoUrl").value.trim();
