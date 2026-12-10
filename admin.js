@@ -394,7 +394,7 @@ if (photoFile) {
   const fileName = `team/${Date.now()}-${photoFile.name.replace(/[^\w.-]/g, "_")}`;
 
   const { error: uploadError } = await sb.storage
-    .from("team-photos")
+ .from("Photos d'équipe")
     .upload(fileName, photoFile);
 
   if (uploadError) {
@@ -403,7 +403,7 @@ if (photoFile) {
   }
 
   const { data: publicData } = sb.storage
-    .from("team-photos")
+    .from("Photos d'équipe")
     .getPublicUrl(fileName);
 
   photoUrl = publicData.publicUrl;
@@ -442,10 +442,33 @@ if (photoFile) {
   await loadTeam();
 });
 
- // ===== ENREGISTRER LES MODIFICATIONS DE L'EQUIPE =====
+ photo_url: $("editTeamPhotoUrl").value.trim(),
 
 $("editTeamForm").addEventListener("submit", async event => {
   event.preventDefault();
+ const photoFile = $("editTeamPhotoFile").files[0];
+let photoUrl = $("editTeamPhotoUrl").value.trim();
+
+if (photoFile) {
+  $("editTeamStatus").textContent = "Envoi de la nouvelle photo en cours...";
+
+  const fileName = `team/${Date.now()}-${photoFile.name.replace(/[^\w.-]/g, "_")}`;
+
+  const { error: uploadError } = await sb.storage
+.from("Photos d'équipe")
+    .upload(fileName, photoFile);
+
+  if (uploadError) {
+    $("editTeamStatus").textContent = "Erreur photo : " + uploadError.message;
+    return;
+  }
+
+  const { data: publicData } = sb.storage
+ .from("Photos d'équipe")
+    .getPublicUrl(fileName);
+
+  photoUrl = publicData.publicUrl;
+}
 
   const id = $("editTeamId").value;
 
@@ -457,7 +480,7 @@ $("editTeamForm").addEventListener("submit", async event => {
     bio_en: $("editTeamBioEn").value.trim(),
     expertise_fr: $("editTeamExpertiseFr").value.trim(),
     expertise_en: $("editTeamExpertiseEn").value.trim(),
-    photo_url: $("editTeamPhotoUrl").value.trim(),
+  photo_url: photoUrl,
     linkedin_url: $("editTeamLinkedin").value.trim(),
     display_order: Number($("editTeamOrder").value) || 0,
     is_published: $("editTeamPublished").checked
