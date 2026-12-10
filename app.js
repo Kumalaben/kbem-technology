@@ -54,6 +54,7 @@
       loadPublicAboutItems();
 loadPublicWhyChooseUs();
 loadPublicTeam();
+      loadPublicAboutSections();
     });
   }
 
@@ -322,6 +323,58 @@ async function loadPublicWhyChooseUs() {
     </div>
   `).join("");
 }
+
+  // ===== CHARGER QUI SOMMES-NOUS, VISION ET MISSION =====
+
+async function loadPublicAboutSections() {
+  if (!sb) return;
+
+  const { data, error } = await sb
+    .from("about_sections")
+    .select("*");
+
+  if (error) {
+    console.error("Erreur chargement présentation :", error);
+    return;
+  }
+
+  if (!data) return;
+
+  // QUI SOMMES-NOUS
+  const who = data.find(item => item.section_key === "who_we_are");
+  const whoContainer = document.getElementById("aboutWhoContent");
+
+  if (who && whoContainer) {
+    whoContainer.innerHTML = `
+      <h3>${escapeHtml(who[`title_${lang}`] || who.title_fr || "")}</h3>
+      <p>${escapeHtml(who[`content_${lang}`] || who.content_fr || "")}</p>
+    `;
+  }
+
+  // VISION ET MISSION
+  const container = document.getElementById("visionMissionContent");
+
+  if (container) {
+    const vision = data.find(item => item.section_key === "vision");
+    const mission = data.find(item => item.section_key === "mission");
+
+    container.innerHTML = `
+      ${vision ? `
+        <article class="card">
+          <h3>${escapeHtml(vision[`title_${lang}`] || vision.title_fr || "")}</h3>
+          <p>${escapeHtml(vision[`content_${lang}`] || vision.content_fr || "")}</p>
+        </article>
+      ` : ""}
+
+      ${mission ? `
+        <article class="card">
+          <h3>${escapeHtml(mission[`title_${lang}`] || mission.title_fr || "")}</h3>
+          <p>${escapeHtml(mission[`content_${lang}`] || mission.content_fr || "")}</p>
+        </article>
+      ` : ""}
+    `;
+  }
+}
   
   // Charger les contenus publics au démarrage
 function initPublicContent() {
@@ -330,6 +383,7 @@ function initPublicContent() {
   loadPublicTeam();
     loadPublicAboutItems();
   loadPublicWhyChooseUs();
+    loadPublicAboutSections();
 }
 
 if (document.readyState === "loading") {
