@@ -465,6 +465,137 @@ $("aboutSectionsForm").addEventListener("submit", async event => {
 });
 
 loadAboutSection();
+ // ===== GESTION DES VALEURS ET OBJECTIFS =====
+
+async function loadAboutItems() {
+  const list = $("aboutItemsList");
+
+  list.textContent = "Chargement...";
+
+  const { data, error } = await sb
+    .from("about_items")
+    .select("*")
+    .order("category")
+    .order("display_order", { ascending: true });
+
+  if (error) {
+    list.textContent = "Erreur : " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    list.textContent = "Aucun élément enregistré.";
+    return;
+  }
+
+  list.innerHTML = data.map(item => `
+    <div class="admin-list-item">
+      <h3>${escapeHtml(item.title_fr)}</h3>
+      <p>${item.category === "value" ? "Valeur" : "Objectif stratégique"}</p>
+      <p>${item.is_published ? "Publié" : "Non publié"}</p>
+      <button type="button" data-about-edit="${item.id}">Modifier</button>
+      <button type="button" data-about-delete="${item.id}">Supprimer</button>
+    </div>
+  `).join("");
+}
+
+// AJOUTER OU MODIFIER UN ELEMENT
+
+$("aboutItemsForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const id = $("aboutItemId").value;
+
+  const payload = {
+    category: $("aboutItemCategory").value,
+    title_fr: $("aboutItemTitleFr").value.trim(),
+    title_en: $("aboutItemTitleEn").value.trim(),
+    description_fr: $("aboutItemDescriptionFr").value.trim(),
+    description_en: $("aboutItemDescriptionEn").value.trim(),
+    display_order: Number($("aboutItemOrder").value) || 0,
+    is_published: $("aboutItemPublished").checked
+  };
+
+  $("aboutItemsStatus").textContent = "Enregistrement en cours...";
+
+  let result;
+
+  if (id) {
+    result = await sb.from("about_items").update(payload).eq("id", id);
+  } else {
+    result = await sb.from("about_items").insert(payload);
+  }
+
+  if (result.error) {
+    $("aboutItemsStatus").textContent = "Erreur : " + result.error.message;
+    return;
+  }
+
+  $("aboutItemsStatus").textContent = id
+    ? "Modification enregistrée avec succès !"
+    : "Élément ajouté avec succès !";
+
+  $("aboutItemsForm").reset();
+  $("aboutItemId").value = "";
+  $("aboutItemOrder").value = 0;
+  $("aboutItemPublished").checked = true;
+
+  await loadAboutItems();
+});
+
+// MODIFIER UN ELEMENT EXISTANT
+
+$("aboutItemsList").addEventListener("click", async event => {
+  const editButton = event.target.closest("[data-about-edit]");
+  const deleteButton = event.target.closest("[data-about-delete]");
+
+  if (editButton) {
+    const id = editButton.dataset.aboutEdit;
+
+    const { data, error } = await sb
+      .from("about_items")
+      .select("*")
+      .eq("id", id)
+      .single();
+
+    if (error) {
+      $("aboutItemsStatus").textContent = "Erreur : " + error.message;
+      return;
+    }
+
+    $("aboutItemId").value = data.id;
+    $("aboutItemCategory").value = data.category;
+    $("aboutItemTitleFr").value = data.title_fr || "";
+    $("aboutItemTitleEn").value = data.title_en || "";
+    $("aboutItemDescriptionFr").value = data.description_fr || "";
+    $("aboutItemDescriptionEn").value = data.description_en || "";
+    $("aboutItemOrder").value = data.display_order || 0;
+    $("aboutItemPublished").checked = data.is_published;
+
+    $("aboutItemsStatus").textContent = "Modification de : " + data.title_fr;
+  }
+
+  if (deleteButton) {
+    const id = deleteButton.dataset.aboutDelete;
+
+    if (!confirm("Voulez-vous vraiment supprimer cet élément ?")) return;
+
+    const { error } = await sb
+      .from("about_items")
+      .delete()
+      .eq("id", id);
+
+    if (error) {
+      $("aboutItemsStatus").textContent = "Erreur : " + error.message;
+      return;
+    }
+
+    $("aboutItemsStatus").textContent = "Élément supprimé.";
+    await loadAboutItems();
+  }
+});
+
+loadAboutItems();
  // ===== ENREGISTRER UN MEMBRE DE L'EQUIPE =====
 
 $("teamForm").addEventListener("submit", async event => {
