@@ -51,6 +51,9 @@
       });
 
       loadPublicServices();
+      loadPublicAboutItems();
+loadPublicWhyChooseUs();
+loadPublicTeam();
     });
   }
 
@@ -282,11 +285,51 @@ async function loadPublicAboutItems() {
     `).join("");
   }
 }
+// ===== CHARGER POURQUOI NOUS CHOISIR =====
+
+async function loadPublicWhyChooseUs() {
+  if (!sb) return;
+
+  const list = document.getElementById("whyChooseUsList");
+  if (!list) return;
+
+  const { data, error } = await sb
+    .from("why_choose_us")
+    .select("*")
+    .eq("is_published", true)
+    .order("display_order", { ascending: true });
+
+  if (error) {
+    console.error("Erreur chargement Pourquoi nous choisir :", error);
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    list.innerHTML = "";
+    return;
+  }
+
+  list.innerHTML = data.map(item => `
+    <div class="why-item">
+      <button type="button" class="why-question">
+        <span class="why-icon">✦</span>
+        <span>${escapeHtml(item[`title_${lang}`] || item.title_fr || "")}</span>
+        <span class="why-arrow">+</span>
+      </button>
+      <div class="why-answer">
+        <p>${escapeHtml(item[`description_${lang}`] || item.description_fr || "")}</p>
+      </div>
+    </div>
+  `).join("");
+}
+  
   // Charger les contenus publics au démarrage
 function initPublicContent() {
   loadPublicServices();
   loadPublicProjects();
   loadPublicTeam();
+    loadPublicAboutItems();
+  loadPublicWhyChooseUs();
 }
 
 if (document.readyState === "loading") {
