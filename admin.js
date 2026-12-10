@@ -477,6 +477,8 @@ async function loadAboutItems() {
     .select("*")
     .order("category")
     .order("display_order", { ascending: true });
+ console.log("REPONSE ABOUT ITEMS :", data);
+console.log("ERREUR ABOUT ITEMS :", error);
 
   if (error) {
     list.textContent = "Erreur : " + error.message;
