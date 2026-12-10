@@ -113,6 +113,32 @@
 <!-- ===== GESTION DE L'EQUIPE KBEM ===== -->
 
 <section class="admin-card">
+  <h2>Gestion de la présentation</h2>
+
+  <form id="aboutSectionsForm" class="form">
+
+    <label for="aboutSectionKey">Section à modifier</label>
+    <select id="aboutSectionKey" required>
+      <option value="who_we_are">Qui sommes-nous ?</option>
+      <option value="mission">Notre mission</option>
+      <option value="vision">Notre vision</option>
+    </select>
+
+    <h3>Français</h3>
+    <input id="aboutTitleFr" placeholder="Titre en français" required>
+    <textarea id="aboutContentFr" placeholder="Contenu en français"></textarea>
+
+    <h3>English</h3>
+    <input id="aboutTitleEn" placeholder="Title in English" required>
+    <textarea id="aboutContentEn" placeholder="Content in English"></textarea>
+
+    <button type="submit" class="btn">Enregistrer la section</button>
+    <p id="aboutSectionsStatus" class="form-status"></p>
+
+  </form>
+</section>
+  
+<section class="admin-card">
   <h2>Gestion de l'équipe</h2>
 
   <form id="teamForm" class="form">
