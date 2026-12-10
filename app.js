@@ -19,6 +19,7 @@
 
   let lang = "fr";
 
+  
   function escapeHtml(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
       "&": "&amp;",
