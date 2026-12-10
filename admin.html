@@ -137,7 +137,42 @@
 
   </form>
 </section>
-  
+  <section class="admin-card">
+  <h2>Gestion des valeurs et objectifs</h2>
+
+  <form id="aboutItemsForm" class="form">
+    <input type="hidden" id="aboutItemId">
+
+    <label>Catégorie</label>
+    <select id="aboutItemCategory" required>
+      <option value="value">Nos valeurs</option>
+      <option value="objective">Objectifs stratégiques</option>
+    </select>
+
+    <h3>Français</h3>
+    <input id="aboutItemTitleFr" placeholder="Titre en français" required>
+    <textarea id="aboutItemDescriptionFr" placeholder="Description en français"></textarea>
+
+    <h3>English</h3>
+    <input id="aboutItemTitleEn" placeholder="Title in English" required>
+    <textarea id="aboutItemDescriptionEn" placeholder="Description in English"></textarea>
+
+    <label>Ordre d'affichage</label>
+    <input id="aboutItemOrder" type="number" value="0">
+
+    <label>
+      <input type="checkbox" id="aboutItemPublished" checked>
+      Publier cet élément
+    </label>
+
+    <button type="submit" class="btn">Ajouter</button>
+
+    <p id="aboutItemsStatus" class="form-status"></p>
+  </form>
+
+  <h3>Éléments enregistrés</h3>
+  <div id="aboutItemsList">Chargement...</div>
+</section>
 <section class="admin-card">
   <h2>Gestion de l'équipe</h2>
 
