@@ -394,7 +394,7 @@ if (photoFile) {
   const fileName = `team/${Date.now()}-${photoFile.name.replace(/[^\w.-]/g, "_")}`;
 
   const { error: uploadError } = await sb.storage
- .from("Photos d'équipe")
+ .from("Team_pictures")
     .upload(fileName, photoFile);
 
   if (uploadError) {
@@ -403,7 +403,7 @@ if (photoFile) {
   }
 
   const { data: publicData } = sb.storage
-    .from("Photos d'équipe")
+   .from("Team_pictures")
     .getPublicUrl(fileName);
 
   photoUrl = publicData.publicUrl;
@@ -455,7 +455,7 @@ if (photoFile) {
   const fileName = `team/${Date.now()}-${photoFile.name.replace(/[^\w.-]/g, "_")}`;
 
   const { error: uploadError } = await sb.storage
-.from("Photos d'équipe")
+.from("Team_pictures")
     .upload(fileName, photoFile);
 
   if (uploadError) {
@@ -464,7 +464,7 @@ if (photoFile) {
   }
 
   const { data: publicData } = sb.storage
- .from("Photos d'équipe")
+.from("Team_pictures")
     .getPublicUrl(fileName);
 
   photoUrl = publicData.publicUrl;
