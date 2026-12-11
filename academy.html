@@ -1,1 +1,151 @@
 
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>KBEM ACADEMY | Formations professionnelles</title>
+
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    .academy-page-hero {
+      padding: 100px 8% 70px;
+      background: linear-gradient(135deg, #071326, #0b1e38);
+      color: white;
+      text-align: center;
+    }
+
+    .academy-page-hero h1 {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      margin: 15px 0;
+    }
+
+    .academy-page-hero p {
+      max-width: 700px;
+      margin: 0 auto 25px;
+      line-height: 1.8;
+    }
+
+    .academy-page-content {
+      max-width: 1200px;
+      margin: auto;
+      padding: 65px 20px;
+    }
+
+    .academy-page-content h2 {
+      color: var(--ink);
+      margin-bottom: 15px;
+    }
+
+    .academy-intro-text {
+      color: var(--muted);
+      margin-bottom: 35px;
+    }
+
+    #academyGrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 25px;
+    }
+
+    .academy-empty {
+      padding: 35px;
+      text-align: center;
+      color: var(--muted);
+      background: #f5f8fc;
+      border-radius: 12px;
+      grid-column: 1 / -1;
+    }
+
+    .academy-page-footer {
+      padding: 25px;
+      text-align: center;
+      background: #071326;
+      color: white;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="site-header">
+    <a href="index.html" class="brand">
+      KBEM TECHNOLOGY
+      <small>IT MULTISERVICES COMPANY</small>
+    </a>
+
+    <nav>
+      <a href="index.html" data-fr="Accueil" data-en="Home">Accueil</a>
+      <a href="#upcoming" data-fr="Formations" data-en="Training">Formations</a>
+      <a href="#archives" data-fr="Archives" data-en="Archives">Archives</a>
+      <a href="index.html#contact" data-fr="Contact" data-en="Contact">Contact</a>
+    </nav>
+
+    <button type="button" id="academyLanguage">EN</button>
+  </header>
+
+  <main>
+
+    <section class="academy-page-hero">
+      <p class="eyebrow">KBEM ACADEMY</p>
+
+      <h1 data-fr="Développez vos compétences technologiques"
+          data-en="Develop your technology skills">
+        Développez vos compétences technologiques
+      </h1>
+
+      <p data-fr="Des formations professionnelles pratiques pour les étudiants, les professionnels et les organisations."
+         data-en="Practical professional training for students, professionals and organizations.">
+        Des formations professionnelles pratiques pour les étudiants, les professionnels et les organisations.
+      </p>
+
+      <a href="#upcoming" class="btn"
+         data-fr="Découvrir les formations"
+         data-en="Explore training">
+        Découvrir les formations
+      </a>
+    </section>
+
+    <section class="academy-page-content" id="upcoming">
+      <h2 data-fr="Formations à venir" data-en="Upcoming training">
+        Formations à venir
+      </h2>
+
+      <p class="academy-intro-text"
+         data-fr="Découvrez nos prochaines sessions et réservez votre place."
+         data-en="Discover our upcoming sessions and reserve your place.">
+        Découvrez nos prochaines sessions et réservez votre place.
+      </p>
+
+      <div id="academyGrid">
+        <p class="academy-empty">Chargement des formations...</p>
+      </div>
+    </section>
+
+    <section class="academy-page-content" id="archives">
+      <h2 data-fr="Archives des formations" data-en="Training archives">
+        Archives des formations
+      </h2>
+
+      <p class="academy-intro-text"
+         data-fr="Retrouvez les formations déjà organisées par KBEM ACADEMY."
+         data-en="Discover training sessions previously organized by KBEM ACADEMY.">
+        Retrouvez les formations déjà organisées par KBEM ACADEMY.
+      </p>
+
+      <div id="academyArchives">
+        <p class="academy-empty">Chargement des archives...</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="academy-page-footer">
+    © KBEM TECHNOLOGY - KBEM ACADEMY
+  </footer>
+
+</body>
+</html>
+
