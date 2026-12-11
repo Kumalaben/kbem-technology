@@ -738,3 +738,89 @@
     padding: 17px;
   }
 }
+
+
+/* ===== KBEM ACADEMY - CARTES DEROULANTES ===== */
+
+.academy-course-card {
+  background: linear-gradient(145deg, #0b1e38, #071326);
+  border: 1px solid rgba(53, 197, 255, 0.25);
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 22px;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.academy-course-card:hover {
+  border-color: #35c5ff;
+  box-shadow: 0 8px 25px rgba(53, 197, 255, 0.12);
+}
+
+.academy-course-summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.academy-course-summary::-webkit-details-marker {
+  display: none;
+}
+
+.academy-course-image {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  display: block;
+}
+
+.academy-course-heading {
+  padding: 18px;
+}
+
+.academy-course-heading h3 {
+  color: #35c5ff;
+  margin: 12px 0;
+}
+
+.academy-course-toggle {
+  color: #35c5ff;
+  font-weight: 600;
+}
+
+.academy-course-card .open-label {
+  display: none;
+}
+
+.academy-course-card[open] .closed-label {
+  display: none;
+}
+
+.academy-course-card[open] .open-label {
+  display: inline;
+}
+
+.academy-course-info {
+  padding: 0 18px 20px;
+  color: #ffffff;
+  animation: academyReveal 0.3s ease;
+}
+
+.academy-course-info p {
+  color: #d7eaff;
+  line-height: 1.7;
+  margin: 10px 0;
+}
+
+.academy-course-info strong {
+  color: #35c5ff;
+}
+
+@keyframes academyReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
