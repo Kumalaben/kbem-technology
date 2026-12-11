@@ -86,6 +86,59 @@
     <button type="button" id="academyLanguage">EN</button>
   </header>
 
+<!-- ===== FORMULAIRE D'INSCRIPTION KBEM ACADEMY ===== -->
+<section id="academyRegistrationSection" hidden>
+  <div class="academy-registration-card">
+    <h2>Inscription à KBEM ACADEMY</h2>
+
+    <form id="academyRegistrationForm">
+      <input type="hidden" id="registrationCourseId">
+
+      <input type="text" id="registrationName"
+             placeholder="Nom complet" required>
+
+      <input type="email" id="registrationEmail"
+             placeholder="Adresse e-mail">
+
+      <input type="tel" id="registrationPhone"
+             placeholder="Numéro de téléphone" required>
+
+      <input type="text" id="registrationAddress"
+             placeholder="Adresse / Commune">
+
+      <input type="text" id="registrationOrganization"
+             placeholder="Entreprise ou institution (facultatif)">
+
+      <label>Moyen de paiement</label>
+      <select id="registrationPaymentMethod" required>
+        <option value="">Choisir un moyen de paiement</option>
+        <option value="mobile_money">Mobile Money</option>
+        <option value="agency">Paiement en agence</option>
+      </select>
+
+      <div id="registrationMobileMoneyFields" hidden>
+        <label>Opérateur Mobile Money</label>
+        <select id="registrationOperator">
+          <option value="">Choisir l'opérateur</option>
+          <option value="M-Pesa">M-Pesa</option>
+          <option value="Airtel Money">Airtel Money</option>
+          <option value="Orange Money">Orange Money</option>
+        </select>
+
+        <input type="text" id="registrationReference"
+               placeholder="Référence de transaction">
+      </div>
+
+      <button type="submit" class="academy-register-btn">
+        Envoyer mon inscription
+      </button>
+
+      <p id="academyRegistrationStatus"></p>
+    </form>
+  </div>
+</section>
+<!-- ===== FIN FORMULAIRE ===== -->
+
   <main>
 
     <section class="academy-page-hero">
