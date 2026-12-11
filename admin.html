@@ -346,5 +346,119 @@
 </section>
 
 <!-- ===== FIN GESTION DE L'EQUIPE ===== -->
+  
+<!-- ===== GESTION KBEM ACADEMY ===== -->
+
+<section class="admin-card">
+  <h2>Gestion de KBEM ACADEMY</h2>
+
+  <form id="academyCourseForm" class="form">
+
+    <h3>Informations générales</h3>
+
+    <input id="courseTitleFr"
+      placeholder="Titre de la formation en français" required>
+
+    <input id="courseTitleEn"
+      placeholder="Training title in English">
+
+    <textarea id="courseDescriptionFr"
+      placeholder="Description en français"></textarea>
+
+    <textarea id="courseDescriptionEn"
+      placeholder="Description in English"></textarea>
+
+    <input id="courseCategoryFr"
+      placeholder="Domaine de formation">
+
+    <input id="courseCategoryEn"
+      placeholder="Training category">
+
+    <h3>Photo de la formation</h3>
+
+    <input type="file" id="courseImageFile" accept="image/*">
+
+    <input type="hidden" id="courseImageUrl">
+
+    <h3>Dates et durée</h3>
+
+    <label>Date de début</label>
+    <input type="date" id="courseStartDate">
+
+    <label>Date de fin</label>
+    <input type="date" id="courseEndDate">
+
+    <input id="courseDurationFr"
+      placeholder="Durée (ex : 2 semaines)">
+
+    <input id="courseDurationEn"
+      placeholder="Duration">
+
+    <h3>Niveau</h3>
+
+    <input id="courseLevelFr"
+      placeholder="Niveau en français">
+
+    <input id="courseLevelEn"
+      placeholder="Level in English">
+
+    <h3>Tarification et paiement</h3>
+
+    <input type="number" id="coursePrice"
+      placeholder="Prix de la formation" min="0" step="0.01">
+
+    <select id="courseCurrency">
+      <option value="USD">USD</option>
+      <option value="CDF">CDF</option>
+    </select>
+
+    <textarea id="coursePaymentTermsFr"
+      placeholder="Modalités de paiement en français"></textarea>
+
+    <textarea id="coursePaymentTermsEn"
+      placeholder="Payment terms in English"></textarea>
+
+    <h3>Organisation</h3>
+
+    <input type="number" id="courseSeats"
+      placeholder="Nombre de places disponibles">
+
+    <input type="number" id="courseOrder"
+      placeholder="Ordre d'affichage" value="0">
+
+    <label>Statut de la formation</label>
+    <select id="courseStatus">
+      <option value="upcoming">À venir</option>
+      <option value="ongoing">En cours</option>
+      <option value="completed">Terminée / Archivée</option>
+      <option value="cancelled">Annulée</option>
+    </select>
+
+    <label>
+      <input type="checkbox" id="coursePublished">
+      Publier cette formation
+    </label>
+
+    <button type="submit" class="btn">
+      Enregistrer la formation
+    </button>
+
+    <p id="courseFormStatus" class="form-status"></p>
+
+  </form>
+</section>
+
+<section class="admin-card">
+  <h2>Formations enregistrées</h2>
+  <div id="academyCourseList">Chargement...</div>
+</section>
+
+<section class="admin-card">
+  <h2>Inscriptions et références de paiement</h2>
+  <div id="academyRegistrationList">Chargement des inscriptions...</div>
+</section>
+
+<!-- ===== FIN GESTION KBEM ACADEMY ===== -->
+
 
 <div class="admin-columns"><section class="admin-card"><h2>Derniers messages</h2><div id="messagesList">Chargement…</div></section><section class="admin-card"><h2>Dernières demandes de devis</h2><div id="quotesList">Chargement…</div></section></div></section></main><script src="config.js"></script><script src="admin.js"></script></body></html>
