@@ -238,6 +238,8 @@ async function refresh() {
   await loadServices();
   await loadProjects();
   await loadTeam();
+   await loadAcademyCourseAdmin();
+  await loadAcademyRegistrationsAdmin();
 
   await loadRecent("contact_messages", "messagesList");
   await loadRecent("quote_requests", "quotesList");
@@ -1164,5 +1166,4 @@ async function loadAcademyRegistrationsAdmin() {
   `).join("");
 }
 
-loadAcademyRegistrationsAdmin();
 })();
