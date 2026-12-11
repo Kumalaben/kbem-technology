@@ -1,3 +1,4 @@
+const $ = id => document.getElementById(id);
 (() => {
 const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABASE_URL.startsWith("https://")&&typeof c.SUPABASE_ANON_KEY==="string"&&(c.SUPABASE_ANON_KEY.startsWith("ey")||c.SUPABASE_ANON_KEY.startsWith("sb_publishable_"));
  const sb=ready?window.supabase.createClient(c.SUPABASE_URL,c.SUPABASE_ANON_KEY):null;
