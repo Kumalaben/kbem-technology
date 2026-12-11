@@ -899,3 +899,16 @@
 .academy-course-info strong {
   color: #1677ff;
 }
+
+
+/* Alignement des cartes Academy à gauche */
+#academyGrid,
+#academyArchives {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 380px));
+  justify-content: start !important;
+  justify-items: start;
+  width: 100%;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
