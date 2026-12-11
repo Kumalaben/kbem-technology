@@ -1165,3 +1165,4 @@ async function loadAcademyRegistrationsAdmin() {
 }
 
 loadAcademyRegistrationsAdmin();
+})();
