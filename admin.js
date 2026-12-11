@@ -1119,9 +1119,9 @@ $("academyCourseForm").addEventListener("submit", async event => {
 
 // ===== AFFICHER LES INSCRIPTIONS KBEM ACADEMY =====
 
+
 async function loadAcademyRegistrationsAdmin() {
   const list = $("academyRegistrationList");
-
   if (!list) return;
 
   list.textContent = "Chargement des inscriptions...";
@@ -1160,11 +1160,65 @@ async function loadAcademyRegistrationsAdmin() {
       <p>Opérateur : ${safe(reg.mobile_money_operator)}</p>
       <p><strong>Référence de transaction :</strong> ${safe(reg.transaction_reference)}</p>
       <p>Montant à payer : ${safe(reg.amount_due)}</p>
-      <p>Montant payé : ${safe(reg.amount_paid)}</p>
-      <p>Statut du paiement : ${safe(reg.payment_status)}</p>
-      <p>Statut de l'inscription : ${safe(reg.registration_status)}</p>
+
+      <label>Montant payé</label>
+      <input type="number" min="0" step="0.01"
+        id="paid-${reg.id}" value="${Number(reg.amount_paid || 0)}">
+
+      <label>Statut du paiement</label>
+      <select id="payment-${reg.id}">
+        <option value="pending" ${reg.payment_status === "pending" ? "selected" : ""}>En attente</option>
+        <option value="partial" ${reg.payment_status === "partial" ? "selected" : ""}>Partiel</option>
+        <option value="paid" ${reg.payment_status === "paid" ? "selected" : ""}>Payé</option>
+        <option value="rejected" ${reg.payment_status === "rejected" ? "selected" : ""}>Rejeté</option>
+      </select>
+
+      <label>Statut de l'inscription</label>
+      <select id="registration-${reg.id}">
+        <option value="pending" ${reg.registration_status === "pending" ? "selected" : ""}>En attente</option>
+        <option value="accepted" ${reg.registration_status === "accepted" ? "selected" : ""}>Acceptée</option>
+        <option value="rejected" ${reg.registration_status === "rejected" ? "selected" : ""}>Refusée</option>
+      </select>
+
+      <button type="button" class="btn"
+        onclick="updateAcademyRegistration(${reg.id})">
+        Enregistrer les modifications
+      </button>
     </div>
   `).join("");
 }
+
+ 
+// ===== MODIFIER UNE INSCRIPTION KBEM ACADEMY =====
+
+window.updateAcademyRegistration = async function(id) {
+  const amountPaid = Number($(`paid-${id}`).value);
+  const paymentStatus = $(`payment-${id}`).value;
+  const registrationStatus = $(`registration-${id}`).value;
+
+  if (!Number.isFinite(amountPaid) || amountPaid < 0) {
+    alert("Veuillez saisir un montant payé valide.");
+    return;
+  }
+
+  const { error } = await sb
+    .from("academy_registrations")
+    .update({
+      amount_paid: amountPaid,
+      payment_status: paymentStatus,
+      registration_status: registrationStatus
+    })
+    .eq("id", id);
+
+  if (error) {
+    alert("Erreur lors de la modification : " + error.message);
+    console.error(error);
+    return;
+  }
+
+  alert("Inscription mise à jour avec succès !");
+  await loadAcademyRegistrationsAdmin();
+};
+
 
 })();
