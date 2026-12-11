@@ -991,7 +991,7 @@ $("cancelEdit").addEventListener("click", () => {
   $("editServiceForm").reset();
 });
  sb?.auth.getSession().then(({data})=>{if(data.session)showDashboard(data.session.user);});
-})();
+
 
 // ===== KBEM ACADEMY : GESTION DES FORMATIONS =====
 
