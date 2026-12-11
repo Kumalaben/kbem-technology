@@ -992,3 +992,175 @@ $("cancelEdit").addEventListener("click", () => {
  sb?.auth.getSession().then(({data})=>{if(data.session)showDashboard(data.session.user);});
 })();
 
+// ===== KBEM ACADEMY : GESTION DES FORMATIONS =====
+
+async function loadAcademyCourseAdmin() {
+  const list = $("academyCourseList");
+
+  if (!list) return;
+
+  list.textContent = "Chargement des formations...";
+
+  const { data, error } = await sb
+    .from("academy_courses")
+    .select("*")
+    .order("display_order", { ascending: true });
+
+  if (error) {
+    list.textContent = "Erreur : " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    list.textContent = "Aucune formation enregistrée.";
+    return;
+  }
+
+  const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+
+  list.innerHTML = data.map(course => `
+    <div class="admin-item">
+      <h3>${escapeHtml(course.title_fr)}</h3>
+      <p>Statut : ${escapeHtml(course.status)}</p>
+      <p>Prix : ${escapeHtml(course.price)} ${escapeHtml(course.currency)}</p>
+      <p>Publication : ${course.is_published ? "Publié" : "Non publié"}</p>
+    </div>
+  `).join("");
+}
+
+// Charger les formations dans l'administration
+loadAcademyCourseAdmin();
+
+
+// ===== ENREGISTRER UNE FORMATION =====
+
+$("academyCourseForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const status = $("courseFormStatus");
+  const imageFile = $("courseImageFile").files[0];
+  let imageUrl = $("courseImageUrl").value.trim();
+
+  // Téléversement de la photo
+  if (imageFile) {
+    status.textContent = "Envoi de la photo en cours...";
+
+    const fileName = `courses/${Date.now()}-${imageFile.name.replace(/[^\w.-]/g, "_")}`;
+
+    const { error: uploadError } = await sb.storage
+      .from("academy-courses")
+      .upload(fileName, imageFile);
+
+    if (uploadError) {
+      status.textContent = "Erreur photo : " + uploadError.message;
+      return;
+    }
+
+    const { data: publicData } = sb.storage
+      .from("academy-courses")
+      .getPublicUrl(fileName);
+
+    imageUrl = publicData.publicUrl;
+  }
+
+  const payload = {
+    title_fr: $("courseTitleFr").value.trim(),
+    title_en: $("courseTitleEn").value.trim(),
+    description_fr: $("courseDescriptionFr").value.trim(),
+    description_en: $("courseDescriptionEn").value.trim(),
+    category_fr: $("courseCategoryFr").value.trim(),
+    category_en: $("courseCategoryEn").value.trim(),
+    image_url: imageUrl,
+    start_date: $("courseStartDate").value || null,
+    end_date: $("courseEndDate").value || null,
+    duration_fr: $("courseDurationFr").value.trim(),
+    duration_en: $("courseDurationEn").value.trim(),
+    level_fr: $("courseLevelFr").value.trim(),
+    level_en: $("courseLevelEn").value.trim(),
+    price: Number($("coursePrice").value) || 0,
+    currency: $("courseCurrency").value,
+    payment_terms_fr: $("coursePaymentTermsFr").value.trim(),
+    payment_terms_en: $("coursePaymentTermsEn").value.trim(),
+    total_seats: Number($("courseSeats").value) || null,
+    display_order: Number($("courseOrder").value) || 0,
+    status: $("courseStatus").value,
+    is_published: $("coursePublished").checked
+  };
+
+  status.textContent = "Enregistrement de la formation...";
+
+  const { error } = await sb
+    .from("academy_courses")
+    .insert(payload);
+
+  if (error) {
+    status.textContent = "Erreur : " + error.message;
+    return;
+  }
+
+  status.textContent = "Formation enregistrée avec succès !";
+
+  $("academyCourseForm").reset();
+  $("courseOrder").value = 0;
+
+  await loadAcademyCourseAdmin();
+});
+
+
+// ===== AFFICHER LES INSCRIPTIONS KBEM ACADEMY =====
+
+async function loadAcademyRegistrationsAdmin() {
+  const list = $("academyRegistrationList");
+
+  if (!list) return;
+
+  list.textContent = "Chargement des inscriptions...";
+
+  const { data, error } = await sb
+    .from("academy_registrations")
+    .select("*, academy_courses(title_fr)")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    list.textContent = "Erreur : " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    list.textContent = "Aucune inscription pour le moment.";
+    return;
+  }
+
+  const safe = value => String(value ?? "Non renseigné")
+    .replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]);
+
+  list.innerHTML = data.map(reg => `
+    <div class="admin-item">
+      <h3>${safe(reg.full_name)}</h3>
+      <p>Formation : ${safe(reg.academy_courses?.title_fr)}</p>
+      <p>Téléphone : ${safe(reg.phone)}</p>
+      <p>Email : ${safe(reg.email)}</p>
+      <p>Moyen de paiement : ${safe(reg.payment_method)}</p>
+      <p>Opérateur : ${safe(reg.mobile_money_operator)}</p>
+      <p><strong>Référence de transaction :</strong> ${safe(reg.transaction_reference)}</p>
+      <p>Montant à payer : ${safe(reg.amount_due)}</p>
+      <p>Montant payé : ${safe(reg.amount_paid)}</p>
+      <p>Statut du paiement : ${safe(reg.payment_status)}</p>
+      <p>Statut de l'inscription : ${safe(reg.registration_status)}</p>
+    </div>
+  `).join("");
+}
+
+loadAcademyRegistrationsAdmin();
