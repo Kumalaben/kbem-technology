@@ -824,3 +824,78 @@
     transform: translateY(0);
   }
 }
+
+
+
+/* ===== KBEM ACADEMY : DESIGN IDENTIQUE AUX CARTES EQUIPE ===== */
+
+#academyGrid,
+#academyArchives {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 380px));
+  justify-content: center;
+  gap: 24px;
+}
+
+.academy-course-card {
+  width: 100%;
+  max-width: 380px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid #e4eaf2;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 5px 18px rgba(7, 19, 38, 0.06);
+}
+
+.academy-course-card:hover {
+  border-color: #35c5ff;
+  box-shadow: 0 8px 22px rgba(53, 197, 255, 0.12);
+}
+
+.academy-course-image {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  display: block;
+}
+
+.academy-course-heading {
+  padding: 20px 22px;
+  background: #ffffff;
+}
+
+.academy-course-heading h3 {
+  color: #14233a;
+  font-size: 20px;
+  margin: 12px 0 18px;
+}
+
+.academy-course-status {
+  color: #1677ff;
+  font-weight: 600;
+}
+
+.academy-course-toggle {
+  display: block;
+  padding: 14px 16px;
+  border: 1px solid #35c5ff;
+  border-radius: 9px;
+  color: #35c5ff;
+  font-weight: 600;
+}
+
+.academy-course-info {
+  padding: 0 22px 22px;
+  background: #ffffff;
+  color: #14233a;
+}
+
+.academy-course-info p {
+  color: #637187;
+  line-height: 1.7;
+}
+
+.academy-course-info strong {
+  color: #1677ff;
+}
