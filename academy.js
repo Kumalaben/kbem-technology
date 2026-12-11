@@ -98,7 +98,11 @@ function renderCourse(course) {
         <p><strong>${lang === "fr" ? "Prix" : "Price"} :</strong> ${Number(course.price || 0).toLocaleString()} ${escapeHtml(course.currency || "USD")}</p>
 
         ${paymentTerms ? `<p><strong>${lang === "fr" ? "Paiement" : "Payment"} :</strong> ${escapeHtml(paymentTerms)}</p>` : ""}
-
+<button type="button"
+        class="academy-register-btn"
+        data-course-id="${course.id}">
+  ${lang === "fr" ? "S'inscrire à cette formation" : "Register for this training"}
+</button>
       </div>
     </details>
   `;
