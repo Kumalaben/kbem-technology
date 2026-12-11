@@ -173,5 +173,97 @@ function renderCourse(course) {
 
   loadAcademyCourses();
 
+
+// Afficher les champs Mobile Money selon le choix
+document.getElementById("registrationPaymentMethod")
+  ?.addEventListener("change", function () {
+    const fields = document.getElementById("registrationMobileMoneyFields");
+    const operator = document.getElementById("registrationOperator");
+    const reference = document.getElementById("registrationReference");
+
+    const isMobileMoney = this.value === "mobile_money";
+
+    fields.hidden = !isMobileMoney;
+    operator.required = isMobileMoney;
+    reference.required = isMobileMoney;
+  });
+
+// Ouvrir le formulaire d'inscription
+document.addEventListener("click", function (event) {
+  const button = event.target.closest(".academy-register-btn[data-course-id]");
+  if (!button) return;
+
+  const section = document.getElementById("academyRegistrationSection");
+  const courseInput = document.getElementById("registrationCourseId");
+
+  courseInput.value = button.dataset.courseId;
+  section.hidden = false;
+
+  section.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+});
+
+
+// ENREGISTRER UNE INSCRIPTION KBEM ACADEMY
+document.getElementById("academyRegistrationForm")
+  ?.addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    const status = document.getElementById("academyRegistrationStatus");
+    status.textContent = "Enregistrement en cours...";
+
+    const courseId = document.getElementById("registrationCourseId").value;
+    const paymentMethod = document.getElementById("registrationPaymentMethod").value;
+
+    // Vérifier la formation
+    const { data: course, error: courseError } = await sb
+      .from("academy_courses")
+      .select("id, price, status, is_published")
+      .eq("id", courseId)
+      .single();
+
+    if (courseError || !course || !course.is_published || course.status !== "upcoming") {
+      status.textContent = "Cette formation n'est pas disponible pour l'inscription.";
+      return;
+    }
+
+    const payload = {
+      course_id: Number(courseId),
+      full_name: document.getElementById("registrationName").value.trim(),
+      email: document.getElementById("registrationEmail").value.trim() || null,
+      phone: document.getElementById("registrationPhone").value.trim(),
+      address: document.getElementById("registrationAddress").value.trim() || null,
+      organization: document.getElementById("registrationOrganization").value.trim() || null,
+      payment_method: paymentMethod,
+      mobile_money_operator: paymentMethod === "mobile_money"
+        ? document.getElementById("registrationOperator").value : null,
+      transaction_reference: paymentMethod === "mobile_money"
+        ? document.getElementById("registrationReference").value.trim() : null,
+      amount_due: Number(course.price || 0),
+      amount_paid: 0,
+      payment_status: "pending",
+      registration_status: "pending"
+    };
+
+    const { error } = await sb
+      .from("academy_registrations")
+      .insert(payload);
+
+    if (error) {
+      console.error("Erreur inscription :", error);
+      status.textContent = "Erreur : " + error.message;
+      return;
+    }
+
+    status.textContent = "Votre inscription a été envoyée avec succès !";
+
+    document.getElementById("academyRegistrationForm").reset();
+    document.getElementById("registrationMobileMoneyFields").hidden = true;
+    document.getElementById("academyRegistrationSection").hidden = true;
+  });
+
+  
 })();
 
