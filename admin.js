@@ -1044,6 +1044,7 @@ loadAcademyCourseAdmin();
 // ===== ENREGISTRER UNE FORMATION =====
 
 $("academyCourseForm").addEventListener("submit", async event => {
+ alert("FORMULAIRE ACADEMY DÉCLENCHÉ");
   event.preventDefault();
 
   const status = $("courseFormStatus");
