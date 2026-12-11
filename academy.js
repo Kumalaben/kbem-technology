@@ -35,23 +35,26 @@
     );
   }
 
-  function renderCourse(course) {
-    const title = course[`title_${lang}`] || course.title_fr || "";
-    const description = course[`description_${lang}`] || course.description_fr || "";
-    const category = course[`category_${lang}`] || course.category_fr || "";
-    const duration = course[`duration_${lang}`] || course.duration_fr || "";
-    const level = course[`level_${lang}`] || course.level_fr || "";
-    const paymentTerms = course[`payment_terms_${lang}`] || course.payment_terms_fr || "";
+ 
+function renderCourse(course) {
+  const title = course[`title_${lang}`] || course.title_fr || "";
+  const description = course[`description_${lang}`] || course.description_fr || "";
+  const category = course[`category_${lang}`] || course.category_fr || "";
+  const duration = course[`duration_${lang}`] || course.duration_fr || "";
+  const level = course[`level_${lang}`] || course.level_fr || "";
+  const paymentTerms = course[`payment_terms_${lang}`] || course.payment_terms_fr || "";
 
-    const statusLabel = {
-      upcoming: lang === "fr" ? "À venir" : "Upcoming",
-      ongoing: lang === "fr" ? "En cours" : "Ongoing",
-      completed: lang === "fr" ? "Terminée" : "Completed",
-      cancelled: lang === "fr" ? "Annulée" : "Cancelled"
-    };
+  const statusLabel = {
+    upcoming: lang === "fr" ? "À venir" : "Upcoming",
+    ongoing: lang === "fr" ? "En cours" : "Ongoing",
+    completed: lang === "fr" ? "Terminée" : "Completed",
+    cancelled: lang === "fr" ? "Annulée" : "Cancelled"
+  };
 
-    return `
-      <article class="academy-course-card">
+  return `
+    <details class="academy-course-card">
+
+      <summary class="academy-course-summary">
 
         ${course.image_url ? `
           <img class="academy-course-image"
@@ -59,34 +62,48 @@
                alt="${escapeHtml(title)}">
         ` : ""}
 
-        <div class="academy-course-info">
-
+        <div class="academy-course-heading">
           <span class="academy-course-status">
             ${statusLabel[course.status] || ""}
           </span>
 
           <h3>${escapeHtml(title)}</h3>
 
-          <p>${escapeHtml(description)}</p>
-
-          ${category ? `<p><strong>${lang === "fr" ? "Domaine" : "Category"} :</strong> ${escapeHtml(category)}</p>` : ""}
-
-          <p><strong>${lang === "fr" ? "Début" : "Start"} :</strong> ${formatDate(course.start_date)}</p>
-
-          <p><strong>${lang === "fr" ? "Fin" : "End"} :</strong> ${formatDate(course.end_date)}</p>
-
-          ${duration ? `<p><strong>${lang === "fr" ? "Durée" : "Duration"} :</strong> ${escapeHtml(duration)}</p>` : ""}
-
-          ${level ? `<p><strong>${lang === "fr" ? "Niveau" : "Level"} :</strong> ${escapeHtml(level)}</p>` : ""}
-
-          <p><strong>${lang === "fr" ? "Prix" : "Price"} :</strong> ${Number(course.price || 0).toLocaleString()} ${escapeHtml(course.currency || "USD")}</p>
-
-          ${paymentTerms ? `<p><strong>${lang === "fr" ? "Paiement" : "Payment"} :</strong> ${escapeHtml(paymentTerms)}</p>` : ""}
-
+          <span class="academy-course-toggle">
+            <span class="closed-label">
+              ${lang === "fr" ? "Voir les détails +" : "View details +"}
+            </span>
+            <span class="open-label">
+              ${lang === "fr" ? "Masquer les détails −" : "Hide details −"}
+            </span>
+          </span>
         </div>
-      </article>
-    `;
-  }
+
+      </summary>
+
+      <div class="academy-course-info">
+
+        <p>${escapeHtml(description)}</p>
+
+        ${category ? `<p><strong>${lang === "fr" ? "Domaine" : "Category"} :</strong> ${escapeHtml(category)}</p>` : ""}
+
+        <p><strong>${lang === "fr" ? "Début" : "Start"} :</strong> ${formatDate(course.start_date)}</p>
+
+        <p><strong>${lang === "fr" ? "Fin" : "End"} :</strong> ${formatDate(course.end_date)}</p>
+
+        ${duration ? `<p><strong>${lang === "fr" ? "Durée" : "Duration"} :</strong> ${escapeHtml(duration)}</p>` : ""}
+
+        ${level ? `<p><strong>${lang === "fr" ? "Niveau" : "Level"} :</strong> ${escapeHtml(level)}</p>` : ""}
+
+        <p><strong>${lang === "fr" ? "Prix" : "Price"} :</strong> ${Number(course.price || 0).toLocaleString()} ${escapeHtml(course.currency || "USD")}</p>
+
+        ${paymentTerms ? `<p><strong>${lang === "fr" ? "Paiement" : "Payment"} :</strong> ${escapeHtml(paymentTerms)}</p>` : ""}
+
+      </div>
+    </details>
+  `;
+}
+
 
   // ===== CHARGEMENT DES FORMATIONS =====
   async function loadAcademyCourses() {
