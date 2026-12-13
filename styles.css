@@ -975,3 +975,27 @@
   margin-top: 25px;
   padding-bottom: 15px;
 }
+
+
+/* DESIGN UNIFORME DES BARRES DE RECHERCHE ADMIN */
+
+.admin-search {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  height: 44px;
+  box-sizing: border-box;
+  padding: 12px 15px;
+  margin: 12px 0 20px;
+  border: 1px solid #d5dfeb;
+  border-radius: 8px;
+  background: #fff;
+  color: #14233a;
+  font-size: 14px;
+  outline: none;
+}
+
+.admin-search:focus {
+  border-color: #1677ff;
+  box-shadow: 0 0 0 3px #1677ff20;
+}
