@@ -965,3 +965,13 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+/* Espacement des formations enregistrées */
+#academyCourseList .admin-item {
+  margin-bottom: 25px;
+}
+
+#academyCoursePagination {
+  margin-top: 25px;
+  padding-bottom: 15px;
+}
