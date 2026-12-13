@@ -109,6 +109,8 @@ async function loadProjects() {
  
 // ===== CHARGER LES MEMBRES DE L'EQUIPE =====
 
+ let teamCurrentPage = 1;
+const TEAM_PER_PAGE = 3;
 async function loadTeam() {
   const { data, error } = await sb
     .from("team_members")
