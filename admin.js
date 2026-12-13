@@ -13,23 +13,64 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
 
  let projectsCurrentPage = 1;
 const PROJECTS_PER_PAGE = 1;
+ 
+
+// ===== CHARGER LES PROJETS =====
+
 async function loadProjects() {
+  const list = $("projectsList");
+  if (!list) return;
+
+  list.textContent = "Chargement des projets...";
+
   const { data, error } = await sb
     .from("projects")
     .select("*")
     .order("created_at", { ascending: false });
 
   if (error) {
-    $("projectsList").textContent = error.message;
+    list.textContent = error.message;
     return;
   }
 
-  $("projectsList").innerHTML = data.length
-    ? data.map(x => `
+  const term = ($("projectsSearch")?.value || "").trim().toLowerCase();
+
+  const filteredData = (data || []).filter(project => {
+    const searchable = [
+      project.title_fr,
+      project.title_en
+    ].join(" ").toLowerCase();
+
+    return searchable.includes(term);
+  });
+
+  const total = filteredData.length;
+
+  if (total === 0) {
+    list.innerHTML = term
+      ? "Aucun projet ne correspond à votre recherche."
+      : "Aucun projet enregistré.";
+    return;
+  }
+
+  const totalPages = Math.ceil(total / PROJECTS_PER_PAGE);
+
+  projectsCurrentPage = Math.min(
+    Math.max(1, projectsCurrentPage),
+    totalPages
+  );
+
+  const start = (projectsCurrentPage - 1) * PROJECTS_PER_PAGE;
+  const pageData = filteredData.slice(start, start + PROJECTS_PER_PAGE);
+
+  list.innerHTML = `
+    <p><strong>${total}</strong> projet(s) trouvé(s).</p>
+
+    ${pageData.map(x => `
       <div class="list-row">
         <h3>${escapeHtml(x.title_fr || "")}</h3>
 
-        <p><strong>English:</strong>
+        <p><strong>English :</strong>
           ${escapeHtml(x.title_en || "")}
         </p>
 
@@ -37,25 +78,61 @@ async function loadProjects() {
 
         <span>${x.is_published ? "Publié" : "Brouillon"}</span>
 
-        <br><br>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:nowrap; margin-top:15px;">
 
-        <button data-project-edit="${x.id}">Modifier</button>
+          <button class="btn" data-project-edit="${x.id}"
+            style="flex:1; min-width:0;">
+            Modifier
+          </button>
 
-        <button data-project-toggle="${x.id}">
-          ${x.is_published ? "Dépublier" : "Publier"}
-        </button>
+          <button class="btn" data-project-toggle="${x.id}"
+            style="flex:1; min-width:0;">
+            ${x.is_published ? "Dépublier" : "Publier"}
+          </button>
 
-        <button data-project-del="${x.id}" class="delete-btn">
-          Supprimer
-        </button>
+          <button class="btn delete-btn" data-project-del="${x.id}"
+            style="flex:1; min-width:0;">
+            Supprimer
+          </button>
+
+        </div>
       </div>
-    `).join("")
-    : "Aucun projet enregistré.";
+    `).join("")}
+
+    <div style="display:flex; align-items:center; justify-content:center; gap:15px; margin-top:20px;">
+      <button type="button" class="btn" id="projectsPrevPage"
+        ${projectsCurrentPage === 1 ? "disabled" : ""}>
+        Précédent
+      </button>
+
+      <span>Page ${projectsCurrentPage} / ${totalPages}</span>
+
+      <button type="button" class="btn" id="projectsNextPage"
+        ${projectsCurrentPage === totalPages ? "disabled" : ""}>
+        Suivant
+      </button>
+    </div>
+  `;
+
+  // PAGINATION
+  $("projectsPrevPage").addEventListener("click", () => {
+    projectsCurrentPage--;
+    loadProjects();
+  });
+
+  $("projectsNextPage").addEventListener("click", () => {
+    projectsCurrentPage++;
+    loadProjects();
+  });
 
   // MODIFIER UN PROJET
   document.querySelectorAll("[data-project-edit]").forEach(button => {
     button.addEventListener("click", () => {
-      const project = data.find(x => x.id === button.dataset.projectEdit);
+      const project = pageData.find(
+        x => String(x.id) === button.dataset.projectEdit
+      );
+
+      if (!project) return;
 
       $("editProjectId").value = project.id;
       $("editProjectTitleFr").value = project.title_fr || "";
@@ -77,7 +154,11 @@ async function loadProjects() {
   // PUBLIER OU DÉPUBLIER UN PROJET
   document.querySelectorAll("[data-project-toggle]").forEach(button => {
     button.addEventListener("click", async () => {
-      const project = data.find(x => x.id === button.dataset.projectToggle);
+      const project = pageData.find(
+        x => String(x.id) === button.dataset.projectToggle
+      );
+
+      if (!project) return;
 
       const { error } = await sb
         .from("projects")
@@ -111,6 +192,18 @@ async function loadProjects() {
     });
   });
 }
+
+// ===== RECHERCHE DES PROJETS =====
+
+const projectsSearchInput = $("projectsSearch");
+
+if (projectsSearchInput) {
+  projectsSearchInput.addEventListener("input", () => {
+    projectsCurrentPage = 1;
+    loadProjects();
+  });
+}
+
  
 
 // ===== CHARGER LES MEMBRES DE L'EQUIPE =====
