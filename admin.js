@@ -639,7 +639,127 @@ if (servicesSearchInput) {
 
 
  
- async function loadRecent(table,id){const {data,error}=await sb.from(table).select("*").order("created_at",{ascending:false}).limit(5);$(id).innerHTML=error?escapeHtml(error.message):data.length?data.map(x=>`<div class="list-row"><b>${escapeHtml(x.full_name)}</b><span>${escapeHtml(x.email)}</span><small>${escapeHtml(x.message||x.description||"")}</small></div>`).join(""):"Aucune demande pour le moment.";}
+
+// ===== MESSAGES ET DEMANDES DE DEVIS : RECHERCHE + PAGINATION =====
+
+window.kbemRecentState = window.kbemRecentState || {
+  messages: { data: [], page: 1 },
+  quotes: { data: [], page: 1 }
+};
+
+function renderRecent(key) {
+  const isMessages = key === "messages";
+  const listId = isMessages ? "messagesList" : "quotesList";
+  const searchId = isMessages ? "messagesSearch" : "quotesSearch";
+  const totalId = isMessages ? "messagesTotal" : "quotesTotal";
+  const paginationId = isMessages ? "messagesPagination" : "quotesPagination";
+
+  const state = window.kbemRecentState[key];
+  const list = $(listId);
+  const search = $(searchId);
+  const total = $(totalId);
+  const pagination = $(paginationId);
+
+  if (!list || !search || !total || !pagination) return;
+
+  const term = search.value.trim().toLowerCase();
+
+  const filtered = state.data.filter(x => {
+    const text = [
+      x.full_name,
+      x.email,
+      x.phone,
+      x.company,
+      x.subject,
+      x.service,
+      x.message,
+      x.description
+    ].filter(Boolean).join(" ").toLowerCase();
+
+    return text.includes(term);
+  });
+
+  const perPage = 1;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+
+  if (state.page > totalPages) state.page = totalPages;
+
+  const start = (state.page - 1) * perPage;
+  const current = filtered.slice(start, start + perPage);
+
+  total.textContent = filtered.length + " demande(s) trouvée(s)";
+
+  list.innerHTML = current.length
+    ? current.map(x => `
+        <div class="list-row">
+          <b>${escapeHtml(x.full_name || "Nom non renseigné")}</b>
+          <span>${escapeHtml(x.email || "")}</span>
+          <small>${escapeHtml(x.phone || "")}</small>
+          <small>${escapeHtml(x.company || "")}</small>
+          <small>${escapeHtml(x.subject || x.service || "")}</small>
+          <p>${escapeHtml(x.message || x.description || "Aucun détail")}</p>
+        </div>
+      `).join("")
+    : "<p>Aucune demande trouvée.</p>";
+
+  pagination.innerHTML = filtered.length > 0 ? `
+    <button type="button" data-page="${Math.max(1, state.page - 1)}"
+      ${state.page === 1 ? "disabled" : ""}>Précédent</button>
+    <span>Page ${state.page} / ${totalPages}</span>
+    <button type="button" data-page="${Math.min(totalPages, state.page + 1)}"
+      ${state.page === totalPages ? "disabled" : ""}>Suivant</button>
+  ` : "";
+}
+
+async function loadRecent(table, id) {
+  const key = id === "messagesList" ? "messages" : "quotes";
+  const state = window.kbemRecentState[key];
+
+  const list = $(id);
+  if (!list) return;
+
+  list.textContent = "Chargement...";
+
+  const { data, error } = await sb
+    .from(table)
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    list.textContent = error.message;
+    return;
+  }
+
+  state.data = data || [];
+  state.page = 1;
+
+  const searchId = key === "messages" ? "messagesSearch" : "quotesSearch";
+  const paginationId = key === "messages" ? "messagesPagination" : "quotesPagination";
+  const search = $(searchId);
+  const pagination = $(paginationId);
+
+  if (search && !search.dataset.listenerAdded) {
+    search.addEventListener("input", () => {
+      state.page = 1;
+      renderRecent(key);
+    });
+    search.dataset.listenerAdded = "true";
+  }
+
+  if (pagination && !pagination.dataset.listenerAdded) {
+    pagination.addEventListener("click", event => {
+      const button = event.target.closest("button[data-page]");
+      if (!button || button.disabled) return;
+
+      state.page = Number(button.dataset.page);
+      renderRecent(key);
+    });
+    pagination.dataset.listenerAdded = "true";
+  }
+
+  renderRecent(key);
+}
+
  $("serviceForm").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target);const payload={title_fr:f.get("title_fr"),title_en:f.get("title_en"),description_fr:f.get("description_fr"),description_en:f.get("description_en"),is_published:f.get("is_published")==="on"};const {error}=await sb.from("services").insert(payload);status("serviceStatus",error?error.message:"Service enregistré.");if(!error){e.target.reset();loadServices();}});
 
 // ENREGISTRER UN PROJET
