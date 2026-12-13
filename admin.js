@@ -438,78 +438,156 @@ async function refresh() {
 let servicesCurrentPage = 1;
 const SERVICES_PER_PAGE = 1;
 
+
+// ===== CHARGER LES SERVICES =====
+
 async function loadServices() {
+  const list = $("servicesList");
+  if (!list) return;
+
+  list.textContent = "Chargement des services...";
+
   const { data, error } = await sb
     .from("services")
     .select("*")
     .order("created_at", { ascending: false });
 
   if (error) {
-    $("servicesList").textContent = error.message;
+    list.textContent = error.message;
     return;
   }
 
-  $("servicesList").innerHTML = data.length
-    ? data.map(x => `
+  const term = ($("servicesSearch")?.value || "").trim().toLowerCase();
+
+  const filteredData = (data || []).filter(service => {
+    const searchable = [
+      service.title_fr,
+      service.title_en,
+      service.description_fr,
+      service.description_en
+    ].join(" ").toLowerCase();
+
+    return searchable.includes(term);
+  });
+
+  const total = filteredData.length;
+
+  if (total === 0) {
+    list.innerHTML = term
+      ? "Aucun service ne correspond à votre recherche."
+      : "Aucun service enregistré.";
+    return;
+  }
+
+  const totalPages = Math.ceil(total / SERVICES_PER_PAGE);
+
+  servicesCurrentPage = Math.min(
+    Math.max(1, servicesCurrentPage),
+    totalPages
+  );
+
+  const start = (servicesCurrentPage - 1) * SERVICES_PER_PAGE;
+  const pageData = filteredData.slice(start, start + SERVICES_PER_PAGE);
+
+  list.innerHTML = `
+    <p><strong>${total}</strong> service(s) trouvé(s).</p>
+
+    ${pageData.map(x => `
       <div class="list-row">
         <h3>${escapeHtml(x.title_fr || "")}</h3>
 
-        <p><strong>English:</strong> ${escapeHtml(x.title_en || "")}</p>
+        <p><strong>English :</strong> ${escapeHtml(x.title_en || "")}</p>
 
-        <p><strong>Description FR:</strong>
+        <p><strong>Description FR :</strong>
           ${escapeHtml(x.description_fr || "Non renseignée")}
         </p>
 
-        <p><strong>Description EN:</strong>
+        <p><strong>Description EN :</strong>
           ${escapeHtml(x.description_en || "Not provided")}
         </p>
 
         <span>${x.is_published ? "Publié" : "Brouillon"}</span>
 
-        <br><br>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:nowrap; margin-top:15px;">
 
-        <button data-edit="${x.id}">Modifier</button>
+          <button class="btn" data-edit="${x.id}"
+            style="flex:1; min-width:0;">
+            Modifier
+          </button>
 
-        <button data-toggle="${x.id}">
-          ${x.is_published ? "Dépublier" : "Publier"}
-        </button>
+          <button class="btn" data-toggle="${x.id}"
+            style="flex:1; min-width:0;">
+            ${x.is_published ? "Dépublier" : "Publier"}
+          </button>
 
-        <button data-del="${x.id}" class="delete-btn">
-          Supprimer
-        </button>
+          <button class="btn delete-btn" data-del="${x.id}"
+            style="flex:1; min-width:0;">
+            Supprimer
+          </button>
+
+        </div>
       </div>
-    `).join("")
-    : "Aucun service enregistré.";
+    `).join("")}
 
-// MODIFIER UN SERVICE
-document.querySelectorAll("[data-edit]").forEach(button => {
-  button.addEventListener("click", () => {
+    <div style="display:flex; align-items:center; justify-content:center; gap:15px; margin-top:20px;">
+      <button type="button" class="btn" id="servicesPrevPage"
+        ${servicesCurrentPage === 1 ? "disabled" : ""}>
+        Précédent
+      </button>
 
-    const id = button.dataset.edit;
-    const service = data.find(x => x.id === id);
+      <span>Page ${servicesCurrentPage} / ${totalPages}</span>
 
-    $("editServiceId").value = service.id;
-    $("editTitleFr").value = service.title_fr || "";
-    $("editTitleEn").value = service.title_en || "";
-    $("editDescriptionFr").value = service.description_fr || "";
-    $("editDescriptionEn").value = service.description_en || "";
+      <button type="button" class="btn" id="servicesNextPage"
+        ${servicesCurrentPage === totalPages ? "disabled" : ""}>
+        Suivant
+      </button>
+    </div>
+  `;
 
-    $("editServiceStatus").textContent = "";
-
-    $("editServicePanel").hidden = false;
-
-    $("editServicePanel").scrollIntoView({
-      behavior: "smooth",
-      block: "center"
-    });
-
+  // PAGINATION
+  $("servicesPrevPage").addEventListener("click", () => {
+    servicesCurrentPage--;
+    loadServices();
   });
-});
+
+  $("servicesNextPage").addEventListener("click", () => {
+    servicesCurrentPage++;
+    loadServices();
+  });
+
+  // MODIFIER UN SERVICE
+  document.querySelectorAll("[data-edit]").forEach(button => {
+    button.addEventListener("click", () => {
+      const service = pageData.find(
+        x => String(x.id) === button.dataset.edit
+      );
+
+      if (!service) return;
+
+      $("editServiceId").value = service.id;
+      $("editTitleFr").value = service.title_fr || "";
+      $("editTitleEn").value = service.title_en || "";
+      $("editDescriptionFr").value = service.description_fr || "";
+      $("editDescriptionEn").value = service.description_en || "";
+
+      $("editServiceStatus").textContent = "";
+      $("editServicePanel").hidden = false;
+
+      $("editServicePanel").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
+    });
+  });
 
   // PUBLIER OU DÉPUBLIER
   document.querySelectorAll("[data-toggle]").forEach(button => {
     button.addEventListener("click", async () => {
-      const service = data.find(x => x.id === button.dataset.toggle);
+      const service = pageData.find(
+        x => String(x.id) === button.dataset.toggle
+      );
+
+      if (!service) return;
 
       const { error } = await sb
         .from("services")
@@ -519,7 +597,7 @@ document.querySelectorAll("[data-edit]").forEach(button => {
       if (error) {
         alert("Erreur : " + error.message);
       } else {
-        loadServices();
+        await loadServices();
       }
     });
   });
@@ -537,12 +615,30 @@ document.querySelectorAll("[data-edit]").forEach(button => {
           alert("Erreur : " + error.message);
         } else {
           alert("Service supprimé avec succès !");
-          loadServices();
+          await loadServices();
         }
       }
     });
   });
 }
+
+// ===== RECHERCHE DES SERVICES =====
+
+const servicesSearchInput = $("servicesSearch");
+
+if (servicesSearchInput) {
+  servicesSearchInput.addEventListener("input", () => {
+    servicesCurrentPage = 1;
+    loadServices();
+  });
+}
+
+
+
+
+
+
+ 
  async function loadRecent(table,id){const {data,error}=await sb.from(table).select("*").order("created_at",{ascending:false}).limit(5);$(id).innerHTML=error?escapeHtml(error.message):data.length?data.map(x=>`<div class="list-row"><b>${escapeHtml(x.full_name)}</b><span>${escapeHtml(x.email)}</span><small>${escapeHtml(x.message||x.description||"")}</small></div>`).join(""):"Aucune demande pour le moment.";}
  $("serviceForm").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target);const payload={title_fr:f.get("title_fr"),title_en:f.get("title_en"),description_fr:f.get("description_fr"),description_en:f.get("description_en"),is_published:f.get("is_published")==="on"};const {error}=await sb.from("services").insert(payload);status("serviceStatus",error?error.message:"Service enregistré.");if(!error){e.target.reset();loadServices();}});
 
