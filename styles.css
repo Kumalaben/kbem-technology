@@ -999,3 +999,31 @@
   border-color: #1677ff;
   box-shadow: 0 0 0 3px #1677ff20;
 }
+
+/* ===== BOUTONS DES INSCRIPTIONS ACADEMY ===== */
+
+.registration-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 25px;
+  flex-wrap: wrap;
+}
+
+.registration-save {
+  background: #1677ff !important;
+  color: #fff !important;
+}
+
+.registration-delete {
+  background: #dc3545 !important;
+  color: #fff !important;
+}
+
+.registration-save:hover {
+  background: #095dcc !important;
+}
+
+.registration-delete:hover {
+  background: #b02a37 !important;
+}
