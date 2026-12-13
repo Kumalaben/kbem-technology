@@ -1162,7 +1162,8 @@ $("academyCourseForm").addEventListener("submit", async event => {
 let academyRegistrationsPage = 1;
 const ACADEMY_REGISTRATIONS_PER_PAGE = 3;
 
-// ===== AFFICHER LES INSCRIPTIONS KBEM ACADEMY =====
+
+// ===== AFFICHER ET RECHERCHER LES INSCRIPTIONS =====
 
 async function loadAcademyRegistrationsAdmin() {
   const list = $("academyRegistrationList");
@@ -1180,11 +1181,6 @@ async function loadAcademyRegistrationsAdmin() {
     return;
   }
 
-  if (!data || data.length === 0) {
-    list.textContent = "Aucune inscription pour le moment.";
-    return;
-  }
-
   const safe = value => String(value ?? "Non renseigné")
     .replace(/[&<>"']/g, char => ({
       "&": "&amp;",
@@ -1194,7 +1190,31 @@ async function loadAcademyRegistrationsAdmin() {
       "'": "&#039;"
     })[char]);
 
-  const total = data.length;
+  const searchInput = $("academyRegistrationSearch");
+  const term = (searchInput?.value || "").trim().toLowerCase();
+
+  const filteredData = (data || []).filter(reg => {
+    const searchable = [
+      reg.full_name,
+      reg.phone,
+      reg.email,
+      reg.transaction_reference,
+      reg.mobile_money_operator,
+      reg.academy_courses?.title_fr
+    ].join(" ").toLowerCase();
+
+    return searchable.includes(term);
+  });
+
+  const total = filteredData.length;
+
+  if (total === 0) {
+    list.innerHTML = term
+      ? "Aucune inscription ne correspond à votre recherche."
+      : "Aucune inscription pour le moment.";
+    return;
+  }
+
   const totalPages = Math.ceil(total / ACADEMY_REGISTRATIONS_PER_PAGE);
 
   academyRegistrationsPage = Math.min(
@@ -1203,10 +1223,13 @@ async function loadAcademyRegistrationsAdmin() {
   );
 
   const start = (academyRegistrationsPage - 1) * ACADEMY_REGISTRATIONS_PER_PAGE;
-  const pageData = data.slice(start, start + ACADEMY_REGISTRATIONS_PER_PAGE);
+  const pageData = filteredData.slice(
+    start,
+    start + ACADEMY_REGISTRATIONS_PER_PAGE
+  );
 
   list.innerHTML = `
-    <p><strong>${total}</strong> inscription(s) enregistrée(s).</p>
+    <p><strong>${total}</strong> inscription(s) trouvée(s).</p>
 
     ${pageData.map(reg => `
       <div class="admin-item">
@@ -1239,14 +1262,14 @@ async function loadAcademyRegistrationsAdmin() {
         </select>
 
         <button type="button" class="btn"
-  onclick="updateAcademyRegistration(${reg.id})">
-  Enregistrer les modifications
-</button>
+          onclick="updateAcademyRegistration(${reg.id})">
+          Enregistrer les modifications
+        </button>
 
-<button type="button" class="btn"
-  onclick="deleteAcademyRegistration(${reg.id})">
-  Supprimer l'inscription
-</button>
+        <button type="button" class="btn"
+          onclick="deleteAcademyRegistration(${reg.id})">
+          Supprimer l'inscription
+        </button>
       </div>
     `).join("")}
 
@@ -1267,6 +1290,14 @@ async function loadAcademyRegistrationsAdmin() {
     </div>
   `;
 }
+
+// ===== RECHERCHER UNE INSCRIPTION =====
+
+window.searchAcademyRegistrations = function() {
+  academyRegistrationsPage = 1;
+  loadAcademyRegistrationsAdmin();
+};
+
 
 // ===== NAVIGATION ENTRE LES PAGES =====
 
