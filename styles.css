@@ -1027,3 +1027,73 @@
 .registration-delete:hover {
   background: #b02a37 !important;
 }
+
+
+/* ===== DESIGN PROFESSIONNEL DES FORMULAIRES KBEM ===== */
+
+.contact-section,
+.quote-section {
+  align-items: center;
+}
+
+.contact-section .form,
+.quote-section .form {
+  padding: 35px;
+  border: 1px solid #dce8f5;
+  border-radius: 16px;
+  box-shadow: 0 15px 45px rgba(7, 19, 38, 0.08);
+}
+
+.form h3 {
+  color: #071326;
+  font-size: 22px;
+  margin-bottom: 12px;
+}
+
+.form input,
+.form textarea,
+.form select {
+  width: 100%;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 13px 15px;
+  border: 1px solid #d5dfeb;
+  border-radius: 8px;
+  background: #fafdff;
+  color: #14233a;
+  font: 14px 'DM Sans', sans-serif;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.form input:focus,
+.form textarea:focus,
+.form select:focus {
+  border-color: #1677ff;
+  box-shadow: 0 0 0 3px rgba(22, 119, 255, 0.12);
+  background: #fff;
+}
+
+.form textarea {
+  min-height: 140px;
+  resize: vertical;
+}
+
+.form .btn {
+  min-height: 48px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.form-status {
+  margin: 5px 0 0;
+  font-weight: 600;
+}
+
+@media(max-width:680px) {
+  .contact-section .form,
+  .quote-section .form {
+    padding: 22px;
+  }
+}
