@@ -1293,11 +1293,14 @@ async function loadAcademyRegistrationsAdmin() {
 
 // ===== RECHERCHER UNE INSCRIPTION =====
 
-window.searchAcademyRegistrations = function() {
-  academyRegistrationsPage = 1;
-  loadAcademyRegistrationsAdmin();
-};
+const academySearchInput = $("academyRegistrationSearch");
 
+if (academySearchInput) {
+  academySearchInput.addEventListener("input", () => {
+    academyRegistrationsPage = 1;
+    loadAcademyRegistrationsAdmin();
+  });
+}
 
 // ===== NAVIGATION ENTRE LES PAGES =====
 
