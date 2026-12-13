@@ -926,3 +926,42 @@
   padding: 0 !important;
   gap: 24px;
 }
+
+
+
+/* ===== RECHERCHE ET PAGINATION ACADEMY ADMIN ===== */
+
+.admin-search {
+  width: 100%;
+  max-width: 400px;
+  padding: 12px 15px;
+  margin: 12px 0 20px;
+  border: 1px solid #d5dfeb;
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+}
+
+.admin-search:focus {
+  border-color: #1677ff;
+  box-shadow: 0 0 0 3px #1677ff20;
+}
+
+.admin-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  margin: 22px 0;
+  flex-wrap: wrap;
+}
+
+.admin-pagination span {
+  font-weight: 700;
+  color: #14233a;
+}
+
+.admin-pagination button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
