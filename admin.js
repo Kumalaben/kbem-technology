@@ -1289,8 +1289,12 @@ $("cancelEdit").addEventListener("click", () => {
 
 // ===== KBEM ACADEMY : GESTION DES FORMATIONS =====
 
+
 async function loadAcademyCourseAdmin() {
   const list = $("academyCourseList");
+  const search = $("academyCourseSearch");
+  const pagination = $("academyCoursePagination");
+
   if (!list) return;
 
   list.textContent = "Chargement des formations...";
@@ -1307,6 +1311,7 @@ async function loadAcademyCourseAdmin() {
 
   if (!data || data.length === 0) {
     list.textContent = "Aucune formation enregistrée.";
+    if (pagination) pagination.innerHTML = "";
     return;
   }
 
@@ -1318,36 +1323,100 @@ async function loadAcademyCourseAdmin() {
     "'": "&#039;"
   })[char]);
 
-  list.innerHTML = data.map(course => `
-    <div class="admin-item">
-      <h3>${safe(course.title_fr)}</h3>
+  let currentPage = 1;
+  const perPage = 1;
 
-      <p>Statut : ${safe(course.status)}</p>
-      <p>Prix : ${safe(course.price)} ${safe(course.currency)}</p>
-      <p>Publication : ${course.is_published ? "Publié" : "Non publié"}</p>
+  function renderCourses() {
+    const keyword = (search?.value || "").trim().toLowerCase();
 
-      <button type="button" class="btn"
-        onclick="editAcademyCourse(${course.id})">
-        Modifier
-      </button>
+    const filtered = data.filter(course =>
+      String(course.title_fr || "").toLowerCase().includes(keyword) ||
+      String(course.title_en || "").toLowerCase().includes(keyword)
+    );
 
-      <button type="button" class="btn"
-        onclick="toggleAcademyCoursePublication(${course.id}, ${!course.is_published})">
-        ${course.is_published ? "Dépublier" : "Publier"}
-      </button>
+    const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
 
-      <button type="button" class="btn"
-        onclick="archiveAcademyCourse(${course.id})">
-        Archiver
-      </button>
+    if (currentPage > totalPages) currentPage = totalPages;
 
-      <button type="button" class="btn"
-        onclick="deleteAcademyCourse(${course.id})">
-        Supprimer
-      </button>
-    </div>
-  `).join("");
+    if (filtered.length === 0) {
+      list.innerHTML = "<p>Aucune formation trouvée.</p>";
+      if (pagination) pagination.innerHTML = "";
+      return;
+    }
+
+    const start = (currentPage - 1) * perPage;
+    const courses = filtered.slice(start, start + perPage);
+
+    list.innerHTML = courses.map(course => `
+      <div class="admin-item">
+        <h3>${safe(course.title_fr)}</h3>
+
+        <p>Statut : ${safe(course.status)}</p>
+        <p>Prix : ${safe(course.price)} ${safe(course.currency)}</p>
+        <p>Publication : ${course.is_published ? "Publié" : "Non publié"}</p>
+
+        <button type="button" class="btn"
+          style="background:#1677ff;color:white;"
+          onclick="editAcademyCourse(${course.id})">
+          Modifier
+        </button>
+
+        <button type="button" class="btn"
+          style="background:#16a34a;color:white;"
+          onclick="toggleAcademyCoursePublication(${course.id}, ${!course.is_published})">
+          ${course.is_published ? "Dépublier" : "Publier"}
+        </button>
+
+        <button type="button" class="btn"
+          style="background:#ea8a16;color:white;"
+          onclick="archiveAcademyCourse(${course.id})">
+          Archiver
+        </button>
+
+        <button type="button" class="btn"
+          style="background:#dc2626;color:white;"
+          onclick="deleteAcademyCourse(${course.id})">
+          Supprimer
+        </button>
+      </div>
+    `).join("");
+
+    if (pagination) {
+      pagination.innerHTML = `
+        <button type="button" class="btn"
+          ${currentPage === 1 ? "disabled" : ""}
+          data-page="${currentPage - 1}">
+          Précédent
+        </button>
+
+        <span>Page ${currentPage} / ${totalPages}</span>
+
+        <button type="button" class="btn"
+          ${currentPage === totalPages ? "disabled" : ""}
+          data-page="${currentPage + 1}">
+          Suivant
+        </button>
+      `;
+
+      pagination.querySelectorAll("button[data-page]").forEach(button => {
+        button.addEventListener("click", () => {
+          currentPage = Number(button.dataset.page);
+          renderCourses();
+        });
+      });
+    }
+  }
+
+  if (search) {
+    search.oninput = () => {
+      currentPage = 1;
+      renderCourses();
+    };
+  }
+
+  renderCourses();
 }
+
 
 
 // Charger les formations dans l'administration
