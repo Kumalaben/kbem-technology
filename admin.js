@@ -181,17 +181,25 @@ async function loadTeam() {
 
         <br><br>
 
-        <button data-team-edit="${member.id}">
-          Modifier
-        </button>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:nowrap; margin-top:15px;">
 
-        <button data-team-toggle="${member.id}">
-          ${member.is_published ? "Dépublier" : "Publier"}
-        </button>
+  <button class="btn" data-team-edit="${member.id}"
+    style="flex:1; min-width:0;">
+    Modifier
+  </button>
 
-        <button data-team-del="${member.id}" class="delete-btn">
-          Supprimer
-        </button>
+  <button class="btn" data-team-toggle="${member.id}"
+    style="flex:1; min-width:0;">
+    ${member.is_published ? "Dépublier" : "Publier"}
+  </button>
+
+  <button class="btn delete-btn" data-team-del="${member.id}"
+    style="flex:1; min-width:0;">
+    Supprimer
+  </button>
+
+</div>
+        
       </div>
     `).join("")}
 
