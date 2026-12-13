@@ -107,23 +107,65 @@ async function loadProjects() {
   });
 }
  
+
 // ===== CHARGER LES MEMBRES DE L'EQUIPE =====
 
- let teamCurrentPage = 1;
-const TEAM_PER_PAGE = 3;
+let teamCurrentPage = 1;
+const TEAM_PER_PAGE = 1;
+
 async function loadTeam() {
+  const list = $("teamList");
+  if (!list) return;
+
+  list.textContent = "Chargement des membres...";
+
   const { data, error } = await sb
     .from("team_members")
     .select("*")
     .order("display_order", { ascending: true });
 
   if (error) {
-    $("teamList").textContent = error.message;
+    list.textContent = error.message;
     return;
   }
 
-  $("teamList").innerHTML = data.length
-    ? data.map(member => `
+  const term = ($("teamSearch")?.value || "").trim().toLowerCase();
+
+  const filteredData = (data || []).filter(member => {
+    const searchable = [
+      member.full_name,
+      member.position_fr,
+      member.position_en,
+      member.expertise_fr,
+      member.expertise_en
+    ].join(" ").toLowerCase();
+
+    return searchable.includes(term);
+  });
+
+  const total = filteredData.length;
+
+  if (total === 0) {
+    list.innerHTML = term
+      ? "Aucun membre ne correspond à votre recherche."
+      : "Aucun membre enregistré.";
+    return;
+  }
+
+  const totalPages = Math.ceil(total / TEAM_PER_PAGE);
+
+  teamCurrentPage = Math.min(
+    Math.max(1, teamCurrentPage),
+    totalPages
+  );
+
+  const start = (teamCurrentPage - 1) * TEAM_PER_PAGE;
+  const pageData = filteredData.slice(start, start + TEAM_PER_PAGE);
+
+  list.innerHTML = `
+    <p><strong>${total}</strong> membre(s) trouvé(s).</p>
+
+    ${pageData.map(member => `
       <div class="list-row">
         <h3>${escapeHtml(member.full_name || "")}</h3>
 
@@ -139,27 +181,50 @@ async function loadTeam() {
 
         <br><br>
 
-<button data-team-edit="${member.id}">
-  Modifier
-</button>
+        <button data-team-edit="${member.id}">
+          Modifier
+        </button>
 
-<button data-team-toggle="${member.id}">
-  ${member.is_published ? "Dépublier" : "Publier"}
-</button>
-
-       
+        <button data-team-toggle="${member.id}">
+          ${member.is_published ? "Dépublier" : "Publier"}
+        </button>
 
         <button data-team-del="${member.id}" class="delete-btn">
           Supprimer
         </button>
       </div>
-    `).join("")
-    : "Aucun membre enregistré.";
+    `).join("")}
+
+    <div style="display:flex; align-items:center; justify-content:center; gap:15px; margin-top:20px;">
+      <button type="button" class="btn" id="teamPrevPage"
+        ${teamCurrentPage === 1 ? "disabled" : ""}>
+        Précédent
+      </button>
+
+      <span>Page ${teamCurrentPage} / ${totalPages}</span>
+
+      <button type="button" class="btn" id="teamNextPage"
+        ${teamCurrentPage === totalPages ? "disabled" : ""}>
+        Suivant
+      </button>
+    </div>
+  `;
+
+  // PAGINATION
+  $("teamPrevPage").addEventListener("click", () => {
+    teamCurrentPage--;
+    loadTeam();
+  });
+
+  $("teamNextPage").addEventListener("click", () => {
+    teamCurrentPage++;
+    loadTeam();
+  });
 
   // MODIFIER UN MEMBRE
   document.querySelectorAll("[data-team-edit]").forEach(button => {
     button.addEventListener("click", () => {
-      const member = data.find(
+      const member = pageData.find(
         x => String(x.id) === button.dataset.teamEdit
       );
 
@@ -191,9 +256,11 @@ async function loadTeam() {
   // PUBLIER OU DEPUBLIER UN MEMBRE
   document.querySelectorAll("[data-team-toggle]").forEach(button => {
     button.addEventListener("click", async () => {
-      const member = data.find(
+      const member = pageData.find(
         x => String(x.id) === button.dataset.teamToggle
       );
+
+      if (!member) return;
 
       const { error } = await sb
         .from("team_members")
@@ -227,6 +294,18 @@ async function loadTeam() {
     });
   });
 }
+
+// ===== RECHERCHE DES MEMBRES =====
+
+const teamSearchInput = $("teamSearch");
+
+if (teamSearchInput) {
+  teamSearchInput.addEventListener("input", () => {
+    teamCurrentPage = 1;
+    loadTeam();
+  });
+}
+
 
  async function count(table,id){const {count,error}=await sb.from(table).select("*",{count:"exact",head:true});$(id).textContent=error?"—":count;}
 
