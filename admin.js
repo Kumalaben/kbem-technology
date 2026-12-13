@@ -1160,7 +1160,7 @@ $("academyCourseForm").addEventListener("submit", async event => {
 
 
 let academyRegistrationsPage = 1;
-const ACADEMY_REGISTRATIONS_PER_PAGE = 10;
+const ACADEMY_REGISTRATIONS_PER_PAGE = 3;
 
 // ===== AFFICHER LES INSCRIPTIONS KBEM ACADEMY =====
 
