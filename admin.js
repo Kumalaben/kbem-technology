@@ -432,6 +432,12 @@ async function refresh() {
   await loadRecent("quote_requests", "quotesList");
 }
 // CHARGER LES SERVICES
+ 
+// CHARGER LES SERVICES
+
+let servicesCurrentPage = 1;
+const SERVICES_PER_PAGE = 1;
+
 async function loadServices() {
   const { data, error } = await sb
     .from("services")
