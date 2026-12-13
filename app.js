@@ -84,6 +84,20 @@ loadPublicTeam();
 
       const data = Object.fromEntries(
         new FormData(form).entries()
+
+        // Gestion du service personnalisé dans le devis
+if (formId === "quoteForm") {
+  if (data.service === "other") {
+    data.service = (data.other_service || "").trim();
+
+    if (!data.service) {
+      status.textContent = "Veuillez préciser le service souhaité.";
+      return;
+    }
+  }
+
+  delete data.other_service;
+}
       );
 
       try {
@@ -107,39 +121,84 @@ loadPublicTeam();
   submitForm("quoteForm", "quote_requests", "quoteStatus");
 
   // Chargement dynamique des services depuis Supabase
-  async function loadPublicServices() {
-    const grid = document.getElementById("servicesGrid");
 
-    if (!grid) return;
+// Chargement dynamique des services depuis Supabase
+async function loadPublicServices() {
+  const grid = document.getElementById("servicesGrid");
+  const quoteService = document.getElementById("quoteService");
+  const otherService = document.getElementById("otherQuoteService");
 
-    if (!sb) {
-      console.error("Configuration Supabase introuvable.");
-      return;
-    }
-console.log("AVANT REQUÊTE SUPABASE");
-    const { data, error } = await sb
-      .from("services")
-      .select("title_fr,title_en,description_fr,description_en,is_published,created_at")
-      .eq("is_published", true)
-      .order("created_at", { ascending: false });
+  if (!grid && !quoteService) return;
 
-    if (error) {
-      console.error("Erreur chargement services :", error);
-      return;
-    }
+  if (!sb) {
+    console.error("Configuration Supabase introuvable.");
+    return;
+  }
 
+  const { data, error } = await sb
+    .from("services")
+    .select("title_fr,title_en,description_fr,description_en,is_published,created_at")
+    .eq("is_published", true)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Erreur chargement services :", error);
+    return;
+  }
+
+  // Afficher les services sur le site
+  if (grid) {
     if (!data || data.length === 0) {
       grid.innerHTML = "<p>Aucun service publié pour le moment.</p>";
-      return;
+    } else {
+      grid.innerHTML = data.map(service => `
+        <article class="card">
+          <h3>${escapeHtml(service[`title_${lang}`] || service.title_fr || "")}</h3>
+          <p>${escapeHtml(service[`description_${lang}`] || service.description_fr || "")}</p>
+        </article>
+      `).join("");
     }
-console.log("APRÈS VÉRIFICATION :", data.length);
-    grid.innerHTML = data.map(service => `
-      <article class="card">
-        <h3>${escapeHtml(service[`title_${lang}`] || service.title_fr || "")}</h3>
-        <p>${escapeHtml(service[`description_${lang}`] || service.description_fr || "")}</p>
-      </article>
-    `).join("");
   }
+
+  // Remplir la liste déroulante du devis
+  if (quoteService) {
+    quoteService.innerHTML = `
+      <option value="">${lang === "fr" ? "Sélectionnez un service" : "Select a service"}</option>
+    `;
+
+    (data || []).forEach(service => {
+      const title = service[`title_${lang}`] || service.title_fr || "";
+
+      const option = document.createElement("option");
+      option.value = title;
+      option.textContent = title;
+
+      quoteService.appendChild(option);
+    });
+
+    const otherOption = document.createElement("option");
+    otherOption.value = "other";
+    otherOption.textContent = lang === "fr" ? "Autre service" : "Other service";
+    quoteService.appendChild(otherOption);
+
+    // Afficher ou masquer le champ Autre service
+    if (!quoteService.dataset.listenerAdded) {
+      quoteService.addEventListener("change", () => {
+        const isOther = quoteService.value === "other";
+
+        otherService.hidden = !isOther;
+        otherService.required = isOther;
+
+        if (!isOther) {
+          otherService.value = "";
+        }
+      });
+
+      quoteService.dataset.listenerAdded = "true";
+    }
+  }
+}
+
 // CHARGER LES PROJETS PUBLICS
 async function loadPublicProjects() {
   console.log("CHARGEMENT DES PROJETS KBEM");
