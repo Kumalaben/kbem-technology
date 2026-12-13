@@ -20,9 +20,16 @@
     <textarea id="editDescriptionEn"></textarea>
 
     <div style="display:flex;gap:10px;flex-wrap:wrap;">
-      <button type="submit" class="btn">
-        Enregistrer les modifications
-      </button>
+      <input type="hidden" id="courseEditId">
+
+<button type="submit" class="btn" id="courseSubmitBtn">
+  Enregistrer la formation
+</button>
+
+<button type="button" class="btn" id="courseCancelEdit"
+  style="display:none;">
+  Annuler la modification
+</button>
 
       <button type="button" class="outline" id="cancelEdit">
         Annuler
