@@ -87,11 +87,6 @@ const data = Object.fromEntries(
   new FormData(form).entries()
 );
 
-
-const data = Object.fromEntries(
-  new FormData(form).entries()
-);
-
 // Gestion du service personnalisé dans le devis
 if (formId === "quoteForm") {
   if (data.service === "other") {
