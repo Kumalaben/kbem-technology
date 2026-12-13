@@ -82,10 +82,17 @@ loadPublicTeam();
         return;
       }
 
-      const data = Object.fromEntries(
-        new FormData(form).entries()
+      
+const data = Object.fromEntries(
+  new FormData(form).entries()
+);
 
-        // Gestion du service personnalisé dans le devis
+
+const data = Object.fromEntries(
+  new FormData(form).entries()
+);
+
+// Gestion du service personnalisé dans le devis
 if (formId === "quoteForm") {
   if (data.service === "other") {
     data.service = (data.other_service || "").trim();
@@ -98,7 +105,7 @@ if (formId === "quoteForm") {
 
   delete data.other_service;
 }
-      );
+
 
       try {
         const { error } = await sb.from(table).insert(data);
