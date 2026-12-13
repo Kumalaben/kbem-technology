@@ -1097,3 +1097,60 @@
     padding: 22px;
   }
 }
+
+
+/* ===== ADMIN : MESSAGES ET DEVIS ===== */
+
+.admin-card input[type="search"] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 15px;
+  margin: 12px 0;
+  border: 1px solid #d5dfeb;
+  border-radius: 8px;
+  background: #fafdff;
+  color: #14233a;
+  font-size: 14px;
+  outline: none;
+}
+
+.admin-card input[type="search"]:focus {
+  border-color: #1677ff;
+  box-shadow: 0 0 0 3px rgba(22, 119, 255, 0.12);
+}
+
+#messagesTotal,
+#quotesTotal {
+  color: #637187;
+  font-size: 13px;
+  margin: 5px 0 12px;
+}
+
+.admin-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.admin-pagination button {
+  padding: 9px 15px;
+  border: none;
+  border-radius: 7px;
+  background: #1677ff;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-pagination button:disabled {
+  background: #dce4ee;
+  color: #8492a6;
+  cursor: not-allowed;
+}
+
+.admin-pagination span {
+  color: #637187;
+  font-size: 13px;
+}
