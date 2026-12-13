@@ -462,7 +462,17 @@
 
 <section class="admin-card">
   <h2>Inscriptions et références de paiement</h2>
-  <div id="academyRegistrationList">Chargement des inscriptions...</div>
+<input
+  type="search"
+  id="academyRegistrationSearch"
+  placeholder="Rechercher par référence, nom, téléphone ou e-mail..."
+  oninput="searchAcademyRegistrations()"
+  style="width:100%; margin-bottom:15px;"
+>
+
+<div id="academyRegistrationList">
+  Chargement des inscriptions...
+</div>
 </section>
 
 <!-- ===== FIN GESTION KBEM ACADEMY ===== -->
