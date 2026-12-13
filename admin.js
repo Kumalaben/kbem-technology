@@ -997,9 +997,11 @@ $("cancelEdit").addEventListener("click", () => {
 
 // ===== KBEM ACADEMY : GESTION DES FORMATIONS =====
 
+
+// ===== KBEM ACADEMY : GESTION DES FORMATIONS =====
+
 async function loadAcademyCourseAdmin() {
   const list = $("academyCourseList");
-
   if (!list) return;
 
   list.textContent = "Chargement des formations...";
@@ -1019,7 +1021,7 @@ async function loadAcademyCourseAdmin() {
     return;
   }
 
-  const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+  const safe = value => String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
@@ -1029,29 +1031,52 @@ async function loadAcademyCourseAdmin() {
 
   list.innerHTML = data.map(course => `
     <div class="admin-item">
-      <h3>${escapeHtml(course.title_fr)}</h3>
-      <p>Statut : ${escapeHtml(course.status)}</p>
-      <p>Prix : ${escapeHtml(course.price)} ${escapeHtml(course.currency)}</p>
+      <h3>${safe(course.title_fr)}</h3>
+
+      <p>Statut : ${safe(course.status)}</p>
+      <p>Prix : ${safe(course.price)} ${safe(course.currency)}</p>
       <p>Publication : ${course.is_published ? "Publié" : "Non publié"}</p>
+
+      <button type="button" class="btn"
+        onclick="editAcademyCourse(${course.id})">
+        Modifier
+      </button>
+
+      <button type="button" class="btn"
+        onclick="toggleAcademyCoursePublication(${course.id}, ${!course.is_published})">
+        ${course.is_published ? "Dépublier" : "Publier"}
+      </button>
+
+      <button type="button" class="btn"
+        onclick="archiveAcademyCourse(${course.id})">
+        Archiver
+      </button>
+
+      <button type="button" class="btn"
+        onclick="deleteAcademyCourse(${course.id})">
+        Supprimer
+      </button>
     </div>
   `).join("");
 }
+
 
 // Charger les formations dans l'administration
 loadAcademyCourseAdmin();
 
 
-// ===== ENREGISTRER UNE FORMATION =====
+
+// ===== AJOUTER OU MODIFIER UNE FORMATION =====
 
 $("academyCourseForm").addEventListener("submit", async event => {
- alert("FORMULAIRE ACADEMY DÉCLENCHÉ");
   event.preventDefault();
 
   const status = $("courseFormStatus");
+  const editId = $("courseEditId").value;
   const imageFile = $("courseImageFile").files[0];
   let imageUrl = $("courseImageUrl").value.trim();
 
-  // Téléversement de la photo
+  // Téléverser une nouvelle photo si nécessaire
   if (imageFile) {
     status.textContent = "Envoi de la photo en cours...";
 
@@ -1097,21 +1122,38 @@ $("academyCourseForm").addEventListener("submit", async event => {
     is_published: $("coursePublished").checked
   };
 
-  status.textContent = "Enregistrement de la formation...";
+  status.textContent = editId
+    ? "Modification de la formation..."
+    : "Enregistrement de la formation...";
 
-  const { error } = await sb
-    .from("academy_courses")
-    .insert(payload);
+  let result;
 
-  if (error) {
-    status.textContent = "Erreur : " + error.message;
+  if (editId) {
+    result = await sb
+      .from("academy_courses")
+      .update(payload)
+      .eq("id", editId);
+  } else {
+    result = await sb
+      .from("academy_courses")
+      .insert(payload);
+  }
+
+  if (result.error) {
+    status.textContent = "Erreur : " + result.error.message;
     return;
   }
 
-  status.textContent = "Formation enregistrée avec succès !";
+  status.textContent = editId
+    ? "Formation modifiée avec succès !"
+    : "Formation enregistrée avec succès !";
 
   $("academyCourseForm").reset();
+  $("courseEditId").value = "";
+  $("courseImageUrl").value = "";
   $("courseOrder").value = 0;
+  $("courseSubmitBtn").textContent = "Enregistrer la formation";
+  $("courseCancelEdit").style.display = "none";
 
   await loadAcademyCourseAdmin();
 });
@@ -1221,4 +1263,137 @@ window.updateAcademyRegistration = async function(id) {
 };
 
 
+// ===== MODIFIER UNE FORMATION =====
+
+window.editAcademyCourse = async function(id) {
+  const { data: course, error } = await sb
+    .from("academy_courses")
+    .select("*")
+    .eq("id", id)
+    .single();
+
+  if (error || !course) {
+    alert("Impossible de charger cette formation.");
+    return;
+  }
+
+  $("courseEditId").value = course.id;
+  $("courseTitleFr").value = course.title_fr || "";
+  $("courseTitleEn").value = course.title_en || "";
+  $("courseDescriptionFr").value = course.description_fr || "";
+  $("courseDescriptionEn").value = course.description_en || "";
+  $("courseCategoryFr").value = course.category_fr || "";
+  $("courseCategoryEn").value = course.category_en || "";
+  $("courseImageUrl").value = course.image_url || "";
+  $("courseImageFile").value = "";
+  $("courseStartDate").value = course.start_date || "";
+  $("courseEndDate").value = course.end_date || "";
+  $("courseDurationFr").value = course.duration_fr || "";
+  $("courseDurationEn").value = course.duration_en || "";
+  $("courseLevelFr").value = course.level_fr || "";
+  $("courseLevelEn").value = course.level_en || "";
+  $("coursePrice").value = course.price ?? 0;
+  $("courseCurrency").value = course.currency || "USD";
+  $("coursePaymentTermsFr").value = course.payment_terms_fr || "";
+  $("coursePaymentTermsEn").value = course.payment_terms_en || "";
+  $("courseSeats").value = course.total_seats ?? "";
+  $("courseOrder").value = course.display_order ?? 0;
+  $("courseStatus").value = course.status || "upcoming";
+  $("coursePublished").checked = course.is_published;
+
+  $("courseSubmitBtn").textContent = "Enregistrer les modifications";
+  $("courseCancelEdit").style.display = "inline-block";
+  $("courseFormStatus").textContent = "Modification de : " + course.title_fr;
+
+  $("academyCourseForm").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+};
+
+
+// ===== ANNULER LA MODIFICATION =====
+
+$("courseCancelEdit").addEventListener("click", () => {
+  $("academyCourseForm").reset();
+  $("courseEditId").value = "";
+  $("courseImageUrl").value = "";
+  $("courseOrder").value = 0;
+  $("courseSubmitBtn").textContent = "Enregistrer la formation";
+  $("courseCancelEdit").style.display = "none";
+  $("courseFormStatus").textContent = "";
+});
+
+
+// ===== PUBLIER OU DÉPUBLIER UNE FORMATION =====
+
+window.toggleAcademyCoursePublication = async function(id, publish) {
+  const action = publish ? "publier" : "dépublier";
+
+  if (!confirm(`Voulez-vous vraiment ${action} cette formation ?`)) {
+    return;
+  }
+
+  const { error } = await sb
+    .from("academy_courses")
+    .update({ is_published: publish })
+    .eq("id", id);
+
+  if (error) {
+    alert("Erreur : " + error.message);
+    return;
+  }
+
+  alert(publish ? "Formation publiée !" : "Formation dépubliée !");
+  await loadAcademyCourseAdmin();
+};
+
+
+// ===== ARCHIVER UNE FORMATION =====
+
+window.archiveAcademyCourse = async function(id) {
+  if (!confirm("Voulez-vous archiver cette formation ?")) {
+    return;
+  }
+
+  const { error } = await sb
+    .from("academy_courses")
+    .update({ status: "completed" })
+    .eq("id", id);
+
+  if (error) {
+    alert("Erreur : " + error.message);
+    return;
+  }
+
+  alert("Formation archivée avec succès !");
+  await loadAcademyCourseAdmin();
+};
+
+
+// ===== SUPPRIMER UNE FORMATION =====
+
+window.deleteAcademyCourse = async function(id) {
+  if (!confirm("Attention : supprimer définitivement cette formation ?")) {
+    return;
+  }
+
+  const { error } = await sb
+    .from("academy_courses")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    alert(
+      "Suppression impossible : " + error.message +
+      "\n\nSi cette formation possède des inscriptions, archivez-la plutôt."
+    );
+    return;
+  }
+
+  alert("Formation supprimée avec succès !");
+  await loadAcademyCourseAdmin();
+};
+
+ 
 })();
