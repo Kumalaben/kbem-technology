@@ -1159,8 +1159,10 @@ $("academyCourseForm").addEventListener("submit", async event => {
 });
 
 
-// ===== AFFICHER LES INSCRIPTIONS KBEM ACADEMY =====
+let academyRegistrationsPage = 1;
+const ACADEMY_REGISTRATIONS_PER_PAGE = 10;
 
+// ===== AFFICHER LES INSCRIPTIONS KBEM ACADEMY =====
 
 async function loadAcademyRegistrationsAdmin() {
   const list = $("academyRegistrationList");
@@ -1192,43 +1194,87 @@ async function loadAcademyRegistrationsAdmin() {
       "'": "&#039;"
     })[char]);
 
-  list.innerHTML = data.map(reg => `
-    <div class="admin-item">
-      <h3>${safe(reg.full_name)}</h3>
-      <p>Formation : ${safe(reg.academy_courses?.title_fr)}</p>
-      <p>Téléphone : ${safe(reg.phone)}</p>
-      <p>Email : ${safe(reg.email)}</p>
-      <p>Moyen de paiement : ${safe(reg.payment_method)}</p>
-      <p>Opérateur : ${safe(reg.mobile_money_operator)}</p>
-      <p><strong>Référence de transaction :</strong> ${safe(reg.transaction_reference)}</p>
-      <p>Montant à payer : ${safe(reg.amount_due)}</p>
+  const total = data.length;
+  const totalPages = Math.ceil(total / ACADEMY_REGISTRATIONS_PER_PAGE);
 
-      <label>Montant payé</label>
-      <input type="number" min="0" step="0.01"
-        id="paid-${reg.id}" value="${Number(reg.amount_paid || 0)}">
+  academyRegistrationsPage = Math.min(
+    Math.max(1, academyRegistrationsPage),
+    totalPages
+  );
 
-      <label>Statut du paiement</label>
-      <select id="payment-${reg.id}">
-        <option value="pending" ${reg.payment_status === "pending" ? "selected" : ""}>En attente</option>
-        <option value="partial" ${reg.payment_status === "partial" ? "selected" : ""}>Partiel</option>
-        <option value="paid" ${reg.payment_status === "paid" ? "selected" : ""}>Payé</option>
-        <option value="rejected" ${reg.payment_status === "rejected" ? "selected" : ""}>Rejeté</option>
-      </select>
+  const start = (academyRegistrationsPage - 1) * ACADEMY_REGISTRATIONS_PER_PAGE;
+  const pageData = data.slice(start, start + ACADEMY_REGISTRATIONS_PER_PAGE);
 
-      <label>Statut de l'inscription</label>
-      <select id="registration-${reg.id}">
-        <option value="pending" ${reg.registration_status === "pending" ? "selected" : ""}>En attente</option>
-        <option value="accepted" ${reg.registration_status === "accepted" ? "selected" : ""}>Acceptée</option>
-        <option value="rejected" ${reg.registration_status === "rejected" ? "selected" : ""}>Refusée</option>
-      </select>
+  list.innerHTML = `
+    <p><strong>${total}</strong> inscription(s) enregistrée(s).</p>
+
+    ${pageData.map(reg => `
+      <div class="admin-item">
+        <h3>${safe(reg.full_name)}</h3>
+        <p>Formation : ${safe(reg.academy_courses?.title_fr)}</p>
+        <p>Téléphone : ${safe(reg.phone)}</p>
+        <p>Email : ${safe(reg.email)}</p>
+        <p>Moyen de paiement : ${safe(reg.payment_method)}</p>
+        <p>Opérateur : ${safe(reg.mobile_money_operator)}</p>
+        <p><strong>Référence de transaction :</strong> ${safe(reg.transaction_reference)}</p>
+        <p>Montant à payer : ${safe(reg.amount_due)}</p>
+
+        <label>Montant payé</label>
+        <input type="number" min="0" step="0.01"
+          id="paid-${reg.id}" value="${Number(reg.amount_paid || 0)}">
+
+        <label>Statut du paiement</label>
+        <select id="payment-${reg.id}">
+          <option value="pending" ${reg.payment_status === "pending" ? "selected" : ""}>En attente</option>
+          <option value="partial" ${reg.payment_status === "partial" ? "selected" : ""}>Partiel</option>
+          <option value="paid" ${reg.payment_status === "paid" ? "selected" : ""}>Payé</option>
+          <option value="rejected" ${reg.payment_status === "rejected" ? "selected" : ""}>Rejeté</option>
+        </select>
+
+        <label>Statut de l'inscription</label>
+        <select id="registration-${reg.id}">
+          <option value="pending" ${reg.registration_status === "pending" ? "selected" : ""}>En attente</option>
+          <option value="accepted" ${reg.registration_status === "accepted" ? "selected" : ""}>Acceptée</option>
+          <option value="rejected" ${reg.registration_status === "rejected" ? "selected" : ""}>Refusée</option>
+        </select>
+
+        <button type="button" class="btn"
+  onclick="updateAcademyRegistration(${reg.id})">
+  Enregistrer les modifications
+</button>
+
+<button type="button" class="btn"
+  onclick="deleteAcademyRegistration(${reg.id})">
+  Supprimer l'inscription
+</button>
+      </div>
+    `).join("")}
+
+    <div style="display:flex; align-items:center; justify-content:center; gap:15px; margin-top:20px;">
+      <button type="button" class="btn"
+        onclick="changeAcademyRegistrationsPage(-1)"
+        ${academyRegistrationsPage === 1 ? "disabled" : ""}>
+        Précédent
+      </button>
+
+      <span>Page ${academyRegistrationsPage} / ${totalPages}</span>
 
       <button type="button" class="btn"
-        onclick="updateAcademyRegistration(${reg.id})">
-        Enregistrer les modifications
+        onclick="changeAcademyRegistrationsPage(1)"
+        ${academyRegistrationsPage === totalPages ? "disabled" : ""}>
+        Suivant
       </button>
     </div>
-  `).join("");
+  `;
 }
+
+// ===== NAVIGATION ENTRE LES PAGES =====
+
+window.changeAcademyRegistrationsPage = function(direction) {
+  academyRegistrationsPage += direction;
+  loadAcademyRegistrationsAdmin();
+};
+
 
  
 // ===== MODIFIER UNE INSCRIPTION KBEM ACADEMY =====
@@ -1262,6 +1308,32 @@ window.updateAcademyRegistration = async function(id) {
   await loadAcademyRegistrationsAdmin();
 };
 
+
+// ===== SUPPRIMER UNE INSCRIPTION KBEM ACADEMY =====
+
+window.deleteAcademyRegistration = async function(id) {
+  const confirmation = confirm(
+    "Voulez-vous vraiment supprimer définitivement cette inscription ? Cette action est irréversible."
+  );
+
+  if (!confirmation) return;
+
+  const { error } = await sb
+    .from("academy_registrations")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    alert("Erreur lors de la suppression : " + error.message);
+    console.error(error);
+    return;
+  }
+
+  alert("Inscription supprimée avec succès !");
+  await loadAcademyRegistrationsAdmin();
+};
+
+ 
 
 // ===== MODIFIER UNE FORMATION =====
 
