@@ -1625,15 +1625,18 @@ async function loadAcademyRegistrationsAdmin() {
           <option value="rejected" ${reg.registration_status === "rejected" ? "selected" : ""}>Refusée</option>
         </select>
 
-        <button type="button" class="btn"
-          onclick="updateAcademyRegistration(${reg.id})">
-          Enregistrer les modifications
-        </button>
+       <div class="registration-actions">
+  <button type="button" class="btn registration-save"
+    onclick="updateAcademyRegistration(${reg.id})">
+    Enregistrer les modifications
+  </button>
 
-        <button type="button" class="btn"
-          onclick="deleteAcademyRegistration(${reg.id})">
-          Supprimer l'inscription
-        </button>
+  <button type="button" class="btn registration-delete"
+    onclick="deleteAcademyRegistration(${reg.id})">
+    Supprimer l'inscription
+  </button>
+</div>
+        
       </div>
     `).join("")}
 
