@@ -1294,6 +1294,7 @@ async function loadAcademyCourseAdmin() {
   const list = $("academyCourseList");
   const search = $("academyCourseSearch");
   const pagination = $("academyCoursePagination");
+ const countDisplay = $("academyCourseCount");
 
   if (!list) return;
 
@@ -1333,6 +1334,11 @@ async function loadAcademyCourseAdmin() {
       String(course.title_fr || "").toLowerCase().includes(keyword) ||
       String(course.title_en || "").toLowerCase().includes(keyword)
     );
+
+   if (countDisplay) {
+  countDisplay.textContent =
+    `${data.length} formation${data.length > 1 ? "s" : ""} enregistrée${data.length > 1 ? "s" : ""}`;
+}
 
     const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
 
