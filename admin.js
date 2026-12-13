@@ -7,7 +7,12 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
  $("loginForm").addEventListener("submit",async e=>{e.preventDefault();if(!sb)return;const d=Object.fromEntries(new FormData(e.target));const {data,error}=await sb.auth.signInWithPassword({email:d.email,password:d.password});if(error){status("loginStatus",error.message);return;}await showDashboard(data.user);});
  async function showDashboard(user){const {data:profile,error}=await sb.from("profiles").select("full_name,role").eq("id",user.id).single();if(error||!profile||profile.role!=="admin"){await sb.auth.signOut();status("loginStatus","Ce compte ne possède pas le rôle administrateur.");return;} $("loginPanel").hidden=true;$("dashboard").hidden=false;$("welcome").textContent="Connecté : "+(profile.full_name||user.email);await refresh();}
  $("logoutBtn").addEventListener("click",async()=>{await sb.auth.signOut();location.reload();});
+
+ 
  // CHARGER LES PROJETS
+
+ let projectsCurrentPage = 1;
+const PROJECTS_PER_PAGE = 1;
 async function loadProjects() {
   const { data, error } = await sb
     .from("projects")
