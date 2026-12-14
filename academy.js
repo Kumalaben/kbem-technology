@@ -304,6 +304,9 @@ const payload = {
     : paymentMethod === "bank_transfer"
       ? document.getElementById("registrationBankReference").value.trim()
       : null,
+  mobile_money_date: paymentMethod === "mobile_money"
+    ? document.getElementById("registrationMobileMoneyDate").value || null
+    : null,
 
   bank_name: paymentMethod === "bank_transfer"
     ? (
