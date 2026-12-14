@@ -1677,18 +1677,21 @@ async function loadAcademyRegistrationsAdmin() {
   const searchInput = $("academyRegistrationSearch");
   const term = (searchInput?.value || "").trim().toLowerCase();
 
-  const filteredData = (data || []).filter(reg => {
-    const searchable = [
-      reg.full_name,
-      reg.phone,
-      reg.email,
-      reg.transaction_reference,
-      reg.mobile_money_operator,
-      reg.academy_courses?.title_fr
-    ].join(" ").toLowerCase();
+ const filteredData = (data || []).filter(reg => {
+  const searchable = [
+    reg.full_name,
+    reg.phone,
+    reg.email,
+    reg.transaction_reference,
+    reg.mobile_money_operator,
+    reg.bank_name,
+    reg.bank_account_holder,
+    reg.payment_method,
+    reg.academy_courses?.title_fr
+  ].join(" ").toLowerCase();
 
-    return searchable.includes(term);
-  });
+  return searchable.includes(term);
+});
 
   const total = filteredData.length;
 
@@ -1721,10 +1724,26 @@ async function loadAcademyRegistrationsAdmin() {
         <p>Formation : ${safe(reg.academy_courses?.title_fr)}</p>
         <p>Téléphone : ${safe(reg.phone)}</p>
         <p>Email : ${safe(reg.email)}</p>
-        <p>Moyen de paiement : ${safe(reg.payment_method)}</p>
-        <p>Opérateur : ${safe(reg.mobile_money_operator)}</p>
-        <p><strong>Référence de transaction :</strong> ${safe(reg.transaction_reference)}</p>
-        <p>Montant à payer : ${safe(reg.amount_due)}</p>
+       <p><strong>Moyen de paiement :</strong> ${safe(reg.payment_method)}</p>
+
+${reg.payment_method === "mobile_money" ? `
+  <p><strong>Opérateur :</strong> ${safe(reg.mobile_money_operator)}</p>
+  <p><strong>Référence :</strong> ${safe(reg.transaction_reference)}</p>
+  <p><strong>Date de transaction :</strong> ${safe(reg.mobile_money_date)}</p>
+` : ""}
+
+${reg.payment_method === "bank_transfer" ? `
+  <p><strong>Banque :</strong> ${safe(reg.bank_name)}</p>
+  <p><strong>Titulaire du compte :</strong> ${safe(reg.bank_account_holder)}</p>
+  <p><strong>Référence du virement :</strong> ${safe(reg.transaction_reference)}</p>
+  <p><strong>Date du virement :</strong> ${safe(reg.bank_transfer_date)}</p>
+` : ""}
+
+${reg.payment_method === "agency" ? `
+  <p><strong>Mode :</strong> Paiement en agence</p>
+` : ""}
+
+<p><strong>Montant à payer :</strong> ${safe(reg.amount_due)}</p>
 
         <label>Montant payé</label>
         <input type="number" min="0" step="0.01"
