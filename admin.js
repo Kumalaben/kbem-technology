@@ -690,17 +690,37 @@ function renderRecent(key) {
   total.textContent = filtered.length + " demande(s) trouvée(s)";
 
   list.innerHTML = current.length
-    ? current.map(x => `
-        <div class="list-row">
-          <b>${escapeHtml(x.full_name || "Nom non renseigné")}</b>
-          <span>${escapeHtml(x.email || "")}</span>
-          <small>${escapeHtml(x.phone || "")}</small>
-          <small>${escapeHtml(x.company || "")}</small>
-          <small>${escapeHtml(x.subject || x.service || "")}</small>
-          <p>${escapeHtml(x.message || x.description || "Aucun détail")}</p>
-        </div>
-      `).join("")
-    : "<p>Aucune demande trouvée.</p>";
+  ? current.map(x => `
+      <div class="list-row">
+
+        <b>${escapeHtml(x.full_name || "Nom non renseigné")}</b>
+        <span>${escapeHtml(x.email || "")}</span>
+        <small>${escapeHtml(x.phone || "")}</small>
+        <small>${escapeHtml(x.company || "")}</small>
+        <small>${escapeHtml(x.subject || x.service || "")}</small>
+
+        <p>${escapeHtml(x.message || x.description || "Aucun détail")}</p>
+
+        <details class="request-details">
+          <summary>Voir les détails</summary>
+
+          <div class="request-details-content">
+            <p><strong>Nom :</strong> ${escapeHtml(x.full_name)}</p>
+            <p><strong>Email :</strong> ${escapeHtml(x.email)}</p>
+            <p><strong>Téléphone :</strong> ${escapeHtml(x.phone)}</p>
+            <p><strong>Entreprise :</strong> ${escapeHtml(x.company)}</p>
+            <p><strong>Sujet :</strong> ${escapeHtml(x.subject || x.service)}</p>
+            <p><strong>Message / Description :</strong></p>
+            <p>${escapeHtml(x.message || x.description)}</p>
+            <p><strong>Date de réception :</strong>
+              ${x.created_at ? escapeHtml(new Date(x.created_at).toLocaleString("fr-FR")) : "Non renseignée"}
+            </p>
+          </div>
+        </details>
+
+      </div>
+    `).join("")
+  : "<p>Aucune demande trouvée.</p>";
 
   pagination.innerHTML = filtered.length > 0 ? `
     <button type="button" data-page="${Math.max(1, state.page - 1)}"
