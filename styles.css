@@ -1154,3 +1154,35 @@
   color: #637187;
   font-size: 13px;
 }
+/* ===== DETAILS MESSAGES ET DEVIS ===== */
+
+.request-details {
+  margin-top: 15px;
+  border-top: 1px solid #e4eaf2;
+  padding-top: 12px;
+}
+
+.request-details summary {
+  color: #1677ff;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 8px 0;
+}
+
+.request-details summary:hover {
+  color: #0b1e38;
+}
+
+.request-details-content {
+  background: #f4f8fc;
+  border-radius: 10px;
+  padding: 15px;
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+
+.request-details-content p {
+  margin: 8px 0;
+  color: #14233a;
+  line-height: 1.6;
+}
