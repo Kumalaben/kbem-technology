@@ -174,19 +174,46 @@ function renderCourse(course) {
   loadAcademyCourses();
 
 
-// Afficher les champs Mobile Money selon le choix
-document.getElementById("registrationPaymentMethod")
-  ?.addEventListener("change", function () {
-    const fields = document.getElementById("registrationMobileMoneyFields");
-    const operator = document.getElementById("registrationOperator");
-    const reference = document.getElementById("registrationReference");
 
-    const isMobileMoney = this.value === "mobile_money";
+ // ===== AFFICHAGE DES CHAMPS SELON LE PAIEMENT =====
 
-    fields.hidden = !isMobileMoney;
-    operator.required = isMobileMoney;
-    reference.required = isMobileMoney;
-  });
+const paymentMethod = document.getElementById("registrationPaymentMethod");
+const mobileFields = document.getElementById("registrationMobileMoneyFields");
+const bankFields = document.getElementById("registrationBankFields");
+
+const operator = document.getElementById("registrationOperator");
+const mobileReference = document.getElementById("registrationReference");
+
+const bank = document.getElementById("registrationBank");
+const otherBank = document.getElementById("registrationOtherBank");
+const bankReference = document.getElementById("registrationBankReference");
+
+function updatePaymentFields() {
+  const isMobile = paymentMethod.value === "mobile_money";
+  const isBank = paymentMethod.value === "bank_transfer";
+
+  mobileFields.hidden = !isMobile;
+  bankFields.hidden = !isBank;
+
+  operator.required = isMobile;
+  mobileReference.required = isMobile;
+
+  bank.required = isBank;
+  bankReference.required = isBank;
+
+  otherBank.hidden = !(isBank && bank.value === "Autre");
+  otherBank.required = isBank && bank.value === "Autre";
+}
+
+paymentMethod.addEventListener("change", updatePaymentFields);
+bank.addEventListener("change", updatePaymentFields);
+otherBank.addEventListener("input", function () {
+  this.required = paymentMethod.value === "bank_transfer"
+    && bank.value === "Autre";
+});
+  
+updatePaymentFields();
+
 
 // Ouvrir le formulaire d'inscription
 document.addEventListener("click", function (event) {
@@ -229,23 +256,48 @@ document.getElementById("academyRegistrationForm")
       return;
     }
 
-    const payload = {
-      course_id: Number(courseId),
-      full_name: document.getElementById("registrationName").value.trim(),
-      email: document.getElementById("registrationEmail").value.trim() || null,
-      phone: document.getElementById("registrationPhone").value.trim(),
-      address: document.getElementById("registrationAddress").value.trim() || null,
-      organization: document.getElementById("registrationOrganization").value.trim() || null,
-      payment_method: paymentMethod,
-      mobile_money_operator: paymentMethod === "mobile_money"
-        ? document.getElementById("registrationOperator").value : null,
-      transaction_reference: paymentMethod === "mobile_money"
-        ? document.getElementById("registrationReference").value.trim() : null,
-      amount_due: Number(course.price || 0),
-      amount_paid: 0,
-      payment_status: "pending",
-      registration_status: "pending"
-    };
+   
+const payload = {
+  course_id: Number(courseId),
+  full_name: document.getElementById("registrationName").value.trim(),
+  email: document.getElementById("registrationEmail").value.trim() || null,
+  phone: document.getElementById("registrationPhone").value.trim(),
+  address: document.getElementById("registrationAddress").value.trim() || null,
+  organization: document.getElementById("registrationOrganization").value.trim() || null,
+
+  payment_method: paymentMethod,
+
+  mobile_money_operator: paymentMethod === "mobile_money"
+    ? document.getElementById("registrationOperator").value
+    : null,
+
+  transaction_reference: paymentMethod === "mobile_money"
+    ? document.getElementById("registrationReference").value.trim()
+    : paymentMethod === "bank_transfer"
+      ? document.getElementById("registrationBankReference").value.trim()
+      : null,
+
+  bank_name: paymentMethod === "bank_transfer"
+    ? (
+        document.getElementById("registrationBank").value === "Autre"
+          ? document.getElementById("registrationOtherBank").value.trim()
+          : document.getElementById("registrationBank").value
+      )
+    : null,
+
+  bank_account_holder: paymentMethod === "bank_transfer"
+    ? document.getElementById("registrationBankHolder").value.trim() || null
+    : null,
+
+  bank_transfer_date: paymentMethod === "bank_transfer"
+    ? document.getElementById("registrationBankDate").value || null
+    : null,
+
+  amount_due: Number(course.price || 0),
+  amount_paid: 0,
+  payment_status: "pending",
+  registration_status: "pending"
+};
 
     const { error } = await sb
       .from("academy_registrations")
