@@ -114,6 +114,7 @@
         <option value="">Choisir un moyen de paiement</option>
         <option value="mobile_money">Mobile Money</option>
         <option value="agency">Paiement en agence</option>
+        <option value="bank_transfer">Virement bancaire</option>
       </select>
 
       <div id="registrationMobileMoneyFields" hidden>
@@ -130,6 +131,37 @@
         <input type="text" id="registrationReference"
                placeholder="Référence de transaction">
       </div>
+
+      <div id="registrationBankFields" hidden>
+
+  <label>Banque utilisée</label>
+  <select id="registrationBank">
+    <option value="">Choisir votre banque</option>
+    <option value="Rawbank">Rawbank</option>
+    <option value="Equity BCDC">Equity BCDC</option>
+    <option value="TMB">Trust Merchant Bank (TMB)</option>
+    <option value="Ecobank">Ecobank</option>
+    <option value="Access Bank">Access Bank</option>
+    <option value="FirstBank DRC">FirstBank DRC</option>
+    <option value="Sofibanque">Sofibanque</option>
+    <option value="BGFIBank">BGFIBank</option>
+    <option value="Bank of Africa">Bank of Africa</option>
+    <option value="Autre">Autre banque</option>
+  </select>
+
+  <input type="text" id="registrationOtherBank"
+         placeholder="Précisez votre banque" hidden>
+
+  <input type="text" id="registrationBankHolder"
+         placeholder="Nom du titulaire du compte">
+
+  <input type="text" id="registrationBankReference"
+         placeholder="Référence du virement">
+
+  <label>Date du virement</label>
+  <input type="date" id="registrationBankDate">
+
+</div>
 
       <button type="submit" class="academy-register-btn">
         Envoyer mon inscription
