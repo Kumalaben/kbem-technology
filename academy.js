@@ -218,19 +218,31 @@ updatePaymentFields();
 
  // ===== OUVRIR LE POPUP D'INSCRIPTION =====
 
-document.addEventListener("click", function(event) {
+document.addEventListener("click", async function(event) {
   const button = event.target.closest(".academy-register-btn[data-course-id]");
   if (!button) return;
 
   const section = document.getElementById("academyRegistrationSection");
   const courseInput = document.getElementById("registrationCourseId");
+  const title = document.getElementById("academyRegistrationTitle");
 
-  if (!section || !courseInput) return;
+  if (!section || !courseInput || !title) return;
 
   courseInput.value = button.dataset.courseId;
-  section.hidden = false;
+  title.textContent = "Chargement de la formation...";
 
+  section.hidden = false;
   document.body.style.overflow = "hidden";
+
+  const { data: course, error } = await sb
+    .from("academy_courses")
+    .select("title_fr, title_en")
+    .eq("id", button.dataset.courseId)
+    .single();
+
+  title.textContent = !error && course
+    ? "Inscription — " + (course.title_fr || course.title_en)
+    : "Inscription à une formation";
 });
 
   
