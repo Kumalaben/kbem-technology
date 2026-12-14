@@ -337,11 +337,25 @@ const payload = {
       return;
     }
 
-    status.textContent = "Votre inscription a été envoyée avec succès !";
+    // Afficher la confirmation
+status.textContent = "Votre inscription a été envoyée avec succès !";
 
-    document.getElementById("academyRegistrationForm").reset();
-    document.getElementById("registrationMobileMoneyFields").hidden = true;
-    document.getElementById("academyRegistrationSection").hidden = true;
+status.style.color = "#16803c";
+status.style.fontWeight = "bold";
+
+// Réinitialiser le formulaire et les champs de paiement
+document.getElementById("academyRegistrationForm").reset();
+
+updatePaymentFields();
+
+// Laisser le client lire le message pendant 4 secondes
+setTimeout(function () {
+  closeRegistrationPopup();
+
+  status.textContent = "";
+  status.style.color = "";
+  status.style.fontWeight = "";
+}, 4000);
   });
 
   
