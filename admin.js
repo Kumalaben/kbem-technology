@@ -1650,6 +1650,7 @@ const ACADEMY_REGISTRATIONS_PER_PAGE = 3;
 // ===== AFFICHER ET RECHERCHER LES INSCRIPTIONS =====
 
 async function loadAcademyRegistrationsAdmin() {
+ 
   const list = $("academyRegistrationList");
   if (!list) return;
 
@@ -1679,16 +1680,21 @@ async function loadAcademyRegistrationsAdmin() {
 
  const filteredData = (data || []).filter(reg => {
   const searchable = [
-    reg.full_name,
-    reg.phone,
-    reg.email,
-    reg.transaction_reference,
-    reg.mobile_money_operator,
-    reg.bank_name,
-    reg.bank_account_holder,
-    reg.payment_method,
-    reg.academy_courses?.title_fr
-  ].join(" ").toLowerCase();
+  reg.full_name,
+  reg.phone,
+  reg.email,
+  reg.transaction_reference,
+  reg.mobile_money_operator,
+  reg.bank_name,
+  reg.bank_account_holder,
+  reg.payment_method,
+  reg.academy_courses?.title_fr,
+
+  // Recherche par dates
+  reg.created_at,
+  reg.mobile_money_date,
+  reg.bank_transfer_date
+].join(" ").toLowerCase();
 
   return searchable.includes(term);
 });
