@@ -215,21 +215,49 @@ otherBank.addEventListener("input", function () {
 updatePaymentFields();
 
 
-// Ouvrir le formulaire d'inscription
-document.addEventListener("click", function (event) {
+
+ // ===== OUVRIR LE POPUP D'INSCRIPTION =====
+
+document.addEventListener("click", function(event) {
   const button = event.target.closest(".academy-register-btn[data-course-id]");
   if (!button) return;
 
   const section = document.getElementById("academyRegistrationSection");
   const courseInput = document.getElementById("registrationCourseId");
 
+  if (!section || !courseInput) return;
+
   courseInput.value = button.dataset.courseId;
   section.hidden = false;
 
-  section.scrollIntoView({
-    behavior: "smooth",
-    block: "start"
-  });
+  document.body.style.overflow = "hidden";
+});
+
+  
+ // ===== FERMETURE DU POPUP D'INSCRIPTION =====
+
+const registrationSection = document.getElementById("academyRegistrationSection");
+const closeRegistrationButton = document.getElementById("closeAcademyRegistration");
+
+function closeRegistrationPopup() {
+  registrationSection.hidden = true;
+  document.body.style.overflow = "";
+}
+
+closeRegistrationButton?.addEventListener("click", closeRegistrationPopup);
+
+// Fermer en cliquant sur le fond sombre
+registrationSection?.addEventListener("click", function(event) {
+  if (event.target === registrationSection) {
+    closeRegistrationPopup();
+  }
+});
+
+// Fermer avec la touche Échap
+document.addEventListener("keydown", function(event) {
+  if (event.key === "Escape" && !registrationSection.hidden) {
+    closeRegistrationPopup();
+  }
 });
 
 
