@@ -1259,3 +1259,27 @@
     height: 70px;
   }
 }
+
+
+/* ===== LOGO DU PIED DE PAGE : MEME DIMENSION QUE L'ENTETE ===== */
+footer .brand-logo,
+.academy-page-footer .brand-logo {
+  width: 112px;
+  height: 112px;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+}
+footer .brand,
+.academy-page-footer .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+}
+@media (max-width: 680px) {
+  footer .brand-logo,
+  .academy-page-footer .brand-logo {
+    width: 82px;
+    height: 82px;
+  }
+}
