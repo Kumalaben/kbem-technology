@@ -55,6 +55,7 @@
 loadPublicWhyChooseUs();
 loadPublicTeam();
       loadPublicAboutSections();
+      loadPublicPortfolio();
     });
   }
 
@@ -510,11 +511,145 @@ async function loadPublicCompanySettings() {
   if (hoursEl) hoursEl.textContent = data.opening_hours || "Non renseigné";
 }
 
+
+  // ===== PAGE DEDIEE AUX REALISATIONS =====
+  let portfolioProjects = [];
+  let portfolioCategories = [];
+  let portfolioFilter = "all";
+
+  function animatePortfolioCounter(element, target) {
+    const duration = 850;
+    const start = performance.now();
+    const update = now => {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      element.textContent = String(Math.round(target * eased));
+      if (progress < 1) requestAnimationFrame(update);
+    };
+    requestAnimationFrame(update);
+  }
+
+  function renderPortfolioProjects() {
+    const grid = document.getElementById("portfolioProjectsGrid");
+    const empty = document.getElementById("portfolioEmpty");
+    const filters = document.getElementById("portfolioFilters");
+    if (!grid || !filters) return;
+
+    const roots = portfolioCategories.filter(item => !item.parent_id);
+    const children = portfolioCategories.filter(item => item.parent_id);
+    const categoryById = new Map(portfolioCategories.map(item => [item.id, item]));
+    const rootById = new Map(roots.map(item => [item.id, item]));
+    const visible = portfolioProjects.filter(project => {
+      if (portfolioFilter === "all") return true;
+      const sub = categoryById.get(project.category_id);
+      return !!sub && sub.parent_id === portfolioFilter;
+    });
+
+    filters.innerHTML = '<button type="button" class="portfolio-filter ' + (portfolioFilter === "all" ? "active" : "") + '" data-portfolio-filter="all" data-fr="Toutes les réalisations" data-en="All projects">' + (lang === "fr" ? "Toutes les réalisations" : "All projects") + '</button>' +
+      roots.map(root => '<button type="button" class="portfolio-filter ' + (portfolioFilter === root.id ? "active" : "") + '" data-portfolio-filter="' + escapeHtml(root.id) + '">' + escapeHtml(root["name_" + lang] || root.name_fr) + '</button>').join("");
+
+    filters.querySelectorAll("[data-portfolio-filter]").forEach(button => {
+      button.addEventListener("click", () => {
+        portfolioFilter = button.dataset.portfolioFilter;
+        renderPortfolioProjects();
+      });
+    });
+
+    if (!visible.length) {
+      grid.innerHTML = "";
+      if (empty) {
+        empty.hidden = false;
+        empty.textContent = lang === "fr" ? "Aucune réalisation publiée dans cette catégorie pour le moment." : "No published projects in this category yet.";
+      }
+      return;
+    }
+    if (empty) empty.hidden = true;
+
+    const fallback = "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=900&q=80";
+    grid.innerHTML = visible.map(project => {
+      const sub = categoryById.get(project.category_id);
+      const root = sub ? rootById.get(sub.parent_id) : null;
+      const categoryName = root ? (root["name_" + lang] || root.name_fr) : (lang === "fr" ? "Réalisation KBEM" : "KBEM project");
+      const subName = sub ? (sub["name_" + lang] || sub.name_fr) : "";
+      const title = project["title_" + lang] || project.title_fr || project.title || "";
+      const description = project["description_" + lang] || project.description_fr || "";
+      const image = project.image_url || (root && root.slug === "securite" ? securityFallback : deploymentFallback);
+      const location = project.location ? '<span class="portfolio-project-location">⌖ ' + escapeHtml(project.location) + '</span>' : "";
+      return '<article class="portfolio-project-card"><img src="' + escapeHtml(image) + '" alt="' + escapeHtml(title) + '" loading="lazy"><div class="portfolio-project-copy"><div class="portfolio-project-meta"><span>' + escapeHtml(categoryName) + '</span>' + (subName ? '<span>' + escapeHtml(subName) + '</span>' : "") + '</div><h3>' + escapeHtml(title) + '</h3><p>' + escapeHtml(description) + '</p>' + location + '</div></article>';
+    }).join("");
+  }
+
+  async function loadPublicPortfolio() {
+    const categoryContainer = document.getElementById("portfolioCategoryCards");
+    const projectContainer = document.getElementById("portfolioProjectsGrid");
+    if (!categoryContainer && !projectContainer) return;
+    if (!sb) return;
+
+    const [categoryResult, projectResult] = await Promise.all([
+      sb.from("project_categories").select("id,parent_id,name_fr,name_en,slug,display_order").eq("is_active", true).order("display_order", { ascending: true }),
+      sb.from("projects").select("id,title,title_fr,title_en,description_fr,description_en,image_url,category_id,location,completed_at,created_at").eq("is_published", true).order("created_at", { ascending: false })
+    ]);
+    if (categoryResult.error) {
+      console.error("Erreur catégories réalisations :", categoryResult.error);
+      if (categoryContainer) categoryContainer.innerHTML = '<p class="portfolio-loading">Impossible de charger les catégories.</p>';
+      return;
+    }
+    if (projectResult.error) {
+      console.error("Erreur réalisations :", projectResult.error);
+      if (projectContainer) projectContainer.innerHTML = '<p class="portfolio-loading">Impossible de charger les réalisations.</p>';
+      return;
+    }
+
+    portfolioCategories = categoryResult.data || [];
+    portfolioProjects = projectResult.data || [];
+    const roots = portfolioCategories.filter(item => !item.parent_id);
+    const children = portfolioCategories.filter(item => item.parent_id);
+    const counts = new Map();
+    portfolioProjects.forEach(project => {
+      const sub = portfolioCategories.find(item => item.id === project.category_id);
+      if (sub && sub.parent_id) counts.set(sub.parent_id, (counts.get(sub.parent_id) || 0) + 1);
+    });
+
+    const security = roots.find(item => item.slug === "securite");
+    const deployment = roots.find(item => item.slug === "deploiement-installation-connectivite");
+    const total = portfolioProjects.length;
+    const securityCount = security ? (counts.get(security.id) || 0) : 0;
+    const deploymentCount = deployment ? (counts.get(deployment.id) || 0) : 0;
+    document.querySelectorAll("[data-count]").forEach(element => {
+      const key = element.dataset.count;
+      const value = key === "security" ? securityCount : key === "deployment" ? deploymentCount : total;
+      animatePortfolioCounter(element, value);
+    });
+
+    if (categoryContainer) {
+      const cards = [
+        { item: security, cls: "security", count: securityCount, fr: "Protéger les personnes, les biens et les infrastructures grâce à des systèmes de sécurité fiables.", en: "Protect people, property and infrastructure with reliable security systems." },
+        { item: deployment, cls: "deployment", count: deploymentCount, fr: "Concevoir, installer et connecter des infrastructures réseau adaptées à chaque environnement.", en: "Design, install and connect network infrastructures tailored to every environment." }
+      ].filter(card => card.item);
+      categoryContainer.innerHTML = cards.map(card => {
+        const name = card.item["name_" + lang] || card.item.name_fr;
+        const subcats = children.filter(child => child.parent_id === card.item.id);
+        const countText = lang === "fr" ? card.count + " réalisation(s) publiée(s)" : card.count + " published project(s)";
+        const description = lang === "fr" ? card.fr : card.en;
+        return '<article class="portfolio-category-card ' + card.cls + '"><div><h3>' + escapeHtml(name) + '</h3><p>' + escapeHtml(description) + '</p><span class="portfolio-category-count">' + escapeHtml(countText) + '</span><p class="portfolio-card-action">' + escapeHtml(subcats.map(x => x["name_" + lang] || x.name_fr).join(" • ")) + '</p><button type="button" class="btn small" data-category-open="' + escapeHtml(card.item.id) + '">' + (lang === "fr" ? "Voir les réalisations" : "View projects") + '</button></div></article>';
+      }).join("");
+      categoryContainer.querySelectorAll("[data-category-open]").forEach(button => {
+        button.addEventListener("click", () => {
+          portfolioFilter = button.dataset.categoryOpen;
+          renderPortfolioProjects();
+          document.getElementById("portfolio-projects")?.scrollIntoView({ behavior: "smooth" });
+        });
+      });
+    }
+    renderPortfolioProjects();
+  }
+
   // Charger les contenus publics au démarrage
 function initPublicContent() {
   loadPublicCompanySettings();
   loadPublicServices();
   loadPublicProjects();
+  loadPublicPortfolio();
   loadPublicTeam();
     loadPublicAboutItems();
   loadPublicWhyChooseUs();
