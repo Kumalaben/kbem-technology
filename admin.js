@@ -109,6 +109,22 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
    if ($("projectCategorySelect")) $("projectCategorySelect").innerHTML = projectOptions;
    if ($("editProjectCategory")) $("editProjectCategory").innerHTML = projectOptions;
 
+   const { data: publishedProjects, error: statsError } = await sb.from("projects").select("category_id").eq("is_published", true);
+   const statsBox = $("adminProjectStats");
+   if (statsBox) {
+     if (statsError) {
+       statsBox.textContent = "Impossible de calculer les statistiques : " + statsError.message;
+     } else {
+       const projectRows = publishedProjects || [];
+       const statCards = roots.map(root => {
+         const subIds = children.filter(child => child.parent_id === root.id).map(child => child.id);
+         const total = projectRows.filter(project => subIds.includes(project.category_id)).length;
+         return '<article class="admin-tile"><b>' + total + '</b><span>' + escapeHtml(root.name_fr) + '</span></article>';
+       }).join("");
+       statsBox.innerHTML = '<div class="admin-grid">' + statCards + '<article class="admin-tile"><b>' + projectRows.length + '</b><span>Total des réalisations publiées</span></article></div>';
+     }
+   }
+
    const list = $("projectCategoriesList");
    if (list) {
      list.innerHTML = roots.map(root => {
