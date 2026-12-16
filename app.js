@@ -471,19 +471,23 @@ async function loadPublicAboutSections() {
 // ===== CHARGER LES COORDONNEES PUBLIQUES DE L'ENTREPRISE =====
 async function loadPublicCompanySettings() {
   if (!sb) return;
-  const addressEl = document.getElementById("publicCompanyAddress");
-  if (!addressEl) return;
+  // Le logo doit être chargé sur toutes les pages, même celles sans bloc de coordonnées.
   document.querySelectorAll(".brand-logo").forEach(img => { img.src = "assets/kbem-logo.svg"; });
   const { data, error } = await sb.from("company_settings")
     .select("address,email,phone,secondary_phone,whatsapp,opening_hours,logo_url")
     .eq("id", 1).maybeSingle();
   if (error) {
     console.error("Erreur chargement coordonnées KBEM :", error);
-    addressEl.textContent = "Coordonnées momentanément indisponibles.";
+    const addressEl = document.getElementById("publicCompanyAddress");
+    if (addressEl) addressEl.textContent = "Coordonnées momentanément indisponibles.";
     return;
   }
+  if (data?.logo_url) {
+    document.querySelectorAll(".brand-logo").forEach(img => { img.src = data.logo_url; });
+  }
+  const addressEl = document.getElementById("publicCompanyAddress");
+  if (!addressEl) return;
   if (!data) { addressEl.textContent = "Coordonnées non renseignées."; return; }
-  if (data.logo_url) document.querySelectorAll(".brand-logo").forEach(img => { img.src = data.logo_url; });
   addressEl.textContent = data.address || "Adresse non renseignée.";
   const emailEl = document.getElementById("publicCompanyEmail");
   if (emailEl) {
@@ -528,6 +532,9 @@ async function loadPublicCompanySettings() {
     };
     requestAnimationFrame(update);
   }
+
+  const securityFallback = "https://images.unsplash.com/photo-1557597774-9d273605dfa9?auto=format&fit=crop&w=900&q=80";
+  const deploymentFallback = "https://images.unsplash.com/photo-1551703599-6b3e8379aa8b?auto=format&fit=crop&w=900&q=80";
 
   function renderPortfolioProjects() {
     const grid = document.getElementById("portfolioProjectsGrid");
