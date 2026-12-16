@@ -113,15 +113,31 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
    if (list) {
      list.innerHTML = roots.map(root => {
        const subs = children.filter(child => child.parent_id === root.id);
-       return '<div class="list-row"><h3>' + escapeHtml(root.name_fr) + ' <small>/ ' + escapeHtml(root.name_en) + '</small></h3>' +
+       return '<div class="list-row"><h3>' + escapeHtml(root.name_fr) + ' <small>/ ' + escapeHtml(root.name_en) + '</small> <button type="button" class="btn" data-category-edit-root="' + escapeHtml(root.id) + '">Modifier</button></h3>' +
          subs.map(sub => '<div class="category-admin-row"><span>' + escapeHtml(sub.name_fr) + ' <small>/ ' + escapeHtml(sub.name_en) + '</small></span><button type="button" class="btn" data-category-edit="' + escapeHtml(sub.id) + '">Modifier</button><button type="button" class="delete-btn" data-category-delete="' + escapeHtml(sub.id) + '">Supprimer</button></div>').join("") +
          '</div>';
      }).join("") || "Aucune catégorie enregistrée.";
+     list.querySelectorAll("[data-category-edit-root]").forEach(button => {
+       button.addEventListener("click", () => {
+         const category = projectCategories.find(item => item.id === button.dataset.categoryEditRoot);
+         if (!category) return;
+         $("projectCategoryId").value = category.id;
+         $("projectCategoryParent").value = "";
+         $("projectCategoryParent").disabled = true;
+         $("projectCategoryNameFr").value = category.name_fr || "";
+         $("projectCategoryNameEn").value = category.name_en || "";
+         $("projectCategorySlug").value = category.slug || "";
+         $("projectCategoryOrder").value = category.display_order || 0;
+         status("projectCategoryStatus", "Modification de la catégorie principale : " + category.name_fr);
+         $("projectCategoryForm").scrollIntoView({ behavior: "smooth", block: "center" });
+       });
+     });
      list.querySelectorAll("[data-category-edit]").forEach(button => {
        button.addEventListener("click", () => {
          const category = projectCategories.find(item => item.id === button.dataset.categoryEdit);
          if (!category) return;
          $("projectCategoryId").value = category.id;
+         $("projectCategoryParent").disabled = false;
          $("projectCategoryParent").value = category.parent_id || "";
          $("projectCategoryNameFr").value = category.name_fr || "";
          $("projectCategoryNameEn").value = category.name_en || "";
@@ -150,7 +166,8 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
    event.preventDefault();
    const nameFr = $("projectCategoryNameFr").value.trim();
    const nameEn = $("projectCategoryNameEn").value.trim();
-   const parentId = $("projectCategoryParent").value || null;
+   const editingCategory = projectCategories.find(item => item.id === $("projectCategoryId").value);
+   const parentId = editingCategory && !editingCategory.parent_id ? null : ($("projectCategoryParent").value || null);
    const slugInput = $("projectCategorySlug").value.trim();
    const slug = (slugInput || nameFr.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")) + (parentId ? "" : "");
    const categoryId = $("projectCategoryId").value;
@@ -162,6 +179,7 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
    if (result.error) { status("projectCategoryStatus", "Erreur : " + result.error.message); return; }
    event.currentTarget.reset();
    $("projectCategoryId").value = "";
+   $("projectCategoryParent").disabled = false;
    $("projectCategoryOrder").value = "0";
    status("projectCategoryStatus", categoryId ? "Sous-catégorie modifiée avec succès." : "Catégorie ajoutée avec succès.");
    await loadProjectCategories();
