@@ -471,19 +471,23 @@ async function loadPublicAboutSections() {
 // ===== CHARGER LES COORDONNEES PUBLIQUES DE L'ENTREPRISE =====
 async function loadPublicCompanySettings() {
   if (!sb) return;
-  const addressEl = document.getElementById("publicCompanyAddress");
-  if (!addressEl) return;
+  // Le logo doit être chargé sur toutes les pages, même celles sans bloc de coordonnées.
   document.querySelectorAll(".brand-logo").forEach(img => { img.src = "assets/kbem-logo.svg"; });
   const { data, error } = await sb.from("company_settings")
     .select("address,email,phone,secondary_phone,whatsapp,opening_hours,logo_url")
     .eq("id", 1).maybeSingle();
   if (error) {
     console.error("Erreur chargement coordonnées KBEM :", error);
-    addressEl.textContent = "Coordonnées momentanément indisponibles.";
+    const addressEl = document.getElementById("publicCompanyAddress");
+    if (addressEl) addressEl.textContent = "Coordonnées momentanément indisponibles.";
     return;
   }
+  if (data?.logo_url) {
+    document.querySelectorAll(".brand-logo").forEach(img => { img.src = data.logo_url; });
+  }
+  const addressEl = document.getElementById("publicCompanyAddress");
+  if (!addressEl) return;
   if (!data) { addressEl.textContent = "Coordonnées non renseignées."; return; }
-  if (data.logo_url) document.querySelectorAll(".brand-logo").forEach(img => { img.src = data.logo_url; });
   addressEl.textContent = data.address || "Adresse non renseignée.";
   const emailEl = document.getElementById("publicCompanyEmail");
   if (emailEl) {
@@ -529,6 +533,9 @@ async function loadPublicCompanySettings() {
     requestAnimationFrame(update);
   }
 
+  const securityFallback = "https://images.unsplash.com/photo-1557597774-9d273605dfa9?auto=format&fit=crop&w=900&q=80";
+  const deploymentFallback = "https://images.unsplash.com/photo-1551703599-6b3e8379aa8b?auto=format&fit=crop&w=900&q=80";
+
   function renderPortfolioProjects() {
     const grid = document.getElementById("portfolioProjectsGrid");
     const empty = document.getElementById("portfolioEmpty");
@@ -573,7 +580,7 @@ async function loadPublicCompanySettings() {
       const subName = sub ? (sub["name_" + lang] || sub.name_fr) : "";
       const title = project["title_" + lang] || project.title_fr || project.title || "";
       const description = project["description_" + lang] || project.description_fr || "";
-      const image = project.image_url || (root && root.slug === "securite" ? securityFallback : deploymentFallback);
+      const image = project.image_url || (root && root.slug === "securite-deploiement" ? securityFallback : deploymentFallback);
       const location = project.location ? '<span class="portfolio-project-location">⌖ ' + escapeHtml(project.location) + '</span>' : "";
       return '<article class="portfolio-project-card"><img src="' + escapeHtml(image) + '" alt="' + escapeHtml(title) + '" loading="lazy"><div class="portfolio-project-copy"><div class="portfolio-project-meta"><span>' + escapeHtml(categoryName) + '</span>' + (subName ? '<span>' + escapeHtml(subName) + '</span>' : "") + '</div><h3>' + escapeHtml(title) + '</h3><p>' + escapeHtml(description) + '</p>' + location + '</div></article>';
     }).join("");
@@ -610,8 +617,8 @@ async function loadPublicCompanySettings() {
       if (sub && sub.parent_id) counts.set(sub.parent_id, (counts.get(sub.parent_id) || 0) + 1);
     });
 
-    const security = roots.find(item => item.slug === "securite");
-    const deployment = roots.find(item => item.slug === "deploiement-installation-connectivite");
+    const security = roots.find(item => item.slug === "securite-deploiement");
+    const deployment = roots.find(item => item.slug === "installation-connectivite");
     const total = portfolioProjects.length;
     const securityCount = security ? (counts.get(security.id) || 0) : 0;
     const deploymentCount = deployment ? (counts.get(deployment.id) || 0) : 0;
@@ -623,8 +630,8 @@ async function loadPublicCompanySettings() {
 
     if (categoryContainer) {
       const cards = [
-        { item: security, cls: "security", count: securityCount, fr: "Protéger les personnes, les biens et les infrastructures grâce à des systèmes de sécurité fiables.", en: "Protect people, property and infrastructure with reliable security systems." },
-        { item: deployment, cls: "deployment", count: deploymentCount, fr: "Concevoir, installer et connecter des infrastructures réseau adaptées à chaque environnement.", en: "Design, install and connect network infrastructures tailored to every environment." }
+        { item: security, cls: "security", count: securityCount, fr: "Sécuriser les personnes et les biens, et déployer des solutions techniques adaptées à chaque site.", en: "Secure people and property, and deploy technical solutions tailored to each site." },
+        { item: deployment, cls: "deployment", count: deploymentCount, fr: "Installer, configurer et connecter des équipements et infrastructures réseau performants.", en: "Install, configure and connect high-performance network equipment and infrastructure." }
       ].filter(card => card.item);
       categoryContainer.innerHTML = cards.map(card => {
         const name = card.item["name_" + lang] || card.item.name_fr;
