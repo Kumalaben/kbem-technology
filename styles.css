@@ -1283,3 +1283,46 @@ footer .brand,
     height: 82px;
   }
 }
+
+
+/* ===== SECTION DEMANDE DE DEVIS : MISE EN VALEUR ===== */
+.quote-section {
+  display: block;
+}
+.quote-heading {
+  max-width: 820px;
+  margin: 0 auto 34px;
+  text-align: center;
+}
+.quote-heading .eyebrow {
+  display: inline-block;
+  margin: 0 0 13px;
+  padding: 8px 14px;
+  border: 1px solid rgba(22, 119, 255, 0.2);
+  border-radius: 999px;
+  background: #eaf4ff;
+  color: #1677ff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+.quote-heading h2 {
+  margin: 0 auto 13px;
+  color: #0b1e38;
+  font-family: Manrope, sans-serif;
+  font-size: clamp(27px, 3.2vw, 42px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+.quote-heading > p:last-child {
+  max-width: 650px;
+  margin: 0 auto;
+  color: #637187;
+  font-size: 15px;
+  line-height: 1.75;
+}
+.quote-section > #quoteForm {
+  width: min(100%, 920px);
+  margin: 0 auto;
+}
