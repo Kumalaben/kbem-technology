@@ -147,21 +147,30 @@
 
 <body>
 
-  <header class="site-header">
-    <a href="index.html" class="brand">
-      KBEM TECHNOLOGY
-      <small>IT MULTISERVICES COMPANY</small>
-    </a>
+ 
+<header class="topbar">
+  <a class="brand" href="index.html#home">
+    <span class="brandmark">K</span>
+    <span>KBEM <b>TECHNOLOGY</b><small>IT MULTISERVICES COMPANY</small></span>
+  </a>
 
-    <nav>
-      <a href="index.html" data-fr="Accueil" data-en="Home">Accueil</a>
-      <a href="#upcoming" data-fr="Formations" data-en="Training">Formations</a>
-      <a href="#archives" data-fr="Archives" data-en="Archives">Archives</a>
-      <a href="index.html#contact" data-fr="Contact" data-en="Contact">Contact</a>
-    </nav>
+  <button class="menu" id="academyMenuBtn" type="button" aria-label="Ouvrir le menu">☰</button>
 
-    <button type="button" id="academyLanguage">EN</button>
-  </header>
+  <nav id="academyNav">
+    <a href="index.html#home" data-fr="Accueil" data-en="Home">Accueil</a>
+    <a href="index.html#about" data-fr="À propos" data-en="About">À propos</a>
+    <a href="index.html#services" data-fr="Services" data-en="Services">Services</a>
+    <a href="index.html#projects" data-fr="Réalisations" data-en="Projects">Réalisations</a>
+    <a href="academy.html" data-fr="Formation" data-en="Academy">Formation</a>
+    <a href="index.html#contact" data-fr="Contact" data-en="Contact">Contact</a>
+  </nav>
+
+  <div class="actions">
+    <button type="button" id="academyLanguage" class="outline">EN</button>
+    <a class="btn small" href="index.html#quote" data-fr="Demander un devis" data-en="Request a quote">Demander un devis</a>
+  </div>
+</header>
+
 
 <!-- ===== FORMULAIRE D'INSCRIPTION KBEM ACADEMY ===== -->
 <section id="academyRegistrationSection" hidden>
