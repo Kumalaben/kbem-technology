@@ -122,6 +122,7 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
          const category = projectCategories.find(item => item.id === button.dataset.categoryEditRoot);
          if (!category) return;
          $("projectCategoryId").value = category.id;
+         $("projectCategorySubmitBtn").textContent = "Enregistrer les modifications";
          $("projectCategoryParent").value = "";
          $("projectCategoryParent").disabled = true;
          $("projectCategoryNameFr").value = category.name_fr || "";
@@ -137,6 +138,7 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
          const category = projectCategories.find(item => item.id === button.dataset.categoryEdit);
          if (!category) return;
          $("projectCategoryId").value = category.id;
+         $("projectCategorySubmitBtn").textContent = "Enregistrer les modifications";
          $("projectCategoryParent").disabled = false;
          $("projectCategoryParent").value = category.parent_id || "";
          $("projectCategoryNameFr").value = category.name_fr || "";
@@ -179,6 +181,7 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
    if (result.error) { status("projectCategoryStatus", "Erreur : " + result.error.message); return; }
    event.currentTarget.reset();
    $("projectCategoryId").value = "";
+   $("projectCategorySubmitBtn").textContent = "Ajouter la catégorie";
    $("projectCategoryParent").disabled = false;
    $("projectCategoryOrder").value = "0";
    status("projectCategoryStatus", categoryId ? "Sous-catégorie modifiée avec succès." : "Catégorie ajoutée avec succès.");
