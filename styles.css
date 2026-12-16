@@ -1222,3 +1222,40 @@
     height: 58px;
   }
 }
+
+
+/* ===== LOGO KBEM : VISIBILITE RENFORCEE ===== */
+.topbar {
+  min-height: 132px;
+  height: 132px;
+}
+.topbar .brand-logo {
+  width: 112px;
+  height: 112px;
+  max-width: none;
+  max-height: none;
+}
+.admin-body .topbar .brand-logo {
+  width: 88px;
+  height: 88px;
+}
+.topbar .brand {
+  gap: 18px;
+}
+@media (max-width: 680px) {
+  .topbar {
+    min-height: 104px;
+    height: 104px;
+  }
+  .topbar nav {
+    top: 104px;
+  }
+  .topbar .brand-logo {
+    width: 82px;
+    height: 82px;
+  }
+  .admin-body .topbar .brand-logo {
+    width: 70px;
+    height: 70px;
+  }
+}
