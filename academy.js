@@ -16,6 +16,18 @@
 
   let lang = "fr";
 
+  // Charger le logo commun à KBEM TECHNOLOGY et KBEM Academy
+  async function loadAcademyCompanyLogo() {
+    if (!sb) return;
+    document.querySelectorAll(".brand-logo").forEach(img => { img.src = "assets/kbem-logo.svg"; });
+    const { data, error } = await sb.from("company_settings").select("logo_url").eq("id", 1).maybeSingle();
+    if (!error && data?.logo_url) {
+      document.querySelectorAll(".brand-logo").forEach(img => { img.src = data.logo_url; });
+    }
+  }
+  loadAcademyCompanyLogo();
+
+
   function escapeHtml(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
       "&": "&amp;",
