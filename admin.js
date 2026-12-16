@@ -281,6 +281,9 @@ async function loadProjects() {
       $("editProjectTitleEn").value = project.title_en || "";
       $("editProjectDescriptionFr").value = project.description_fr || "";
       $("editProjectDescriptionEn").value = project.description_en || "";
+      $("editProjectCategory").value = project.category_id || "";
+      $("editProjectLocation").value = project.location || "";
+      $("editProjectCompletedAt").value = project.completed_at || "";
       $("editProjectImage").value = project.image_url || "";
 
       $("editProjectStatus").textContent = "";
@@ -567,6 +570,7 @@ async function refresh() {
   ]);
 
   await loadServices();
+  await loadProjectCategories();
   await loadProjects();
   await loadTeam();
    await loadAcademyCourseAdmin();
