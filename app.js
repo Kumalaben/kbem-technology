@@ -467,8 +467,50 @@ async function loadPublicAboutSections() {
   }
 }
   
+// ===== CHARGER LES COORDONNEES PUBLIQUES DE L'ENTREPRISE =====
+async function loadPublicCompanySettings() {
+  if (!sb) return;
+  const addressEl = document.getElementById("publicCompanyAddress");
+  if (!addressEl) return;
+  const { data, error } = await sb.from("company_settings")
+    .select("address,email,phone,secondary_phone,whatsapp,opening_hours")
+    .eq("id", 1).maybeSingle();
+  if (error) {
+    console.error("Erreur chargement coordonnées KBEM :", error);
+    addressEl.textContent = "Coordonnées momentanément indisponibles.";
+    return;
+  }
+  if (!data) { addressEl.textContent = "Coordonnées non renseignées."; return; }
+  addressEl.textContent = data.address || "Adresse non renseignée.";
+  const emailEl = document.getElementById("publicCompanyEmail");
+  if (emailEl) {
+    const email = data.email || "";
+    emailEl.textContent = email || "E-mail non renseigné";
+    emailEl.href = email ? "mailto:" + email : "#";
+  }
+  const phoneEl = document.getElementById("publicCompanyPhone");
+  if (phoneEl) phoneEl.textContent = data.phone || "Non renseigné";
+  const secondaryRow = document.getElementById("publicCompanySecondaryPhoneRow");
+  const secondaryEl = document.getElementById("publicCompanySecondaryPhone");
+  if (secondaryRow && secondaryEl) {
+    secondaryRow.hidden = !data.secondary_phone;
+    secondaryEl.textContent = data.secondary_phone || "";
+  }
+  const whatsappRow = document.getElementById("publicCompanyWhatsappRow");
+  const whatsappEl = document.getElementById("publicCompanyWhatsapp");
+  if (whatsappRow && whatsappEl) {
+    const number = String(data.whatsapp || "").replace(/[^0-9]/g, "");
+    whatsappRow.hidden = !number;
+    whatsappEl.textContent = data.whatsapp || "";
+    whatsappEl.href = number ? "https://wa.me/" + number : "#";
+  }
+  const hoursEl = document.getElementById("publicCompanyOpeningHours");
+  if (hoursEl) hoursEl.textContent = data.opening_hours || "Non renseigné";
+}
+
   // Charger les contenus publics au démarrage
 function initPublicContent() {
+  loadPublicCompanySettings();
   loadPublicServices();
   loadPublicProjects();
   loadPublicTeam();
