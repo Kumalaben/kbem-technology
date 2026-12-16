@@ -472,8 +472,9 @@ async function loadPublicCompanySettings() {
   if (!sb) return;
   const addressEl = document.getElementById("publicCompanyAddress");
   if (!addressEl) return;
+  document.querySelectorAll(".brand-logo").forEach(img => { img.src = "assets/kbem-logo.svg"; });
   const { data, error } = await sb.from("company_settings")
-    .select("address,email,phone,secondary_phone,whatsapp,opening_hours")
+    .select("address,email,phone,secondary_phone,whatsapp,opening_hours,logo_url")
     .eq("id", 1).maybeSingle();
   if (error) {
     console.error("Erreur chargement coordonnées KBEM :", error);
@@ -481,6 +482,7 @@ async function loadPublicCompanySettings() {
     return;
   }
   if (!data) { addressEl.textContent = "Coordonnées non renseignées."; return; }
+  if (data.logo_url) document.querySelectorAll(".brand-logo").forEach(img => { img.src = data.logo_url; });
   addressEl.textContent = data.address || "Adresse non renseignée.";
   const emailEl = document.getElementById("publicCompanyEmail");
   if (emailEl) {
