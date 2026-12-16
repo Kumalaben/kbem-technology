@@ -13,7 +13,7 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
    const form = $("companySettingsForm");
    if (!form || !sb) return;
    const { data, error } = await sb.from("company_settings")
-     .select("address,email,phone,secondary_phone,whatsapp,opening_hours")
+     .select("address,email,phone,secondary_phone,whatsapp,opening_hours,logo_url")
      .eq("id", 1).maybeSingle();
    if (error) { status("companySettingsStatus", "Erreur de chargement : " + error.message); return; }
    if (!data) { status("companySettingsStatus", "Aucune coordonnée trouvée pour l'identifiant 1."); return; }
