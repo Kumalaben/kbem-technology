@@ -699,7 +699,7 @@ function renderRecent(key) {
         <small>${escapeHtml(x.company || "")}</small>
         <small>${escapeHtml(x.subject || x.service || "")}</small>
 
-        <p>${escapeHtml(x.message || x.description || "Aucun détail")}</p>
+      
 
         <details class="request-details">
           <summary>Voir les détails</summary>
