@@ -171,7 +171,7 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
    const editingCategory = projectCategories.find(item => item.id === $("projectCategoryId").value);
    const parentId = editingCategory && !editingCategory.parent_id ? null : ($("projectCategoryParent").value || null);
    const slugInput = $("projectCategorySlug").value.trim();
-   const slug = (slugInput || nameFr.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")) + (parentId ? "" : "");
+   const slug = (slugInput || nameFr.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")) + (parentId ? "" : "");
    const categoryId = $("projectCategoryId").value;
    const payload = { name_fr: nameFr, name_en: nameEn, parent_id: parentId, slug, display_order: Number($("projectCategoryOrder").value || 0), is_active: true };
    status("projectCategoryStatus", "Enregistrement...");
