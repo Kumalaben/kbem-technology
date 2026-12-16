@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">KBEM TECHNOLOGY</title><desc id="desc">Monogramme KB bleu ciel et bleu électrique sur fond bleu nuit.</desc>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#35c5ff"/><stop offset="1" stop-color="#1677ff"/></linearGradient></defs>
+<rect x="18" y="18" width="476" height="476" rx="104" fill="#071326"/>
+<path d="M112 112h76v126l115-126h93L264 256l143 144h-98L188 277v123h-76z" fill="url(#g)"/>
+<path d="M300 112h66c62 0 99 31 99 82 0 31-16 54-44 67 39 11 61 39 61 78 0 54-42 85-109 85h-73V112zm73 118c20 0 31-10 31-28s-11-28-31-28h-1v56zm5 132c25 0 39-11 39-31s-14-31-39-31h-5v62z" fill="#fff"/>
+</svg>

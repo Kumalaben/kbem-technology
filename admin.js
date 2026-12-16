@@ -8,15 +8,55 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
  async function showDashboard(user){const {data:profile,error}=await sb.from("profiles").select("full_name,role").eq("id",user.id).single();if(error||!profile||profile.role!=="admin"){await sb.auth.signOut();status("loginStatus","Ce compte ne possède pas le rôle administrateur.");return;} $("loginPanel").hidden=true;$("dashboard").hidden=false;$("welcome").textContent="Connecté : "+(profile.full_name||user.email);await refresh();}
  $("logoutBtn").addEventListener("click",async()=>{await sb.auth.signOut();location.reload();});
 
+
+ // ===== GESTION DU LOGO DE L'ENTREPRISE =====
+ const DEFAULT_COMPANY_LOGO = "assets/kbem-logo.svg";
+ function applyAdminCompanyLogo(url) {
+   const logo = url || DEFAULT_COMPANY_LOGO;
+   const preview = $("companyLogoPreview");
+   if (preview) preview.src = logo;
+   document.querySelectorAll(".brand-logo").forEach(img => { img.src = logo; });
+ }
+ $("uploadCompanyLogoBtn")?.addEventListener("click", async () => {
+   const fileInput = $("companyLogoFile");
+   const file = fileInput?.files?.[0];
+   if (!file) { status("companyLogoStatus", "Choisissez d'abord une image."); return; }
+   const allowed = ["image/png", "image/jpeg", "image/webp", "image/svg+xml"];
+   if (!allowed.includes(file.type)) { status("companyLogoStatus", "Format non accepté. Utilisez PNG, JPG, WEBP ou SVG."); return; }
+   if (file.size > 2 * 1024 * 1024) { status("companyLogoStatus", "Le fichier dépasse la limite de 2 Mo."); return; }
+   const button = $("uploadCompanyLogoBtn");
+   button.disabled = true;
+   status("companyLogoStatus", "Téléversement du logo...");
+   try {
+     const path = "branding/logo";
+     const { error: uploadError } = await sb.storage.from("company-branding").upload(path, file, {
+       upsert: true, contentType: file.type, cacheControl: "0"
+     });
+     if (uploadError) throw uploadError;
+     const { data: publicData } = sb.storage.from("company-branding").getPublicUrl(path);
+     const logoUrl = publicData.publicUrl + "?v=" + Date.now();
+     const { error: saveError } = await sb.from("company_settings").update({ logo_url: logoUrl }).eq("id", 1);
+     if (saveError) throw saveError;
+     applyAdminCompanyLogo(logoUrl);
+     status("companyLogoStatus", "Logo mis à jour avec succès sur KBEM TECHNOLOGY et KBEM Academy.");
+     fileInput.value = "";
+   } catch (error) {
+     status("companyLogoStatus", "Erreur : " + (error.message || "impossible d'enregistrer le logo."));
+   } finally {
+     button.disabled = false;
+   }
+ });
+
  // ===== COORDONNEES DE L'ENTREPRISE =====
  async function loadCompanySettings() {
    const form = $("companySettingsForm");
    if (!form || !sb) return;
    const { data, error } = await sb.from("company_settings")
-     .select("address,email,phone,secondary_phone,whatsapp,opening_hours")
+     .select("address,email,phone,secondary_phone,whatsapp,opening_hours,logo_url")
      .eq("id", 1).maybeSingle();
    if (error) { status("companySettingsStatus", "Erreur de chargement : " + error.message); return; }
    if (!data) { status("companySettingsStatus", "Aucune coordonnée trouvée pour l'identifiant 1."); return; }
+   applyAdminCompanyLogo(data.logo_url);
    form.elements.address.value = data.address || "";
    form.elements.email.value = data.email || "";
    form.elements.phone.value = data.phone || "";
