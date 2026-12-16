@@ -71,7 +71,24 @@
     <p id="editServiceStatus" class="form-status"></p>
 
   </form>
-</div></section></div><!-- GESTION DES PROJETS -->
+</div></section></div><!-- GESTION DES CATEGORIES DE REALISATIONS -->
+<section class="admin-card">
+  <h2>Catégories des réalisations</h2>
+  <p>Créez les grandes catégories et leurs sous-catégories. Elles seront automatiquement proposées lors de l'ajout d'un projet.</p>
+  <form id="projectCategoryForm" class="form">
+    <label for="projectCategoryParent">Rattacher à une grande catégorie (laisser vide pour créer une catégorie principale)</label>
+    <select id="projectCategoryParent"><option value="">Catégorie principale</option></select>
+    <input id="projectCategoryNameFr" placeholder="Nom en français" required>
+    <input id="projectCategoryNameEn" placeholder="Name in English" required>
+    <input id="projectCategorySlug" placeholder="Identifiant URL (ex. controle-acces)">
+    <input id="projectCategoryOrder" type="number" value="0" placeholder="Ordre d'affichage">
+    <button type="submit" class="btn">Ajouter la catégorie</button>
+    <p id="projectCategoryStatus" class="form-status"></p>
+  </form>
+  <h3>Catégories disponibles</h3>
+  <div id="projectCategoriesList">Chargement des catégories...</div>
+</section>
+<!-- GESTION DES PROJETS -->
 <div class="admin-columns">
 <section class="admin-card">
   <h2>Gestion : Pourquoi nous choisir</h2>
@@ -113,6 +130,8 @@
       <input name="title_en" placeholder="Project title in English">
 
       <textarea name="description_fr" placeholder="Description du projet en français"></textarea><textarea name="description_en" placeholder="Project description in English"></textarea>
+      <label for="projectCategorySelect">Catégorie / sous-catégorie</label><select id="projectCategorySelect" name="category_id" required><option value="">Sélectionnez une sous-catégorie</option></select>
+      <input name="location" placeholder="Lieu / ville (facultatif)"><label for="projectCompletedAt">Date de réalisation (facultatif)</label><input id="projectCompletedAt" name="completed_at" type="date">
 
       <label for="projectImageFile">Photo du projet</label>
 <input type="file" id="projectImageFile" accept="image/*">
@@ -157,6 +176,8 @@
 
     <textarea id="editProjectDescriptionEn"
       placeholder="Project description in English"></textarea>
+    <label for="editProjectCategory">Catégorie / sous-catégorie</label><select id="editProjectCategory" required><option value="">Sélectionnez une sous-catégorie</option></select>
+    <input id="editProjectLocation" placeholder="Lieu / ville (facultatif)"><label for="editProjectCompletedAt">Date de réalisation (facultatif)</label><input id="editProjectCompletedAt" type="date">
 
     <label for="editProjectImageFile">Remplacer la photo du projet</label>
 
