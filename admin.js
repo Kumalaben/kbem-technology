@@ -80,6 +80,75 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
  });
 
  
+
+ // ===== CATEGORIES DES REALISATIONS =====
+ let projectCategories = [];
+
+ async function loadProjectCategories() {
+   const { data, error } = await sb.from("project_categories")
+     .select("id,parent_id,name_fr,name_en,slug,display_order,is_active")
+     .order("display_order", { ascending: true });
+   if (error) {
+     status("projectCategoryStatus", "Erreur de chargement des catégories : " + error.message);
+     return;
+   }
+   projectCategories = data || [];
+   const roots = projectCategories.filter(item => !item.parent_id);
+   const children = projectCategories.filter(item => item.parent_id);
+
+   const parentSelect = $("projectCategoryParent");
+   if (parentSelect) parentSelect.innerHTML = '<option value="">Catégorie principale</option>' +
+     roots.map(item => '<option value="' + escapeHtml(item.id) + '">' + escapeHtml(item.name_fr) + '</option>').join("");
+
+   const projectOptions = '<option value="">Sélectionnez une sous-catégorie</option>' +
+     roots.map(root => {
+       const options = children.filter(child => child.parent_id === root.id)
+         .map(child => '<option value="' + escapeHtml(child.id) + '">' + escapeHtml(child.name_fr) + ' / ' + escapeHtml(root.name_fr) + '</option>').join("");
+       return options ? '<optgroup label="' + escapeHtml(root.name_fr) + '">' + options + '</optgroup>' : "";
+     }).join("");
+   if ($("projectCategorySelect")) $("projectCategorySelect").innerHTML = projectOptions;
+   if ($("editProjectCategory")) $("editProjectCategory").innerHTML = projectOptions;
+
+   const list = $("projectCategoriesList");
+   if (list) {
+     list.innerHTML = roots.map(root => {
+       const subs = children.filter(child => child.parent_id === root.id);
+       return '<div class="list-row"><h3>' + escapeHtml(root.name_fr) + ' <small>/ ' + escapeHtml(root.name_en) + '</small></h3>' +
+         subs.map(sub => '<div class="category-admin-row"><span>' + escapeHtml(sub.name_fr) + ' <small>/ ' + escapeHtml(sub.name_en) + '</small></span><button type="button" class="delete-btn" data-category-delete="' + escapeHtml(sub.id) + '">Supprimer</button></div>').join("") +
+         '</div>';
+     }).join("") || "Aucune catégorie enregistrée.";
+     list.querySelectorAll("[data-category-delete]").forEach(button => {
+       button.addEventListener("click", async () => {
+         const category = projectCategories.find(item => item.id === button.dataset.categoryDelete);
+         if (!category || !confirm("Supprimer la sous-catégorie « " + category.name_fr + " » ?")) return;
+         const { count, error: countError } = await sb.from("projects").select("id", { count: "exact", head: true }).eq("category_id", category.id);
+         if (countError) { alert(countError.message); return; }
+         if (count > 0) { alert("Cette sous-catégorie est utilisée par des réalisations. Reclassez-les avant de la supprimer."); return; }
+         const { error } = await sb.from("project_categories").delete().eq("id", category.id);
+         if (error) { alert(error.message); return; }
+         await loadProjectCategories();
+       });
+     });
+   }
+ }
+
+ $("projectCategoryForm")?.addEventListener("submit", async event => {
+   event.preventDefault();
+   const nameFr = $("projectCategoryNameFr").value.trim();
+   const nameEn = $("projectCategoryNameEn").value.trim();
+   const parentId = $("projectCategoryParent").value || null;
+   const slugInput = $("projectCategorySlug").value.trim();
+   const slug = (slugInput || nameFr.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")) + (parentId ? "" : "");
+   const payload = { name_fr: nameFr, name_en: nameEn, parent_id: parentId, slug, display_order: Number($("projectCategoryOrder").value || 0), is_active: true };
+   status("projectCategoryStatus", "Enregistrement...");
+   const { error } = await sb.from("project_categories").insert(payload);
+   if (error) { status("projectCategoryStatus", "Erreur : " + error.message); return; }
+   event.currentTarget.reset();
+   $("projectCategoryOrder").value = "0";
+   status("projectCategoryStatus", "Catégorie ajoutée avec succès.");
+   await loadProjectCategories();
+ });
+
  // CHARGER LES PROJETS
 
  let projectsCurrentPage = 1;
@@ -146,6 +215,8 @@ async function loadProjects() {
         </p>
 
         <p>${escapeHtml(x.description_fr || "")}</p>
+        <p><strong>Catégorie :</strong> ${escapeHtml((projectCategories.find(cat => cat.id === x.category_id) || {}).name_fr || "Non classée")}</p>
+        ${x.location ? `<p><strong>Lieu :</strong> ${escapeHtml(x.location)}</p>` : ""}
 
         <span>${x.is_published ? "Publié" : "Brouillon"}</span>
 
@@ -239,7 +310,8 @@ async function loadProjects() {
       if (error) {
         alert("Erreur : " + error.message);
       } else {
-        await loadProjects();
+        await loadProjectCategories();
+  await loadProjects();
       }
     });
   });
@@ -892,6 +964,9 @@ $("projectForm").addEventListener("submit", async e => {
     title_en: f.get("title_en"),
     description_fr: f.get("description_fr"),
     description_en: f.get("description_en"),
+    category_id: f.get("category_id") || null,
+    location: f.get("location") || null,
+    completed_at: f.get("completed_at") || null,
     image_url: imageUrl,
     is_published: f.get("is_published") === "on"
   };
@@ -1451,6 +1526,9 @@ $("editProjectForm").addEventListener("submit", async event => {
     title_en: $("editProjectTitleEn").value.trim(),
     description_fr: $("editProjectDescriptionFr").value.trim(),
     description_en: $("editProjectDescriptionEn").value.trim(),
+    category_id: $("editProjectCategory").value || null,
+    location: $("editProjectLocation").value.trim() || null,
+    completed_at: $("editProjectCompletedAt").value || null,
     image_url: imageUrl
   };
 
