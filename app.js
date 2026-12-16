@@ -573,7 +573,7 @@ async function loadPublicCompanySettings() {
       const subName = sub ? (sub["name_" + lang] || sub.name_fr) : "";
       const title = project["title_" + lang] || project.title_fr || project.title || "";
       const description = project["description_" + lang] || project.description_fr || "";
-      const image = project.image_url || fallback;
+      const image = project.image_url || (root && root.slug === "securite" ? securityFallback : deploymentFallback);
       const location = project.location ? '<span class="portfolio-project-location">⌖ ' + escapeHtml(project.location) + '</span>' : "";
       return '<article class="portfolio-project-card"><img src="' + escapeHtml(image) + '" alt="' + escapeHtml(title) + '" loading="lazy"><div class="portfolio-project-copy"><div class="portfolio-project-meta"><span>' + escapeHtml(categoryName) + '</span>' + (subName ? '<span>' + escapeHtml(subName) + '</span>' : "") + '</div><h3>' + escapeHtml(title) + '</h3><p>' + escapeHtml(description) + '</p>' + location + '</div></article>';
     }).join("");
