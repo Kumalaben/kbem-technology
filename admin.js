@@ -8,6 +8,37 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
  async function showDashboard(user){const {data:profile,error}=await sb.from("profiles").select("full_name,role").eq("id",user.id).single();if(error||!profile||profile.role!=="admin"){await sb.auth.signOut();status("loginStatus","Ce compte ne possède pas le rôle administrateur.");return;} $("loginPanel").hidden=true;$("dashboard").hidden=false;$("welcome").textContent="Connecté : "+(profile.full_name||user.email);await refresh();}
  $("logoutBtn").addEventListener("click",async()=>{await sb.auth.signOut();location.reload();});
 
+ // ===== COORDONNEES DE L'ENTREPRISE =====
+ async function loadCompanySettings() {
+   const form = $("companySettingsForm");
+   if (!form || !sb) return;
+   const { data, error } = await sb.from("company_settings")
+     .select("address,email,phone,secondary_phone,whatsapp,opening_hours")
+     .eq("id", 1).maybeSingle();
+   if (error) { status("companySettingsStatus", "Erreur de chargement : " + error.message); return; }
+   if (!data) { status("companySettingsStatus", "Aucune coordonnée trouvée pour l'identifiant 1."); return; }
+   form.elements.address.value = data.address || "";
+   form.elements.email.value = data.email || "";
+   form.elements.phone.value = data.phone || "";
+   form.elements.secondary_phone.value = data.secondary_phone || "";
+   form.elements.whatsapp.value = data.whatsapp || "";
+   form.elements.opening_hours.value = data.opening_hours || "";
+   status("companySettingsStatus", "Coordonnées chargées.");
+ }
+ $("companySettingsForm")?.addEventListener("submit", async event => {
+   event.preventDefault();
+   if (!sb) return;
+   const form = event.currentTarget;
+   const payload = Object.fromEntries(new FormData(form).entries());
+   const button = form.querySelector('button[type="submit"]');
+   button.disabled = true;
+   status("companySettingsStatus", "Enregistrement...");
+   const { error } = await sb.from("company_settings").update(payload).eq("id", 1);
+   button.disabled = false;
+   if (error) { status("companySettingsStatus", "Erreur d'enregistrement : " + error.message); return; }
+   status("companySettingsStatus", "Coordonnées enregistrées avec succès.");
+ });
+
  
  // CHARGER LES PROJETS
 
@@ -416,6 +447,7 @@ if (teamSearchInput) {
  async function count(table,id){const {count,error}=await sb.from(table).select("*",{count:"exact",head:true});$(id).textContent=error?"—":count;}
 
 async function refresh() {
+  await loadCompanySettings();
   await Promise.all([
     count("contact_messages", "messagesCount"),
     count("quote_requests", "quotesCount"),
