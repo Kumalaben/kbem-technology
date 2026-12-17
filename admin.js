@@ -997,7 +997,53 @@ $("technologyLogoForm")?.addEventListener("submit", async event => {
   await loadTechnologyLogosAdmin();
 });
 
-async function refresh() {
+
+ // ===== STATISTIQUES MODIFIABLES DE L'ENTREPRISE =====
+ let adminCompanyStats = [];
+ async function loadCompanyStatsAdmin() {
+   const { data, error } = await sb.from("company_stats").select("*").order("display_order", { ascending: true });
+   if (error) { status("companyStatStatus", "Erreur de chargement : " + error.message); return; }
+   adminCompanyStats = data || []; renderCompanyStatsAdmin();
+ }
+ function renderCompanyStatsAdmin() {
+   const list = $("companyStatsAdminList"); if (!list) return;
+   if (!adminCompanyStats.length) { list.innerHTML = "<p>Aucune statistique enregistrée.</p>"; return; }
+   list.innerHTML = adminCompanyStats.map(item => '<article class="social-admin-item"><div class="social-admin-info"><div><strong>' + escapeHtml(item.label_fr) + ' / ' + escapeHtml(item.label_en) + '</strong><p><b>' + Number(item.value).toLocaleString("fr-FR") + '</b></p><small>' + (item.is_published ? "Visible sur le site" : "Masquée du site") + '</small></div></div><div class="social-admin-actions"><button type="button" class="outline" data-stat-edit="' + escapeHtml(item.id) + '">Modifier</button><button type="button" class="outline" data-stat-publish="' + escapeHtml(item.id) + '">' + (item.is_published ? "Masquer" : "Publier") + '</button><button type="button" class="outline social-action-delete" data-stat-delete="' + escapeHtml(item.id) + '">Supprimer</button></div></article>').join("");
+ }
+ function resetCompanyStatForm() {
+   $("companyStatForm")?.reset(); $("companyStatId").value = ""; $("companyStatValue").value = 0; $("companyStatOrder").value = adminCompanyStats.length + 1; $("companyStatPublished").checked = true; $("companyStatSubmitBtn").textContent = "Enregistrer la statistique"; $("companyStatCancelBtn").hidden = true;
+ }
+ $("companyStatForm")?.addEventListener("submit", async event => {
+   event.preventDefault(); const id = $("companyStatId").value; const value = Number($("companyStatValue").value);
+   const labelFr = $("companyStatLabelFr").value.trim(), labelEn = $("companyStatLabelEn").value.trim();
+   if (!labelFr || !labelEn || !Number.isSafeInteger(value) || value < 0) { status("companyStatStatus", "Vérifiez les libellés et saisissez un nombre entier positif ou nul."); return; }
+   const slug = labelFr.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "stat";
+   const payload = { label_fr: labelFr, label_en: labelEn, value, display_order: Number($("companyStatOrder").value) || 0, is_published: $("companyStatPublished").checked };
+   if (!id) payload.stat_key = slug + "_" + Date.now();
+   const button = $("companyStatSubmitBtn"); button.disabled = true; status("companyStatStatus", "Enregistrement...");
+   const { error } = id ? await sb.from("company_stats").update(payload).eq("id", id) : await sb.from("company_stats").insert(payload);
+   button.disabled = false; if (error) { status("companyStatStatus", "Erreur : " + error.message); return; }
+   await loadCompanyStatsAdmin(); resetCompanyStatForm(); status("companyStatStatus", id ? "Statistique modifiée avec succès." : "Statistique ajoutée avec succès.");
+ });
+ $("companyStatCancelBtn")?.addEventListener("click", resetCompanyStatForm);
+ $("companyStatsAdminList")?.addEventListener("click", async event => {
+   const edit = event.target.closest("[data-stat-edit]"), publish = event.target.closest("[data-stat-publish]"), remove = event.target.closest("[data-stat-delete]");
+   if (edit) {
+     const item = adminCompanyStats.find(row => row.id === edit.dataset.statEdit); if (!item) return;
+     $("companyStatId").value = item.id; $("companyStatLabelFr").value = item.label_fr || ""; $("companyStatLabelEn").value = item.label_en || ""; $("companyStatValue").value = item.value ?? 0; $("companyStatOrder").value = item.display_order ?? 0; $("companyStatPublished").checked = !!item.is_published; $("companyStatSubmitBtn").textContent = "Enregistrer les modifications"; $("companyStatCancelBtn").hidden = false; $("companyStatForm").scrollIntoView({ behavior: "smooth", block: "center" }); return;
+   }
+   if (publish) {
+     const item = adminCompanyStats.find(row => row.id === publish.dataset.statPublish); if (!item) return;
+     const { error } = await sb.from("company_stats").update({ is_published: !item.is_published }).eq("id", item.id);
+     if (error) { status("companyStatStatus", "Erreur : " + error.message); return; } await loadCompanyStatsAdmin(); status("companyStatStatus", item.is_published ? "Statistique masquée du site." : "Statistique publiée sur le site."); return;
+   }
+   if (remove) {
+     const item = adminCompanyStats.find(row => row.id === remove.dataset.statDelete); if (!item || !confirm("Supprimer définitivement cette statistique ?")) return;
+     const { error } = await sb.from("company_stats").delete().eq("id", item.id);
+     if (error) { status("companyStatStatus", "Erreur : " + error.message); return; } await loadCompanyStatsAdmin(); status("companyStatStatus", "Statistique supprimée.");
+   }
+ });
+\nasync function refresh() {
   await loadCompanySettings();
   await loadSocialLinksAdmin();
   await loadWhatsappMessagesAdmin();
