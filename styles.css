@@ -1722,3 +1722,51 @@ body:not(.admin-body) .academy-page-footer p { margin: 0; }
     height: 248px;
   }
 }
+
+
+/* ===== EN-TETE PUBLIC COMPACT : 2 CM DE MARGE AUTOUR DU LOGO ===== */
+body:not(.admin-body) .topbar {
+  min-height: 160px;
+  height: auto;
+  padding: 20px 6vw;
+  grid-template-columns: 120px minmax(0, 1fr) auto;
+  grid-template-rows: 120px;
+  gap: 18px;
+}
+body:not(.admin-body) .topbar .brand-logo {
+  width: 120px;
+  height: 120px;
+}
+@media (max-width: 1100px) {
+  body:not(.admin-body) .topbar {
+    min-height: 160px;
+    padding: 20px 3vw;
+    grid-template-columns: 120px minmax(0, 1fr) auto;
+    grid-template-rows: 120px;
+    gap: 12px;
+  }
+  body:not(.admin-body) .topbar .brand-logo {
+    width: 120px;
+    height: 120px;
+  }
+}
+@media (max-width: 680px) {
+  body:not(.admin-body) .topbar {
+    min-height: 160px;
+    height: 160px;
+    padding: 20px 14px;
+  }
+  body:not(.admin-body) .topbar .brand-logo {
+    width: 120px;
+    height: 120px;
+  }
+  body:not(.admin-body) .topbar nav { top: 160px; }
+  body:not(.admin-body) .topbar .menu {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  body:not(.admin-body) .topbar .actions {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+}
