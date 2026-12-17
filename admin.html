@@ -91,6 +91,28 @@
   <h3>Statistiques des réalisations publiées</h3>
   <div id="adminProjectStats">Calcul des statistiques...</div>
 </section>
+<!-- GESTION DES LOGOS TECHNOLOGIQUES -->
+<section class="admin-card">
+  <h2>Technologies maîtrisées — gestion des logos</h2>
+  <p>Ajoutez les logos qui apparaîtront dans la bande défilante de la page Réalisations. Vous pouvez les modifier, les publier/masquer, les réordonner ou les supprimer.</p>
+  <form id="technologyLogoForm" class="form">
+    <input type="hidden" id="technologyLogoId"><input type="hidden" id="technologyLogoImageUrl">
+    <label for="technologyLogoName">Nom de la technologie / marque</label>
+    <input id="technologyLogoName" placeholder="Ex. Cisco" required>
+    <label for="technologyLogoFile">Image du logo (PNG, JPG, WEBP ou SVG — 2 Mo maximum)</label>
+    <input type="file" id="technologyLogoFile" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+    <div class="technology-logo-preview-wrap"><img id="technologyLogoPreview" alt="Aperçu du logo" hidden></div>
+    <label for="technologyLogoOrder">Ordre d'affichage</label>
+    <input type="number" id="technologyLogoOrder" value="0" min="0">
+    <label class="check"><input type="checkbox" id="technologyLogoPublished" checked> Publier ce logo sur le site</label>
+    <div class="technology-logo-form-actions">
+      <button type="submit" class="btn" id="technologyLogoSubmitBtn">Ajouter le logo</button>
+      <button type="button" class="outline" id="technologyLogoCancelBtn" hidden>Annuler la modification</button>
+    </div>
+    <p id="technologyLogoStatus" class="form-status"></p>
+  </form>
+  <h3>Logos enregistrés</h3><div id="technologyLogoList">Chargement des logos...</div>
+</section>
 <!-- GESTION DES PROJETS -->
 <div class="admin-columns">
 <section class="admin-card">
