@@ -542,7 +542,7 @@ async function loadPublicCompanySettings() {
   function renderPublicSocialLinks(rawLinks) {
     const containers = document.querySelectorAll("[data-kbem-social-links]");
     if (!containers.length) return;
-    let links = rawLinks || [];
+    let links = rawLinks || {};
     if (typeof links === "string") { try { links = JSON.parse(links); } catch { links = []; } }
     const labels = {
       whatsapp_channel: { name: "Chaîne WhatsApp", icon: "WA" },
@@ -553,7 +553,8 @@ async function loadPublicCompanySettings() {
       youtube: { name: "YouTube", icon: "▶" },
       gmail: { name: "Gmail", icon: "✉" }
     };
-    const published = (Array.isArray(links) ? links : []).filter(item => item && item.is_published && item.url && labels[item.platform]).sort((a,b) => (a.display_order || 0) - (b.display_order || 0));
+    const socialItems = Array.isArray(links) ? links : (Array.isArray(links?.items) ? links.items : []);
+    const published = socialItems.filter(item => item && item.is_published && item.url && labels[item.platform]).sort((a,b) => (a.display_order || 0) - (b.display_order || 0));
     containers.forEach(container => {
       container.innerHTML = published.map(item => {
         const meta = labels[item.platform];
