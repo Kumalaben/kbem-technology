@@ -475,7 +475,7 @@ async function loadPublicCompanySettings() {
   // Le logo doit être chargé sur toutes les pages, même celles sans bloc de coordonnées.
   document.querySelectorAll(".brand-logo").forEach(img => { img.src = "assets/kbem-logo.svg"; });
   const { data, error } = await sb.from("company_settings")
-    .select("address,email,phone,secondary_phone,whatsapp,opening_hours,logo_url")
+    .select("address,email,phone,secondary_phone,whatsapp,opening_hours,logo_url,social_links")
     .eq("id", 1).maybeSingle();
   if (error) {
     console.error("Erreur chargement coordonnées KBEM :", error);
@@ -486,6 +486,7 @@ async function loadPublicCompanySettings() {
   if (data?.logo_url) {
     document.querySelectorAll(".brand-logo").forEach(img => { img.src = data.logo_url; });
   }
+  renderPublicSocialLinks(data?.social_links);
   const addressEl = document.getElementById("publicCompanyAddress");
   if (!addressEl) return;
   if (!data) { addressEl.textContent = "Coordonnées non renseignées."; return; }
@@ -535,6 +536,31 @@ async function loadPublicCompanySettings() {
   }
 }
 
+
+
+  // ===== LIENS DES RESEAUX SOCIAUX DANS LE PIED DE PAGE =====
+  function renderPublicSocialLinks(rawLinks) {
+    const containers = document.querySelectorAll("[data-kbem-social-links]");
+    if (!containers.length) return;
+    let links = rawLinks || [];
+    if (typeof links === "string") { try { links = JSON.parse(links); } catch { links = []; } }
+    const labels = {
+      whatsapp_channel: { name: "Chaîne WhatsApp", icon: "WA" },
+      facebook: { name: "Facebook", icon: "f" },
+      instagram: { name: "Instagram", icon: "◎" },
+      linkedin: { name: "LinkedIn", icon: "in" },
+      x: { name: "X", icon: "X" }
+    };
+    const published = (Array.isArray(links) ? links : []).filter(item => item && item.is_published && item.url && labels[item.platform]).sort((a,b) => (a.display_order || 0) - (b.display_order || 0));
+    containers.forEach(container => {
+      container.innerHTML = published.map(item => {
+        const meta = labels[item.platform];
+        return '<a class="kbem-social-link kbem-social-' + item.platform + '" href="' + escapeHtml(item.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escapeHtml(meta.name) + '" title="' + escapeHtml(meta.name) + '"><span aria-hidden="true">' + escapeHtml(meta.icon) + '</span><small>' + escapeHtml(meta.name) + '</small></a>';
+      }).join("");
+      const section = container.closest(".kbem-footer-social");
+      if (section) section.hidden = !published.length;
+    });
+  }
 
   // ===== PAGE DEDIEE AUX REALISATIONS =====
   let portfolioProjects = [];

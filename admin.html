@@ -22,6 +22,23 @@
     <button type="submit" class="btn">Enregistrer les coordonnées</button>
     <p id="companySettingsStatus" class="form-status" aria-live="polite"></p>
   </form>
+  <div class="social-admin-manager">
+    <h2>Réseaux sociaux de KBEM TECHNOLOGY</h2>
+    <p>Ajoutez les liens officiels de vos pages. Chaque réseau peut être publié ou dépublié indépendamment. Les liens publiés apparaîtront dans le pied de page de l'accueil, de KBEM Academy et des réalisations.</p>
+    <form id="socialLinkForm" class="form">
+      <input type="hidden" id="socialLinkId">
+      <label for="socialPlatform">Réseau social</label>
+      <select id="socialPlatform" required>
+        <option value="whatsapp_channel">Chaîne WhatsApp</option><option value="facebook">Page Facebook</option><option value="instagram">Instagram</option><option value="linkedin">LinkedIn</option><option value="x">X (Twitter)</option>
+      </select>
+      <label for="socialUrl">Lien de la page / chaîne</label><input type="url" id="socialUrl" placeholder="https://..." required>
+      <label for="socialOrder">Ordre d'affichage</label><input type="number" id="socialOrder" min="0" value="0">
+      <label class="check"><input type="checkbox" id="socialPublished" checked> Publier ce réseau sur le site</label>
+      <div class="technology-logo-form-actions"><button type="submit" class="btn" id="socialSubmitBtn">Ajouter le lien</button><button type="button" class="outline" id="socialCancelBtn" hidden>Annuler la modification</button></div>
+      <p id="socialLinkStatus" class="form-status" aria-live="polite"></p>
+    </form>
+    <h3>Réseaux sociaux enregistrés</h3><div id="socialLinksAdminList">Chargement des liens...</div>
+  </div>
 </section>
 
 <div class="admin-columns"><section class="admin-card"><h2>Ajouter un service</h2><form id="serviceForm" class="form"><input name="title_fr" placeholder="Titre en français" required><input name="title_en" placeholder="Title in English"><textarea name="description_fr" placeholder="Description en français"></textarea><textarea name="description_en" placeholder="Description in English"></textarea><label class="check"><input type="checkbox" name="is_published"> Publier immédiatement</label><button class="btn">Enregistrer le service</button><p class="form-status" id="serviceStatus"></p></form></section><section class="admin-card"><h2>Gestion des services</h2><input
