@@ -57,6 +57,7 @@ loadPublicTeam();
       loadPublicAboutSections();
       loadPublicPortfolio();
   loadPublicTechnologyLogos();
+      loadPublicCompanyStats();
     });
   }
 
@@ -818,6 +819,7 @@ async function loadPublicCompanySettings() {
   // Charger les contenus publics au démarrage
 function initPublicContent() {
   loadPublicCompanySettings();
+  loadPublicCompanyStats();
   loadPublicServices();
   loadPublicProjects();
   loadPublicPortfolio();
