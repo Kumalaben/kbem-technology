@@ -514,6 +514,25 @@ async function loadPublicCompanySettings() {
   }
   const hoursEl = document.getElementById("publicCompanyOpeningHours");
   if (hoursEl) hoursEl.textContent = data.opening_hours || "Non renseigné";
+  const footerAddress = document.getElementById("footerCompanyAddress");
+  if (footerAddress) footerAddress.textContent = data.address || "Adresse non renseignée.";
+  const footerEmail = document.getElementById("footerCompanyEmail");
+  if (footerEmail) {
+    footerEmail.textContent = data.email || "E-mail non renseigné";
+    footerEmail.href = data.email ? "mailto:" + data.email : "#";
+  }
+  const footerPhone = document.getElementById("footerCompanyPhone");
+  if (footerPhone) footerPhone.textContent = data.phone || "Non renseigné";
+  const footerHours = document.getElementById("footerCompanyHours");
+  if (footerHours) footerHours.textContent = data.opening_hours || "Non renseigné";
+  const footerWhatsappRow = document.getElementById("footerCompanyWhatsappRow");
+  const footerWhatsapp = document.getElementById("footerCompanyWhatsapp");
+  if (footerWhatsappRow && footerWhatsapp) {
+    const footerNumber = String(data.whatsapp || "").replace(/[^0-9]/g, "");
+    footerWhatsappRow.hidden = !footerNumber;
+    footerWhatsapp.textContent = data.whatsapp || "";
+    footerWhatsapp.href = footerNumber ? "https://wa.me/" + footerNumber : "#";
+  }
 }
 
 
