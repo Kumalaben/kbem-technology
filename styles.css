@@ -2445,3 +2445,41 @@ body:not(.admin-body) .kbem-footer-bottom a:hover { color: #fff; }
     will-change: auto;
   }
 }
+
+
+/* ===== PIED DE PAGE COMMUN : ACCUEIL ET ACADEMY ===== */
+body:not(.admin-body) .kbem-footer-column h3 {
+  color: #ffffff;
+  font-size: 15px;
+  margin: 0 0 14px;
+  letter-spacing: .04em;
+}
+body:not(.admin-body) .kbem-footer-column p {
+  color: #c8dced;
+  font-size: 13px;
+  line-height: 1.75;
+  margin: 0 0 10px;
+}
+body:not(.admin-body) .kbem-footer-tagline {
+  color: #8bdcff !important;
+  font-weight: 700;
+}
+body:not(.admin-body) .kbem-footer-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 9px;
+}
+body:not(.admin-body) .kbem-footer-links a,
+body:not(.admin-body) .kbem-footer-contact a {
+  color: #9bdfff;
+  text-decoration: none;
+  font-size: 13px;
+}
+body:not(.admin-body) .kbem-footer-links a:hover,
+body:not(.admin-body) .kbem-footer-contact a:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+body:not(.admin-body) .kbem-footer-contact p { overflow-wrap: anywhere; }
