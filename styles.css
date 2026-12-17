@@ -2205,3 +2205,68 @@ body:not(.admin-body) .hero { padding-top: 410px !important; }
 @media (max-width: 680px) {
   body:not(.admin-body) .hero { padding-top: 215px !important; }
 }
+
+
+/* ===== PIED DE PAGE PUBLIC : CADRE ARRONDI A TROIS COLONNES ===== */
+body:not(.admin-body) footer.kbem-footer-frame {
+  width: 94%;
+  margin: 28px 3% 24px;
+  min-height: 0;
+  padding: 34px 28px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 30px;
+  text-align: left;
+  border: 1px solid rgba(83, 197, 255, .72);
+  border-radius: 28px;
+  color: #edf8ff;
+  background: linear-gradient(125deg, rgba(5, 20, 42, .97), rgba(10, 43, 76, .94));
+  box-shadow: 0 0 0 1px rgba(53, 197, 255, .12), 0 18px 55px rgba(0, 0, 0, .22), inset 0 0 32px rgba(53, 197, 255, .08);
+}
+body:not(.admin-body) .kbem-footer-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  min-height: 380px;
+}
+body:not(.admin-body) .kbem-footer-column {
+  min-width: 0;
+}
+body:not(.admin-body) .kbem-footer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(119, 205, 255, .25);
+  color: #d9e8f8;
+  font-size: 13px;
+}
+body:not(.admin-body) .kbem-footer-bottom p { margin: 0; }
+body:not(.admin-body) .kbem-footer-bottom a {
+  color: #8bdcff;
+  font-weight: 700;
+}
+body:not(.admin-body) .kbem-footer-bottom a:hover { color: #fff; }
+@media (max-width: 680px) {
+  body:not(.admin-body) footer.kbem-footer-frame {
+    width: 94%;
+    margin: 22px 3% 18px;
+    padding: 24px 18px 18px;
+    gap: 22px;
+    border-radius: 20px;
+  }
+  body:not(.admin-body) .kbem-footer-columns {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    gap: 14px;
+  }
+  body:not(.admin-body) .kbem-footer-column { min-height: 70px; }
+  body:not(.admin-body) .kbem-footer-bottom {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+}
