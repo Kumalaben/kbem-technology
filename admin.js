@@ -129,10 +129,21 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
    if (list) {
      list.innerHTML = roots.map(root => {
        const subs = children.filter(child => child.parent_id === root.id);
-       return '<div class="list-row"><h3>' + escapeHtml(root.name_fr) + ' <small>/ ' + escapeHtml(root.name_en) + '</small> <button type="button" class="btn" data-category-edit-root="' + escapeHtml(root.id) + '">Modifier</button></h3>' +
-         subs.map(sub => '<div class="category-admin-row"><span>' + escapeHtml(sub.name_fr) + ' <small>/ ' + escapeHtml(sub.name_en) + '</small></span><button type="button" class="btn" data-category-edit="' + escapeHtml(sub.id) + '">Modifier</button><button type="button" class="delete-btn" data-category-delete="' + escapeHtml(sub.id) + '">Supprimer</button></div>').join("") +
+       const rootState = root.is_active
+         ? '<button type="button" class="outline" data-category-toggle="' + escapeHtml(root.id) + '">Dépublier</button>'
+         : '<button type="button" class="btn" data-category-toggle="' + escapeHtml(root.id) + '">Publier</button>';
+       return '<div class="list-row"><h3>' + escapeHtml(root.name_fr) + ' <small>/ ' + escapeHtml(root.name_en) + '</small> ' +
+         (root.is_active ? '<small>— Publiée</small>' : '<small>— Dépubliée</small>') +
+         '<div class="category-admin-actions"><button type="button" class="btn" data-category-edit-root="' + escapeHtml(root.id) + '">Modifier</button>' + rootState + '<button type="button" class="delete-btn" data-category-delete-root="' + escapeHtml(root.id) + '">Supprimer</button></div></h3>' +
+         (subs.length ? subs.map(sub => {
+           const state = sub.is_active
+             ? '<button type="button" class="outline" data-category-toggle="' + escapeHtml(sub.id) + '">Dépublier</button>'
+             : '<button type="button" class="btn" data-category-toggle="' + escapeHtml(sub.id) + '">Publier</button>';
+           return '<div class="category-admin-row"><span>' + escapeHtml(sub.name_fr) + ' <small>/ ' + escapeHtml(sub.name_en) + '</small> ' + (sub.is_active ? '<small>— Publiée</small>' : '<small>— Dépubliée</small>') + '</span><div class="category-admin-actions"><button type="button" class="btn" data-category-edit="' + escapeHtml(sub.id) + '">Modifier</button>' + state + '<button type="button" class="delete-btn" data-category-delete="' + escapeHtml(sub.id) + '">Supprimer</button></div></div>';
+         }).join("") : '<p class="muted">Aucune section enregistrée dans cette catégorie.</p>') +
          '</div>';
      }).join("") || "Aucune catégorie enregistrée.";
+
      list.querySelectorAll("[data-category-edit-root]").forEach(button => {
        button.addEventListener("click", () => {
          const category = projectCategories.find(item => item.id === button.dataset.categoryEditRoot);
@@ -161,19 +172,46 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
          $("projectCategoryNameEn").value = category.name_en || "";
          $("projectCategorySlug").value = category.slug || "";
          $("projectCategoryOrder").value = category.display_order || 0;
-         status("projectCategoryStatus", "Modification de : " + category.name_fr);
+         status("projectCategoryStatus", "Modification de la section : " + category.name_fr);
          $("projectCategoryForm").scrollIntoView({ behavior: "smooth", block: "center" });
+       });
+     });
+     list.querySelectorAll("[data-category-toggle]").forEach(button => {
+       button.addEventListener("click", async () => {
+         const category = projectCategories.find(item => item.id === button.dataset.categoryToggle);
+         if (!category) return;
+         const nextState = !category.is_active;
+         if (!confirm("Voulez-vous " + (nextState ? "publier" : "dépublier") + " « " + category.name_fr + " » ?")) return;
+         const { error } = await sb.from("project_categories").update({ is_active: nextState }).eq("id", category.id);
+         if (error) { alert("Erreur : " + error.message); return; }
+         status("projectCategoryStatus", nextState ? "Élément publié avec succès." : "Élément dépublié avec succès.");
+         await loadProjectCategories();
        });
      });
      list.querySelectorAll("[data-category-delete]").forEach(button => {
        button.addEventListener("click", async () => {
          const category = projectCategories.find(item => item.id === button.dataset.categoryDelete);
-         if (!category || !confirm("Supprimer la sous-catégorie « " + category.name_fr + " » ?")) return;
+         if (!category || !confirm("Supprimer définitivement la section « " + category.name_fr + " » ?")) return;
          const { count, error: countError } = await sb.from("projects").select("id", { count: "exact", head: true }).eq("category_id", category.id);
          if (countError) { alert(countError.message); return; }
-         if (count > 0) { alert("Cette sous-catégorie est utilisée par des réalisations. Reclassez-les avant de la supprimer."); return; }
+         if (count > 0) { alert("Cette section contient des réalisations. Reclassez-les avant de la supprimer."); return; }
          const { error } = await sb.from("project_categories").delete().eq("id", category.id);
-         if (error) { alert(error.message); return; }
+         if (error) { alert("Erreur : " + error.message); return; }
+         await loadProjectCategories();
+       });
+     });
+     list.querySelectorAll("[data-category-delete-root]").forEach(button => {
+       button.addEventListener("click", async () => {
+         const category = projectCategories.find(item => item.id === button.dataset.categoryDeleteRoot);
+         if (!category) return;
+         const childIds = projectCategories.filter(item => item.parent_id === category.id).map(item => item.id);
+         if (childIds.length) { alert("Supprimez d'abord ou déplacez les sections de cette catégorie."); return; }
+         if (!confirm("Supprimer définitivement la catégorie « " + category.name_fr + " » ?")) return;
+         const { count, error: countError } = await sb.from("projects").select("id", { count: "exact", head: true }).eq("category_id", category.id);
+         if (countError) { alert(countError.message); return; }
+         if (count > 0) { alert("Cette catégorie est utilisée par des réalisations. Reclassez-les avant de la supprimer."); return; }
+         const { error } = await sb.from("project_categories").delete().eq("id", category.id);
+         if (error) { alert("Erreur : " + error.message); return; }
          await loadProjectCategories();
        });
      });
