@@ -84,7 +84,9 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
    facebook: { label: "Facebook", short: "f" },
    instagram: { label: "Instagram", short: "◎" },
    linkedin: { label: "LinkedIn", short: "in" },
-   x: { label: "X (Twitter)", short: "X" }
+   x: { label: "X (Twitter)", short: "X" },
+   youtube: { label: "YouTube", short: "▶" },
+   gmail: { label: "Gmail / E-mail", short: "✉" }
  };
  let adminSocialLinks = [];
  function renderSocialLinksAdmin() {
@@ -93,7 +95,9 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
    if (!adminSocialLinks.length) { list.innerHTML = '<p>Aucun réseau social enregistré pour le moment.</p>'; return; }
    list.innerHTML = adminSocialLinks.slice().sort((a,b) => (a.display_order || 0) - (b.display_order || 0)).map(item => {
      const p = SOCIAL_PLATFORMS[item.platform] || { label: item.platform, short: "↗" };
-     return '<article class="social-admin-item"><div class="social-admin-info"><span class="social-admin-icon">' + escapeHtml(p.short) + '</span><div><strong>' + escapeHtml(p.label) + '</strong><a href="' + escapeHtml(item.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(item.url) + '</a><small>' + (item.is_published ? 'Publié sur le site' : 'Dépublié — masqué du site') + '</small></div></div><div class="social-admin-actions"><button type="button" class="outline" onclick="editSocialLink(\'' + escapeHtml(item.id) + '\')">Modifier</button><button type="button" class="outline" onclick="toggleSocialLinkPublication(\'' + escapeHtml(item.id) + '\',' + (!item.is_published) + ')">' + (item.is_published ? 'Dépublier' : 'Publier') + '</button><button type="button" class="outline danger" onclick="deleteSocialLink(\'' + escapeHtml(item.id) + '\')">Supprimer</button></div></article>';
+     const href = item.platform === "gmail" ? "mailto:" + item.url.replace(/^mailto:/i, "") : item.url;
+     const target = item.platform === "gmail" ? "" : ' target="_blank" rel="noopener noreferrer"';
+     return '<article class="social-admin-item"><div class="social-admin-info"><span class="social-admin-icon">' + escapeHtml(p.short) + '</span><div><strong>' + escapeHtml(p.label) + '</strong><a href="' + escapeHtml(href) + '"' + target + '>' + escapeHtml(item.url) + '</a><small>' + (item.is_published ? 'Publié sur le site' : 'Dépublié — masqué du site') + '</small></div></div><div class="social-admin-actions"><button type="button" class="outline" onclick="editSocialLink(\'' + escapeHtml(item.id) + '\')">Modifier</button><button type="button" class="outline" onclick="toggleSocialLinkPublication(\'' + escapeHtml(item.id) + '\',' + (!item.is_published) + ')">' + (item.is_published ? 'Dépublier' : 'Publier') + '</button><button type="button" class="outline danger" onclick="deleteSocialLink(\'' + escapeHtml(item.id) + '\')">Supprimer</button></div></article>';
    }).join("");
  }
  async function loadSocialLinksAdmin() {
@@ -112,7 +116,10 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
    event.preventDefault(); if (!sb) return;
    const id = $("socialLinkId").value || (window.crypto?.randomUUID ? crypto.randomUUID() : "social-" + Date.now());
    const entry = { id, platform: $("socialPlatform").value, url: $("socialUrl").value.trim(), display_order: Number($("socialOrder").value) || 0, is_published: $("socialPublished").checked };
-   if (!entry.url.toLowerCase().startsWith("https://")) { status("socialLinkStatus", "Le lien doit commencer par https://"); return; }
+   if (entry.platform === "gmail") {
+     entry.url = entry.url.replace(/^mailto:/i, "").trim();
+     if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(entry.url)) { status("socialLinkStatus", "Saisissez une adresse e-mail valide pour Gmail."); return; }
+   } else if (!/^https:\\/\\//i.test(entry.url)) { status("socialLinkStatus", "Le lien doit commencer par https://"); return; }
    const exists = adminSocialLinks.some(item => item.id === id);
    const next = exists ? adminSocialLinks.map(item => item.id === id ? entry : item) : [...adminSocialLinks, entry];
    const button = $("socialSubmitBtn"); button.disabled = true; status("socialLinkStatus", "Enregistrement...");
