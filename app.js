@@ -615,12 +615,6 @@ async function loadPublicCompanySettings() {
       .filter(section => roots.some(root => root.id === section.parent_id))
       .map(section => section.id));
     portfolioProjects = (projectResult.data || []).filter(project => activeSectionIds.has(project.category_id));
-    const counts = new Map();
-    portfolioProjects.forEach(project => {
-      const sub = portfolioCategories.find(item => item.id === project.category_id);
-      if (sub && sub.parent_id) counts.set(sub.parent_id, (counts.get(sub.parent_id) || 0) + 1);
-    });
-
     const total = portfolioProjects.length;
     const counts = new Map();
     roots.forEach(root => {
