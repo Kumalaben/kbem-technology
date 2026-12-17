@@ -582,7 +582,7 @@ async function loadPublicCompanySettings() {
       container.innerHTML=published.map(item=>{
         const name=item.name||legacyNames[item.platform]||item.platform||"Réseau social",href=item.url;
         const target=/^mailto:/i.test(href)?"":' target="_blank" rel="noopener noreferrer"',brand=getBrand(name);
-        const icon=brand?'<img src="https://cdn.simpleicons.org/'+brand.slug+'/'+brand.color+'" alt="" loading="lazy">':"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M10 13a5 5 0 0 0 7.07 0l3-3A5 5 0 0 0 13 2.93l-1.72 1.72M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.72-1.72\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>";
+        const icon=item.icon_url?'<img src="'+escapeHtml(item.icon_url)+'" alt="" loading="lazy">':brand?'<img src="https://cdn.simpleicons.org/'+brand.slug+'/'+brand.color+'" alt="" loading="lazy">':"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M10 13a5 5 0 0 0 7.07 0l3-3A5 5 0 0 0 13 2.93l-1.72 1.72M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.72-1.72\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>";
         return '<a class="kbem-social-link kbem-social-custom" href="'+escapeHtml(href)+'"'+target+' aria-label="'+escapeHtml(name)+'" title="'+escapeHtml(name)+'"><span aria-hidden="true">'+icon+'</span></a>';
       }).join("");
       const section=container.closest(".kbem-footer-social");if(section)section.hidden=!published.length;
