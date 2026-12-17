@@ -686,10 +686,11 @@ function initPublicContent() {
   loadPublicServices();
   loadPublicProjects();
   loadPublicPortfolio();
+  loadPublicTechnologyLogos();
   loadPublicTeam();
-    loadPublicAboutItems();
+  loadPublicAboutItems();
   loadPublicWhyChooseUs();
-    loadPublicAboutSections();
+  loadPublicAboutSections();
 }
 
 if (document.readyState === "loading") {
