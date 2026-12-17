@@ -2007,3 +2007,14 @@ body:not(.admin-body) .hero {
 @media (prefers-reduced-motion: reduce) {
   .home-floating-nav nav a { transition: none; }
 }
+
+@media (min-width: 681px) and (max-width: 1100px) {
+  .home-floating-nav {
+    height: 244px !important;
+    min-height: 244px !important;
+    grid-template-rows: 220px !important;
+    padding-top: 11px !important;
+    padding-bottom: 11px !important;
+  }
+  body:not(.admin-body) .hero { padding-top: 315px; }
+}
