@@ -48,7 +48,16 @@
   </div>
 </section>
 
-<section class="admin-card" id="whatsappMessagesAdminCard">
+<section class="admin-card" id="companyStatsAdminCard">
+<h2>Statistiques de l'entreprise</h2><p>Modifiez les chiffres officiels affichés sur le site. Ils sont indépendants des projets et formations enregistrés.</p>
+<form id="companyStatForm" class="form"><input type="hidden" id="companyStatId">
+<label for="companyStatLabelFr">Nom de la statistique (français)</label><input id="companyStatLabelFr" maxlength="100" placeholder="Ex. Projets réalisés" required>
+<label for="companyStatLabelEn">Nom de la statistique (anglais)</label><input id="companyStatLabelEn" maxlength="100" placeholder="Ex. Completed projects" required>
+<label for="companyStatValue">Nombre à afficher</label><input id="companyStatValue" type="number" min="0" step="1" value="0" required>
+<label for="companyStatOrder">Ordre d'affichage</label><input id="companyStatOrder" type="number" min="0" step="1" value="0">
+<label class="check"><input type="checkbox" id="companyStatPublished" checked> Afficher cette statistique sur le site</label>
+<div class="technology-logo-form-actions"><button type="submit" class="btn" id="companyStatSubmitBtn">Enregistrer la statistique</button><button type="button" class="outline" id="companyStatCancelBtn" hidden>Annuler la modification</button></div>
+<p id="companyStatStatus" class="form-status" aria-live="polite"></p></form><h3>Statistiques enregistrées</h3><div id="companyStatsAdminList">Chargement...</div></section>\n<section class="admin-card" id="whatsappMessagesAdminCard">
   <h2>Messages automatiques WhatsApp</h2>
   <p>Créez plusieurs messages, puis activez celui qui sera automatiquement prérempli lorsqu'un visiteur cliquera sur le bouton WhatsApp flottant.</p>
   <form id="whatsappMessageForm" class="form">
