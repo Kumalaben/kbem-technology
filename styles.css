@@ -2506,3 +2506,25 @@ body:not(.admin-body) .kbem-footer-social p { color:#c4d8ec; font-size:13px; lin
 .social-admin-actions .danger { color:#b42318; border-color:#efb4ae; }
 @media (max-width:900px) { body:not(.admin-body) .kbem-footer-columns { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width:600px) { body:not(.admin-body) .kbem-footer-columns { grid-template-columns:1fr; } .social-admin-item { align-items:flex-start; flex-direction:column; } }
+
+
+/* ===== COULEURS DES ACTIONS : GESTION DES RESEAUX SOCIAUX ===== */
+#socialLinkForm #socialSubmitBtn,
+.social-admin-actions .social-action-add {
+  background: #198754 !important;
+  border: 1px solid #157347 !important;
+  color: #fff !important;
+}
+#socialLinkForm #socialSubmitBtn:hover { background:#157347 !important; }
+.social-admin-actions .social-action-edit {
+  background:#1677ff !important;
+  border:1px solid #1265d8 !important;
+  color:#fff !important;
+}
+.social-admin-actions .social-action-edit:hover { background:#0f5fc9 !important; }
+.social-admin-actions .social-action-delete {
+  background:#dc3545 !important;
+  border:1px solid #bb2d3b !important;
+  color:#fff !important;
+}
+.social-admin-actions .social-action-delete:hover { background:#bb2d3b !important; }
