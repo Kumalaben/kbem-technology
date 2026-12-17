@@ -201,29 +201,36 @@ const otherBank = document.getElementById("registrationOtherBank");
 const bankReference = document.getElementById("registrationBankReference");
 
 function updatePaymentFields() {
+  // Le script peut être chargé sur une page où le formulaire d'inscription
+  // n'est pas présent : ne jamais accéder aux champs absents.
+  if (!paymentMethod) return;
+
   const isMobile = paymentMethod.value === "mobile_money";
   const isBank = paymentMethod.value === "bank_transfer";
+  const isOtherBank = isBank && bank?.value === "Autre";
 
-  mobileFields.hidden = !isMobile;
-  bankFields.hidden = !isBank;
+  if (mobileFields) mobileFields.hidden = !isMobile;
+  if (bankFields) bankFields.hidden = !isBank;
 
-  operator.required = isMobile;
-  mobileReference.required = isMobile;
+  if (operator) operator.required = isMobile;
+  if (mobileReference) mobileReference.required = isMobile;
 
-  bank.required = isBank;
-  bankReference.required = isBank;
+  if (bank) bank.required = isBank;
+  if (bankReference) bankReference.required = isBank;
 
-  otherBank.hidden = !(isBank && bank.value === "Autre");
-  otherBank.required = isBank && bank.value === "Autre";
+  if (otherBank) {
+    otherBank.hidden = !isOtherBank;
+    otherBank.required = isOtherBank;
+  }
 }
 
-paymentMethod.addEventListener("change", updatePaymentFields);
-bank.addEventListener("change", updatePaymentFields);
-otherBank.addEventListener("input", function () {
-  this.required = paymentMethod.value === "bank_transfer"
-    && bank.value === "Autre";
+paymentMethod?.addEventListener("change", updatePaymentFields);
+bank?.addEventListener("change", updatePaymentFields);
+otherBank?.addEventListener("input", function () {
+  this.required = paymentMethod?.value === "bank_transfer"
+    && bank?.value === "Autre";
 });
-  
+
 updatePaymentFields();
 
 
