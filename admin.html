@@ -74,10 +74,10 @@
 </div></section></div><!-- GESTION DES CATEGORIES DE REALISATIONS -->
 <section class="admin-card">
   <h2>Catégories des réalisations</h2>
-  <p>Créez les grandes catégories et leurs sous-catégories. Elles seront automatiquement proposées lors de l'ajout d'un projet.</p>
+  <p>Gérez chaque catégorie principale et chaque section : ajouter, modifier, supprimer, publier ou dépublier. Les éléments dépubliés restent dans l’administration mais sont masqués sur le site public.</p>
   <form id="projectCategoryForm" class="form">
     <input type="hidden" id="projectCategoryId">
-    <label for="projectCategoryParent">Rattacher à une grande catégorie (laisser vide pour créer une catégorie principale)</label>
+    <label for="projectCategoryParent">Type : laissez « Catégorie principale » pour créer une catégorie, ou choisissez une catégorie pour ajouter une section.</label>
     <select id="projectCategoryParent"><option value="">Catégorie principale</option></select>
     <input id="projectCategoryNameFr" placeholder="Nom en français" required>
     <input id="projectCategoryNameEn" placeholder="Name in English" required>
@@ -86,7 +86,7 @@
     <button type="submit" class="btn" id="projectCategorySubmitBtn">Ajouter la catégorie</button>
     <p id="projectCategoryStatus" class="form-status"></p>
   </form>
-  <h3>Catégories disponibles</h3>
+  <h3>Catégories et sections — gestion individuelle</h3>
   <div id="projectCategoriesList">Chargement des catégories...</div>
   <h3>Statistiques des réalisations publiées</h3>
   <div id="adminProjectStats">Calcul des statistiques...</div>
