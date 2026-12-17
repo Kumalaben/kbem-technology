@@ -103,9 +103,9 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
  async function loadSocialLinksAdmin() {
    const { data, error } = await sb.from("company_settings").select("social_links").eq("id", 1).maybeSingle();
    if (error) { status("socialLinkStatus", "Erreur de chargement : " + error.message); return; }
-   let links = data?.social_links || [];
+   let links = data?.social_links || {};
    if (typeof links === "string") { try { links = JSON.parse(links); } catch { links = []; } }
-   adminSocialLinks = Array.isArray(links) ? links : [];
+   adminSocialLinks = Array.isArray(links) ? links : (Array.isArray(links?.items) ? links.items : []);
    renderSocialLinksAdmin();
  }
  function resetSocialLinkForm() {
@@ -123,7 +123,7 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
    const exists = adminSocialLinks.some(item => item.id === id);
    const next = exists ? adminSocialLinks.map(item => item.id === id ? entry : item) : [...adminSocialLinks, entry];
    const button = $("socialSubmitBtn"); button.disabled = true; status("socialLinkStatus", "Enregistrement...");
-   const { error } = await sb.from("company_settings").update({ social_links: next }).eq("id", 1);
+   const { error } = await sb.from("company_settings").update({ social_links: { items: next } }).eq("id", 1);
    button.disabled = false;
    if (error) { status("socialLinkStatus", "Erreur : " + error.message); return; }
    adminSocialLinks = next; renderSocialLinksAdmin(); resetSocialLinkForm();
@@ -139,14 +139,14 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
  };
  window.toggleSocialLinkPublication = async function(id, publish) {
    const next = adminSocialLinks.map(item => item.id === id ? { ...item, is_published: publish } : item);
-   const { error } = await sb.from("company_settings").update({ social_links: next }).eq("id", 1);
+   const { error } = await sb.from("company_settings").update({ social_links: { items: next } }).eq("id", 1);
    if (error) { alert("Impossible de modifier la publication : " + error.message); return; }
    adminSocialLinks = next; renderSocialLinksAdmin();
  };
  window.deleteSocialLink = async function(id) {
    if (!confirm("Supprimer définitivement ce lien de réseau social ?")) return;
    const next = adminSocialLinks.filter(item => item.id !== id);
-   const { error } = await sb.from("company_settings").update({ social_links: next }).eq("id", 1);
+   const { error } = await sb.from("company_settings").update({ social_links: { items: next } }).eq("id", 1);
    if (error) { alert("Impossible de supprimer ce lien : " + error.message); return; }
    adminSocialLinks = next; renderSocialLinksAdmin(); status("socialLinkStatus", "Lien supprimé.");
  };
