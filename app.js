@@ -549,13 +549,17 @@ async function loadPublicCompanySettings() {
       facebook: { name: "Facebook", icon: "f" },
       instagram: { name: "Instagram", icon: "◎" },
       linkedin: { name: "LinkedIn", icon: "in" },
-      x: { name: "X", icon: "X" }
+      x: { name: "X", icon: "X" },
+      youtube: { name: "YouTube", icon: "▶" },
+      gmail: { name: "Gmail", icon: "✉" }
     };
     const published = (Array.isArray(links) ? links : []).filter(item => item && item.is_published && item.url && labels[item.platform]).sort((a,b) => (a.display_order || 0) - (b.display_order || 0));
     containers.forEach(container => {
       container.innerHTML = published.map(item => {
         const meta = labels[item.platform];
-        return '<a class="kbem-social-link kbem-social-' + item.platform + '" href="' + escapeHtml(item.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escapeHtml(meta.name) + '" title="' + escapeHtml(meta.name) + '"><span aria-hidden="true">' + escapeHtml(meta.icon) + '</span><small>' + escapeHtml(meta.name) + '</small></a>';
+        const href = item.platform === "gmail" ? "mailto:" + String(item.url).replace(/^mailto:/i, "") : item.url;
+        const target = item.platform === "gmail" ? "" : ' target="_blank" rel="noopener noreferrer"';
+        return '<a class="kbem-social-link kbem-social-' + item.platform + '" href="' + escapeHtml(href) + '"' + target + ' aria-label="' + escapeHtml(meta.name) + '" title="' + escapeHtml(meta.name) + '"><span aria-hidden="true">' + escapeHtml(meta.icon) + '</span><small>' + escapeHtml(meta.name) + '</small></a>';
       }).join("");
       const section = container.closest(".kbem-footer-social");
       if (section) section.hidden = !published.length;
