@@ -233,13 +233,20 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
      ? await sb.from("project_categories").update(payload).eq("id", categoryId)
      : await sb.from("project_categories").insert(payload);
    if (result.error) { status("projectCategoryStatus", "Erreur : " + result.error.message); return; }
-   event.currentTarget.reset();
-   $("projectCategoryId").value = "";
-   $("projectCategorySubmitBtn").textContent = "Ajouter la catégorie";
-   $("projectCategoryParent").disabled = false;
-   $("projectCategoryOrder").value = "0";
-   status("projectCategoryStatus", categoryId ? "Sous-catégorie modifiée avec succès." : "Catégorie ajoutée avec succès.");
+   status("projectCategoryStatus", categoryId ? "Élément modifié avec succès." : (parentId ? "Section ajoutée avec succès." : "Catégorie principale ajoutée avec succès."));
    await loadProjectCategories();
+
+   // Réinitialiser explicitement tous les champs après une création réussie.
+   const categoryForm = $("projectCategoryForm");
+   categoryForm.reset();
+   $("projectCategoryId").value = "";
+   $("projectCategoryParent").value = "";
+   $("projectCategoryParent").disabled = false;
+   $("projectCategoryNameFr").value = "";
+   $("projectCategoryNameEn").value = "";
+   $("projectCategorySlug").value = "";
+   $("projectCategoryOrder").value = "0";
+   $("projectCategorySubmitBtn").textContent = "Ajouter la catégorie";
  });
 
  // CHARGER LES PROJETS
