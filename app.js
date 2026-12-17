@@ -567,29 +567,32 @@ async function loadPublicCompanySettings() {
 
   // ===== LIENS DES RESEAUX SOCIAUX DANS LE PIED DE PAGE =====
   function renderPublicSocialLinks(rawLinks) {
-    const containers = document.querySelectorAll("[data-kbem-social-links]");
-    if (!containers.length) return;
-    let links = rawLinks || {};
-    if (typeof links === "string") { try { links = JSON.parse(links); } catch { links = []; } }
-    const labels = {
-      whatsapp_channel: { name: "Chaîne WhatsApp", icon: "WA" },
-      facebook: { name: "Facebook", icon: "f" },
-      instagram: { name: "Instagram", icon: "◎" },
-      linkedin: { name: "LinkedIn", icon: "in" },
-      x: { name: "X", icon: "X" },
-      youtube: { name: "YouTube", icon: "▶" },
-      gmail: { name: "Gmail", icon: "✉" }
-    };
-    const socialItems = Array.isArray(links) ? links : (Array.isArray(links?.items) ? links.items : []);
-    const published = socialItems.filter(item => item && item.is_published && item.url && labels[item.platform]).sort((a,b) => (a.display_order || 0) - (b.display_order || 0));
-    containers.forEach(container => {
-      container.innerHTML = published.map(item => {
-        const meta = labels[item.platform];
-        const href = item.platform === "gmail" ? "mailto:" + String(item.url).replace(/^mailto:/i, "") : item.url;
-        const target = item.platform === "gmail" ? "" : ' target="_blank" rel="noopener noreferrer"';
-        return '<a class="kbem-social-link kbem-social-' + item.platform + '" href="' + escapeHtml(href) + '"' + target + ' aria-label="' + escapeHtml(meta.name) + '" title="' + escapeHtml(meta.name) + '"><span aria-hidden="true">' + escapeHtml(meta.icon) + '</span><small>' + escapeHtml(meta.name) + '</small></a>';
-      }).join("");
-      const section = container.closest(".kbem-footer-social");
+   const containers = document.querySelectorAll("[data-kbem-social-links]");
+   if (!containers.length) return;
+   let links = rawLinks || {};
+   if (typeof links === "string") { try { links = JSON.parse(links); } catch { links = []; } }
+   const legacyNames = {
+     whatsapp_channel: "Chaîne WhatsApp", facebook: "Facebook", instagram: "Instagram",
+     linkedin: "LinkedIn", x: "X", youtube: "YouTube", gmail: "Gmail"
+   };
+   const socialItems = Array.isArray(links) ? links : (Array.isArray(links?.items) ? links.items : []);
+   const published = socialItems.filter(item => item && item.is_published && item.url).sort((a,b) => (a.display_order || 0) - (b.display_order || 0));
+   containers.forEach(container => {
+     container.innerHTML = published.map(item => {
+       const name = String(item.name || legacyNames[item.platform] || item.platform || "Réseau social");
+       let logo = item.logo_url || "";
+       if (!logo) {
+         try {
+           const domain = item.platform === "gmail" ? "gmail.com" : new URL(item.url).hostname;
+           logo = "https://www.google.com/s2/favicons?domain=" + encodeURIComponent(domain) + "&sz=128";
+         } catch {}
+       }
+       const href = item.platform === "gmail" ? "mailto:" + String(item.url).replace(/^mailto:/i, "") : item.url;
+       const target = item.platform === "gmail" ? "" : ' target="_blank" rel="noopener noreferrer"';
+       const safeClass = String(item.platform || "custom").toLowerCase().replace(/[^a-z0-9_-]/g, "-");
+       return '<a class="kbem-social-link kbem-social-' + safeClass + '" href="' + escapeHtml(href) + '"' + target + ' aria-label="' + escapeHtml(name) + '" title="' + escapeHtml(name) + '"><span aria-hidden="true">' + (logo ? '<img src="' + escapeHtml(logo) + '" alt="" loading="lazy" onerror="this.style.display=\\'none\\'">' : '↗') + '</span><small>' + escapeHtml(name) + '</small></a>';
+     }).join("");
+   const section = container.closest(".kbem-footer-social");
       if (section) section.hidden = !published.length;
     });
   }
