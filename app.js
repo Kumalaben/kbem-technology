@@ -469,7 +469,24 @@ async function loadPublicAboutSections() {
   }
 }
   
-// ===== CHARGER LES COORDONNEES PUBLIQUES DE L'ENTREPRISE =====
+
+  // ===== STATISTIQUES PUBLIQUES MODIFIABLES =====
+  async function loadPublicCompanyStats() {
+    const grid = document.getElementById("kbemCompanyStatsGrid"); if (!grid || !sb) return;
+    const { data, error } = await sb.from("company_stats").select("label_fr,label_en,value,display_order").eq("is_published", true).order("display_order", { ascending: true });
+    if (error) { console.error("Erreur chargement statistiques KBEM :", error); grid.innerHTML = ""; return; }
+    if (!data || !data.length) { grid.innerHTML = ""; return; }
+    grid.innerHTML = data.map(item => {
+      const label = lang === "fr" ? item.label_fr : (item.label_en || item.label_fr), target = Math.max(0, Number(item.value) || 0);
+      return '<article class="kbem-stat-card"><b class="kbem-stat-number" data-target="' + target + '">0</b><span>' + escapeHtml(label) + '</span></article>';
+    }).join("");
+    grid.querySelectorAll(".kbem-stat-number").forEach(counter => {
+      const target = Number(counter.dataset.target) || 0, start = performance.now(), duration = 1200;
+      const animate = now => { const progress = Math.min((now - start) / duration, 1), eased = 1 - Math.pow(1 - progress, 3); counter.textContent = Math.round(target * eased).toLocaleString(lang === "fr" ? "fr-FR" : "en-US"); if (progress < 1) requestAnimationFrame(animate); };
+      requestAnimationFrame(animate);
+    });
+  }
+\n// ===== CHARGER LES COORDONNEES PUBLIQUES DE L'ENTREPRISE =====
 async function loadPublicCompanySettings() {
   if (!sb) return;
   // Le logo doit être chargé sur toutes les pages, même celles sans bloc de coordonnées.
