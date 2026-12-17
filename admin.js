@@ -1043,7 +1043,8 @@ $("technologyLogoForm")?.addEventListener("submit", async event => {
      if (error) { status("companyStatStatus", "Erreur : " + error.message); return; } await loadCompanyStatsAdmin(); status("companyStatStatus", "Statistique supprimée.");
    }
  });
-\nasync function refresh() {
+
+async function refresh() {
   await loadCompanySettings();
   await loadSocialLinksAdmin();
   await loadWhatsappMessagesAdmin();
