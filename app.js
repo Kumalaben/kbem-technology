@@ -525,7 +525,8 @@ async function loadPublicAboutSections() {
       });
     }
   }
-\n// ===== CHARGER LES COORDONNEES PUBLIQUES DE L'ENTREPRISE =====
+
+// ===== CHARGER LES COORDONNEES PUBLIQUES DE L'ENTREPRISE =====
 async function loadPublicCompanySettings() {
   if (!sb) return;
   // Le logo doit être chargé sur toutes les pages, même celles sans bloc de coordonnées.
