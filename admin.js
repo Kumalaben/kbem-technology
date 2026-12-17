@@ -89,7 +89,7 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
  }
  function socialIconMarkup(name) {
    const brand=socialBrand(name);
-   return brand?'<img src="https://cdn.simpleicons.org/'+brand.slug+'/'+brand.color+'" alt="" loading="lazy">':"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M10 13a5 5 0 0 0 7.07 0l3-3A5 5 0 0 0 13 2.93l-1.72 1.72M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.72-1.72\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>";
+   return arguments.length>1 && arguments[1] ? '<img src="'+escapeHtml(arguments[1])+'" alt="" loading="lazy">' : brand?'<img src="https://cdn.simpleicons.org/'+brand.slug+'/'+brand.color+'" alt="" loading="lazy">':"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M10 13a5 5 0 0 0 7.07 0l3-3A5 5 0 0 0 13 2.93l-1.72 1.72M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.72-1.72\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>";
  }
  function socialItemName(item) { return item.name || SOCIAL_PLATFORMS[item.platform]?.label || item.platform || "Réseau social"; }
  let adminSocialLinks = [];
@@ -108,7 +108,7 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
    if(!adminSocialLinks.length){list.innerHTML='<p>Aucun réseau social enregistré pour le moment.</p>';return;}
    list.innerHTML=adminSocialLinks.slice().sort((a,b)=>(a.display_order||0)-(b.display_order||0)).map(item=>{
      const name=socialItemName(item), href=item.url, target=/^mailto:/i.test(href)?"":' target="_blank" rel="noopener noreferrer"';
-     return '<article class="social-admin-item"><div class="social-admin-info"><span class="social-admin-icon">'+socialIconMarkup(name)+'</span><div><strong>'+escapeHtml(name)+'</strong><a href="'+escapeHtml(href)+'"'+target+'>'+escapeHtml(item.url)+'</a><small>'+(item.is_published?'Publié sur le site':'Dépublié — masqué du site')+'</small></div></div><div class="social-admin-actions"><button type="button" class="outline social-action-edit" onclick="editSocialLink(\''+escapeHtml(item.id)+'\')">Modifier</button><button type="button" class="outline" onclick="toggleSocialLinkPublication(\''+escapeHtml(item.id)+'\','+(!item.is_published)+')">'+(item.is_published?'Dépublier':'Publier')+'</button><button type="button" class="outline social-action-delete" onclick="deleteSocialLink(\''+escapeHtml(item.id)+'\')">Supprimer</button></div></article>';
+     return '<article class="social-admin-item"><div class="social-admin-info"><span class="social-admin-icon">'+socialIconMarkup(name,item.icon_url)+'</span><div><strong>'+escapeHtml(name)+'</strong><a href="'+escapeHtml(href)+'"'+target+'>'+escapeHtml(item.url)+'</a><small>'+(item.is_published?'Publié sur le site':'Dépublié — masqué du site')+'</small></div></div><div class="social-admin-actions"><button type="button" class="outline social-action-edit" onclick="editSocialLink(\''+escapeHtml(item.id)+'\')">Modifier</button><button type="button" class="outline" onclick="toggleSocialLinkPublication(\''+escapeHtml(item.id)+'\','+(!item.is_published)+')">'+(item.is_published?'Dépublier':'Publier')+'</button><button type="button" class="outline social-action-delete" onclick="deleteSocialLink(\''+escapeHtml(item.id)+'\')">Supprimer</button></div></article>';
    }).join("");
  }
  async function loadSocialLinksAdmin() {
@@ -124,10 +124,10 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
  $("socialLinkForm")?.addEventListener("submit",async event=>{
    event.preventDefault();if(!sb)return;
    const id=$("socialLinkId").value||(window.crypto?.randomUUID?crypto.randomUUID():"social-"+Date.now());
-   const name=$("socialPlatform").value.trim(),url=$("socialUrl").value.trim();
+   const name=$("socialPlatform").value.trim(),url=$("socialUrl").value.trim(),iconUrl=$("socialIconUrl").value.trim();
    if(!name){status("socialLinkStatus","Saisissez le nom du réseau social.");return;}
    if(!/^https?:\/\//i.test(url)){status("socialLinkStatus","Le lien doit commencer par https://");return;}
-   const entry={id,name,platform:name,url,display_order:Number($("socialOrder").value)||0,is_published:$("socialPublished").checked};
+   const entry={id,name,platform:name,url,icon_url:iconUrl,display_order:Number($("socialOrder").value)||0,is_published:$("socialPublished").checked};
    const exists=adminSocialLinks.some(item=>item.id===id),next=exists?adminSocialLinks.map(item=>item.id===id?entry:item):[...adminSocialLinks,entry];
    const button=$("socialSubmitBtn");button.disabled=true;status("socialLinkStatus","Enregistrement...");
    const {error}=await persistSocialLinksConfig({items:next});button.disabled=false;
@@ -137,7 +137,7 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
  $("socialCancelBtn")?.addEventListener("click",resetSocialLinkForm);
  window.editSocialLink=function(id){
    const item=adminSocialLinks.find(link=>link.id===id);if(!item)return;
-   $("socialLinkId").value=item.id;$("socialPlatform").value=socialItemName(item);$("socialUrl").value=item.url||"";
+   $("socialLinkId").value=item.id;$("socialPlatform").value=socialItemName(item);$("socialUrl").value=item.url||"";$("socialIconUrl").value=item.icon_url||"";
    $("socialOrder").value=item.display_order??0;$("socialPublished").checked=!!item.is_published;
    $("socialSubmitBtn").textContent="Enregistrer les modifications";$("socialCancelBtn").hidden=false;
    $("socialLinkForm").scrollIntoView({behavior:"smooth",block:"center"});
