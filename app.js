@@ -590,7 +590,7 @@ async function loadPublicCompanySettings() {
        const href = item.platform === "gmail" ? "mailto:" + String(item.url).replace(/^mailto:/i, "") : item.url;
        const target = item.platform === "gmail" ? "" : ' target="_blank" rel="noopener noreferrer"';
        const safeClass = String(item.platform || "custom").toLowerCase().replace(/[^a-z0-9_-]/g, "-");
-       return '<a class="kbem-social-link kbem-social-' + safeClass + '" href="' + escapeHtml(href) + '"' + target + ' aria-label="' + escapeHtml(name) + '" title="' + escapeHtml(name) + '"><span aria-hidden="true">' + (logo ? '<img src="' + escapeHtml(logo) + '" alt="" loading="lazy" onerror="this.style.display=\\'none\\'">' : '↗') + '</span><small>' + escapeHtml(name) + '</small></a>';
+       return '<a class="kbem-social-link kbem-social-' + safeClass + '" href="' + escapeHtml(href) + '"' + target + ' aria-label="' + escapeHtml(name) + '" title="' + escapeHtml(name) + '"><span aria-hidden="true">' + (logo ? '<img src="' + escapeHtml(logo) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '↗') + '</span><small>' + escapeHtml(name) + '</small></a>';
      }).join("");
    const section = container.closest(".kbem-footer-social");
       if (section) section.hidden = !published.length;
