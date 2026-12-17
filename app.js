@@ -567,30 +567,25 @@ async function loadPublicCompanySettings() {
 
   // ===== LIENS DES RESEAUX SOCIAUX DANS LE PIED DE PAGE =====
   function renderPublicSocialLinks(rawLinks) {
-    const containers = document.querySelectorAll("[data-kbem-social-links]");
-    if (!containers.length) return;
-    let links = rawLinks || {};
-    if (typeof links === "string") { try { links = JSON.parse(links); } catch { links = []; } }
-    const labels = {
-      whatsapp_channel: { name: "Chaîne WhatsApp", icon: "WA" },
-      facebook: { name: "Facebook", icon: "f" },
-      instagram: { name: "Instagram", icon: "◎" },
-      linkedin: { name: "LinkedIn", icon: "in" },
-      x: { name: "X", icon: "X" },
-      youtube: { name: "YouTube", icon: "▶" },
-      gmail: { name: "Gmail", icon: "✉" }
-    };
-    const socialItems = Array.isArray(links) ? links : (Array.isArray(links?.items) ? links.items : []);
-    const published = socialItems.filter(item => item && item.is_published && item.url && labels[item.platform]).sort((a,b) => (a.display_order || 0) - (b.display_order || 0));
-    containers.forEach(container => {
-      container.innerHTML = published.map(item => {
-        const meta = labels[item.platform];
-        const href = item.platform === "gmail" ? "mailto:" + String(item.url).replace(/^mailto:/i, "") : item.url;
-        const target = item.platform === "gmail" ? "" : ' target="_blank" rel="noopener noreferrer"';
-        return '<a class="kbem-social-link kbem-social-' + item.platform + '" href="' + escapeHtml(href) + '"' + target + ' aria-label="' + escapeHtml(meta.name) + '" title="' + escapeHtml(meta.name) + '"><span aria-hidden="true">' + escapeHtml(meta.icon) + '</span><small>' + escapeHtml(meta.name) + '</small></a>';
+    const containers=document.querySelectorAll("[data-kbem-social-links]");if(!containers.length)return;
+    let links=rawLinks||{};if(typeof links==="string"){try{links=JSON.parse(links);}catch{links=[];}}
+    const legacyNames={whatsapp_channel:"Chaîne WhatsApp",facebook:"Facebook",instagram:"Instagram",linkedin:"LinkedIn",x:"X",youtube:"YouTube",gmail:"Gmail / E-mail"};
+    const brands={"facebook":["facebook","0866FF"],"instagram":["instagram","E4405F"],"linkedin":["linkedin","0A66C2"],"x":["x","FFFFFF"],"twitter":["x","FFFFFF"],"youtube":["youtube","FF0033"],"whatsapp":["whatsapp","25D366"],"tiktok":["tiktok","FFFFFF"],"telegram":["telegram","26A5E4"],"gmail":["gmail","EA4335"],"google":["google","4285F4"],"pinterest":["pinterest","BD081C"],"snapchat":["snapchat","FFFC00"],"discord":["discord","5865F2"],"threads":["threads","FFFFFF"],"twitch":["twitch","9146FF"],"github":["github","FFFFFF"],"website":["googlechrome","35C5FF"]};
+    function getBrand(name){
+      const key=String(name||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+      const aliases={whatsappchannel:"whatsapp",chainewhatsapp:"whatsapp",twitter:"x",x:"x",gmail:"gmail",email:"gmail",courriel:"gmail"};
+      const slug=aliases[key]||key;return brands[slug]?{slug:brands[slug][0],color:brands[slug][1]}:null;
+    }
+    const items=Array.isArray(links)?links:(Array.isArray(links?.items)?links.items:[]);
+    const published=items.filter(item=>item&&item.is_published&&item.url).sort((a,b)=>(a.display_order||0)-(b.display_order||0));
+    containers.forEach(container=>{
+      container.innerHTML=published.map(item=>{
+        const name=item.name||legacyNames[item.platform]||item.platform||"Réseau social",href=item.url;
+        const target=/^mailto:/i.test(href)?"":' target="_blank" rel="noopener noreferrer"',brand=getBrand(name);
+        const icon=item.icon_url?'<img src="'+escapeHtml(item.icon_url)+'" alt="" loading="lazy">':brand?'<img src="https://cdn.simpleicons.org/'+brand.slug+'/'+brand.color+'" alt="" loading="lazy">':"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M10 13a5 5 0 0 0 7.07 0l3-3A5 5 0 0 0 13 2.93l-1.72 1.72M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.72-1.72\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>";
+        return '<a class="kbem-social-link kbem-social-custom" href="'+escapeHtml(href)+'"'+target+' aria-label="'+escapeHtml(name)+'" title="'+escapeHtml(name)+'"><span aria-hidden="true">'+icon+'</span></a>';
       }).join("");
-      const section = container.closest(".kbem-footer-social");
-      if (section) section.hidden = !published.length;
+      const section=container.closest(".kbem-footer-social");if(section)section.hidden=!published.length;
     });
   }
 

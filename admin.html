@@ -32,11 +32,10 @@
     <p>Ajoutez les liens officiels de vos pages. Chaque réseau peut être publié ou dépublié indépendamment. Les liens publiés apparaîtront dans le pied de page de l'accueil, de KBEM Academy et des réalisations.</p>
     <form id="socialLinkForm" class="form">
       <input type="hidden" id="socialLinkId">
-      <label for="socialPlatform">Réseau social</label>
-      <select id="socialPlatform" required>
-        <option value="whatsapp_channel">Chaîne WhatsApp</option><option value="facebook">Page Facebook</option><option value="instagram">Instagram</option><option value="linkedin">LinkedIn</option><option value="x">X (Twitter)</option><option value="youtube">Chaîne YouTube</option><option value="gmail">Gmail / E-mail</option>
-      </select>
-      <label for="socialUrl">Lien de la page / chaîne ou adresse Gmail</label><input type="text" id="socialUrl" placeholder="https://... ou contact@kbem-technology.com" required>
+      <label for="socialPlatform">Nom du réseau social</label>
+      <input type="text" id="socialPlatform" placeholder="Ex. Facebook, TikTok, Instagram, Telegram..." maxlength="60" required>
+      <label for="socialUrl">Lien du profil, de la page ou de la chaîne</label><input type="url" id="socialUrl" placeholder="https://..." required>
+      <label for="socialIconUrl">Lien du logo (facultatif, si le réseau n'est pas reconnu)</label><input type="url" id="socialIconUrl" placeholder="https://.../logo.svg ou .png">
       <label for="socialOrder">Ordre d'affichage</label><input type="number" id="socialOrder" min="0" value="0">
       <label class="check"><input type="checkbox" id="socialPublished" checked> Publier ce réseau sur le site</label>
       <div class="technology-logo-form-actions"><button type="submit" class="btn social-action-add" id="socialSubmitBtn">Ajouter le lien</button><button type="button" class="outline" id="socialCancelBtn" hidden>Annuler la modification</button></div>

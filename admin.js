@@ -79,15 +79,19 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
    status("companySettingsStatus", "Coordonnées enregistrées avec succès.");
  });
  // ===== GESTION DES RESEAUX SOCIAUX =====
- const SOCIAL_PLATFORMS = {
-   whatsapp_channel: { label: "Chaîne WhatsApp", short: "WA" },
-   facebook: { label: "Facebook", short: "f" },
-   instagram: { label: "Instagram", short: "◎" },
-   linkedin: { label: "LinkedIn", short: "in" },
-   x: { label: "X (Twitter)", short: "X" },
-   youtube: { label: "YouTube", short: "▶" },
-   gmail: { label: "Gmail / E-mail", short: "✉" }
- };
+ const SOCIAL_PLATFORMS = { whatsapp_channel:{label:"Chaîne WhatsApp"},facebook:{label:"Facebook"},instagram:{label:"Instagram"},linkedin:{label:"LinkedIn"},x:{label:"X"},youtube:{label:"YouTube"},gmail:{label:"Gmail / E-mail"} };
+ const SOCIAL_BRANDS = {"facebook":["facebook","0866FF"],"instagram":["instagram","E4405F"],"linkedin":["linkedin","0A66C2"],"x":["x","FFFFFF"],"twitter":["x","FFFFFF"],"youtube":["youtube","FF0033"],"whatsapp":["whatsapp","25D366"],"tiktok":["tiktok","FFFFFF"],"telegram":["telegram","26A5E4"],"gmail":["gmail","EA4335"],"google":["google","4285F4"],"pinterest":["pinterest","BD081C"],"snapchat":["snapchat","FFFC00"],"discord":["discord","5865F2"],"threads":["threads","FFFFFF"],"twitch":["twitch","9146FF"],"github":["github","FFFFFF"],"website":["googlechrome","35C5FF"]};
+ function socialBrand(name) {
+   const key=String(name||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+   const aliases={whatsappchannel:"whatsapp",chainewhatsapp:"whatsapp",twitter:"x",x:"x",gmail:"gmail",email:"gmail",courriel:"gmail"};
+   const slug=aliases[key]||key;
+   return SOCIAL_BRANDS[slug]?{slug:SOCIAL_BRANDS[slug][0],color:SOCIAL_BRANDS[slug][1]}:null;
+ }
+ function socialIconMarkup(name) {
+   const brand=socialBrand(name);
+   return arguments.length>1 && arguments[1] ? '<img src="'+escapeHtml(arguments[1])+'" alt="" loading="lazy">' : brand?'<img src="https://cdn.simpleicons.org/'+brand.slug+'/'+brand.color+'" alt="" loading="lazy">':"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M10 13a5 5 0 0 0 7.07 0l3-3A5 5 0 0 0 13 2.93l-1.72 1.72M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.72-1.72\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>";
+ }
+ function socialItemName(item) { return item.name || SOCIAL_PLATFORMS[item.platform]?.label || item.platform || "Réseau social"; }
  let adminSocialLinks = [];
  let adminWhatsappMessages = [];
  async function persistSocialLinksConfig(patch) {
@@ -99,73 +103,57 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
    const { error } = await sb.from("company_settings").update({ social_links: { ...config, ...patch } }).eq("id", 1);
    return { error };
  }
-
  function renderSocialLinksAdmin() {
-   const list = $("socialLinksAdminList");
-   if (!list) return;
-   if (!adminSocialLinks.length) { list.innerHTML = '<p>Aucun réseau social enregistré pour le moment.</p>'; return; }
-   list.innerHTML = adminSocialLinks.slice().sort((a,b) => (a.display_order || 0) - (b.display_order || 0)).map(item => {
-     const p = SOCIAL_PLATFORMS[item.platform] || { label: item.platform, short: "↗" };
-     const href = item.platform === "gmail" ? "mailto:" + item.url.replace(/^mailto:/i, "") : item.url;
-     const target = item.platform === "gmail" ? "" : ' target="_blank" rel="noopener noreferrer"';
-     return '<article class="social-admin-item"><div class="social-admin-info"><span class="social-admin-icon">' + escapeHtml(p.short) + '</span><div><strong>' + escapeHtml(p.label) + '</strong><a href="' + escapeHtml(href) + '"' + target + '>' + escapeHtml(item.url) + '</a><small>' + (item.is_published ? 'Publié sur le site' : 'Dépublié — masqué du site') + '</small></div></div><div class="social-admin-actions"><button type="button" class="outline social-action-edit" onclick="editSocialLink(\'' + escapeHtml(item.id) + '\')">Modifier</button><button type="button" class="outline" onclick="toggleSocialLinkPublication(\'' + escapeHtml(item.id) + '\',' + (!item.is_published) + ')">' + (item.is_published ? 'Dépublier' : 'Publier') + '</button><button type="button" class="outline social-action-delete" onclick="deleteSocialLink(\'' + escapeHtml(item.id) + '\')">Supprimer</button></div></article>';
+   const list=$("socialLinksAdminList"); if(!list)return;
+   if(!adminSocialLinks.length){list.innerHTML='<p>Aucun réseau social enregistré pour le moment.</p>';return;}
+   list.innerHTML=adminSocialLinks.slice().sort((a,b)=>(a.display_order||0)-(b.display_order||0)).map(item=>{
+     const name=socialItemName(item), href=item.url, target=/^mailto:/i.test(href)?"":' target="_blank" rel="noopener noreferrer"';
+     return '<article class="social-admin-item"><div class="social-admin-info"><span class="social-admin-icon">'+socialIconMarkup(name,item.icon_url)+'</span><div><strong>'+escapeHtml(name)+'</strong><a href="'+escapeHtml(href)+'"'+target+'>'+escapeHtml(item.url)+'</a><small>'+(item.is_published?'Publié sur le site':'Dépublié — masqué du site')+'</small></div></div><div class="social-admin-actions"><button type="button" class="outline social-action-edit" onclick="editSocialLink(\''+escapeHtml(item.id)+'\')">Modifier</button><button type="button" class="outline" onclick="toggleSocialLinkPublication(\''+escapeHtml(item.id)+'\','+(!item.is_published)+')">'+(item.is_published?'Dépublier':'Publier')+'</button><button type="button" class="outline social-action-delete" onclick="deleteSocialLink(\''+escapeHtml(item.id)+'\')">Supprimer</button></div></article>';
    }).join("");
  }
  async function loadSocialLinksAdmin() {
-   const { data, error } = await sb.from("company_settings").select("social_links").eq("id", 1).maybeSingle();
-   if (error) { status("socialLinkStatus", "Erreur de chargement : " + error.message); return; }
-   let links = data?.social_links || {};
-   if (typeof links === "string") { try { links = JSON.parse(links); } catch { links = []; } }
-   adminSocialLinks = Array.isArray(links) ? links : (Array.isArray(links?.items) ? links.items : []);
-   renderSocialLinksAdmin();
+   const {data,error}=await sb.from("company_settings").select("social_links").eq("id",1).maybeSingle();
+   if(error){status("socialLinkStatus","Erreur de chargement : "+error.message);return;}
+   let links=data?.social_links||{};if(typeof links==="string"){try{links=JSON.parse(links);}catch{links=[];}}
+   adminSocialLinks=Array.isArray(links)?links:(Array.isArray(links?.items)?links.items:[]);renderSocialLinksAdmin();
  }
  function resetSocialLinkForm() {
-   $("socialLinkForm")?.reset(); $("socialLinkId").value = ""; $("socialOrder").value = 0;
-   $("socialPublished").checked = true; $("socialSubmitBtn").textContent = "Ajouter le lien"; $("socialCancelBtn").hidden = true;
+   $("socialLinkForm")?.reset();$("socialLinkId").value="";$("socialOrder").value=0;
+   $("socialPublished").checked=true;$("socialSubmitBtn").textContent="Ajouter le lien";$("socialCancelBtn").hidden=true;
  }
- $("socialLinkForm")?.addEventListener("submit", async event => {
-   event.preventDefault(); if (!sb) return;
-   const id = $("socialLinkId").value || (window.crypto?.randomUUID ? crypto.randomUUID() : "social-" + Date.now());
-   const entry = { id, platform: $("socialPlatform").value, url: $("socialUrl").value.trim(), display_order: Number($("socialOrder").value) || 0, is_published: $("socialPublished").checked };
-   if (entry.platform === "gmail") {
-     entry.url = entry.url.replace(/^mailto:/i, "").trim();
-     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(entry.url)) { status("socialLinkStatus", "Saisissez une adresse e-mail valide pour Gmail."); return; }
-   } else if (!/^https:\/\//i.test(entry.url)) { status("socialLinkStatus", "Le lien doit commencer par https://"); return; }
-   const exists = adminSocialLinks.some(item => item.id === id);
-   const next = exists ? adminSocialLinks.map(item => item.id === id ? entry : item) : [...adminSocialLinks, entry];
-   const button = $("socialSubmitBtn"); button.disabled = true; status("socialLinkStatus", "Enregistrement...");
-   const { error } = await persistSocialLinksConfig({ items: next });
-   button.disabled = false;
-   if (error) { status("socialLinkStatus", "Erreur : " + error.message); return; }
-   adminSocialLinks = next; renderSocialLinksAdmin(); resetSocialLinkForm();
-   status("socialLinkStatus", exists ? "Lien modifié avec succès." : "Lien ajouté avec succès.");
+ $("socialLinkForm")?.addEventListener("submit",async event=>{
+   event.preventDefault();if(!sb)return;
+   const id=$("socialLinkId").value||(window.crypto?.randomUUID?crypto.randomUUID():"social-"+Date.now());
+   const name=$("socialPlatform").value.trim(),url=$("socialUrl").value.trim(),iconUrl=$("socialIconUrl").value.trim();
+   if(!name){status("socialLinkStatus","Saisissez le nom du réseau social.");return;}
+   if(!/^https?:\/\//i.test(url)){status("socialLinkStatus","Le lien doit commencer par https://");return;}
+   const entry={id,name,platform:name,url,icon_url:iconUrl,display_order:Number($("socialOrder").value)||0,is_published:$("socialPublished").checked};
+   const exists=adminSocialLinks.some(item=>item.id===id),next=exists?adminSocialLinks.map(item=>item.id===id?entry:item):[...adminSocialLinks,entry];
+   const button=$("socialSubmitBtn");button.disabled=true;status("socialLinkStatus","Enregistrement...");
+   const {error}=await persistSocialLinksConfig({items:next});button.disabled=false;
+   if(error){status("socialLinkStatus","Erreur : "+error.message);return;}
+   adminSocialLinks=next;renderSocialLinksAdmin();resetSocialLinkForm();status("socialLinkStatus",exists?"Lien modifié avec succès.":"Lien ajouté avec succès.");
  });
- $("socialCancelBtn")?.addEventListener("click", resetSocialLinkForm);
- window.editSocialLink = function(id) {
-   const item = adminSocialLinks.find(link => link.id === id); if (!item) return;
-   $("socialLinkId").value = item.id; $("socialPlatform").value = item.platform; $("socialUrl").value = item.url || "";
-   $("socialOrder").value = item.display_order ?? 0; $("socialPublished").checked = !!item.is_published;
-   $("socialSubmitBtn").textContent = "Enregistrer les modifications"; $("socialCancelBtn").hidden = false;
-   $("socialLinkForm").scrollIntoView({ behavior: "smooth", block: "center" });
+ $("socialCancelBtn")?.addEventListener("click",resetSocialLinkForm);
+ window.editSocialLink=function(id){
+   const item=adminSocialLinks.find(link=>link.id===id);if(!item)return;
+   $("socialLinkId").value=item.id;$("socialPlatform").value=socialItemName(item);$("socialUrl").value=item.url||"";$("socialIconUrl").value=item.icon_url||"";
+   $("socialOrder").value=item.display_order??0;$("socialPublished").checked=!!item.is_published;
+   $("socialSubmitBtn").textContent="Enregistrer les modifications";$("socialCancelBtn").hidden=false;
+   $("socialLinkForm").scrollIntoView({behavior:"smooth",block:"center"});
  };
- window.toggleSocialLinkPublication = async function(id, publish) {
-   const next = adminSocialLinks.map(item => item.id === id ? { ...item, is_published: publish } : item);
-   const { error } = await persistSocialLinksConfig({ items: next });
-   if (error) { alert("Impossible de modifier la publication : " + error.message); return; }
-   adminSocialLinks = next; renderSocialLinksAdmin();
+ window.toggleSocialLinkPublication=async function(id,publish){
+   const next=adminSocialLinks.map(item=>item.id===id?{...item,is_published:publish}:item);
+   const {error}=await persistSocialLinksConfig({items:next});if(error){alert("Impossible de modifier la publication : "+error.message);return;}
+   adminSocialLinks=next;renderSocialLinksAdmin();
  };
- window.deleteSocialLink = async function(id) {
-   if (!confirm("Supprimer définitivement ce lien de réseau social ?")) return;
-   const next = adminSocialLinks.filter(item => item.id !== id);
-   const { error } = await persistSocialLinksConfig({ items: next });
-   if (error) { alert("Impossible de supprimer ce lien : " + error.message); return; }
-   adminSocialLinks = next; renderSocialLinksAdmin(); status("socialLinkStatus", "Lien supprimé.");
+ window.deleteSocialLink=async function(id){
+   if(!confirm("Supprimer définitivement ce lien de réseau social ?"))return;
+   const next=adminSocialLinks.filter(item=>item.id!==id),{error}=await persistSocialLinksConfig({items:next});
+   if(error){alert("Impossible de supprimer ce lien : "+error.message);return;}
+   adminSocialLinks=next;renderSocialLinksAdmin();status("socialLinkStatus","Lien supprimé.");
  };
-
-
  
-
-
  // ===== GESTION DES MESSAGES AUTOMATIQUES WHATSAPP =====
  async function loadWhatsappMessagesAdmin() {
    const { data, error } = await sb.from("company_settings").select("social_links").eq("id", 1).maybeSingle();
