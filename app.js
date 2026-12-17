@@ -686,6 +686,7 @@ function initPublicContent() {
   loadPublicServices();
   loadPublicProjects();
   loadPublicPortfolio();
+  loadPublicTechnologyLogos();
   loadPublicTeam();
     loadPublicAboutItems();
   loadPublicWhyChooseUs();
