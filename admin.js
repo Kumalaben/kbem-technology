@@ -139,14 +139,14 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
  };
  window.toggleSocialLinkPublication = async function(id, publish) {
    const next = adminSocialLinks.map(item => item.id === id ? { ...item, is_published: publish } : item);
-   const { error } = await sb.from("company_settings").update({ social_links: next }).eq("id", 1);
+   const { error } = await sb.from("company_settings").update({ social_links: { items: next } }).eq("id", 1);
    if (error) { alert("Impossible de modifier la publication : " + error.message); return; }
    adminSocialLinks = next; renderSocialLinksAdmin();
  };
  window.deleteSocialLink = async function(id) {
    if (!confirm("Supprimer définitivement ce lien de réseau social ?")) return;
    const next = adminSocialLinks.filter(item => item.id !== id);
-   const { error } = await sb.from("company_settings").update({ social_links: next }).eq("id", 1);
+   const { error } = await sb.from("company_settings").update({ social_links: { items: next } }).eq("id", 1);
    if (error) { alert("Impossible de supprimer ce lien : " + error.message); return; }
    adminSocialLinks = next; renderSocialLinksAdmin(); status("socialLinkStatus", "Lien supprimé.");
  };
