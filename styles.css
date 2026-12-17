@@ -2211,8 +2211,9 @@ body:not(.admin-body) .hero { padding-top: 410px !important; }
 body:not(.admin-body) footer.kbem-footer-frame {
   width: 94%;
   margin: 28px 3% 24px;
-  min-height: 0;
-  padding: 34px 28px 22px;
+  min-height: auto;
+  height: auto;
+  padding: 17px 28px 11px;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -2229,7 +2230,8 @@ body:not(.admin-body) .kbem-footer-columns {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
-  min-height: 380px;
+  min-height: 190px;
+  height: auto;
 }
 body:not(.admin-body) .kbem-footer-column {
   min-width: 0;
@@ -2254,16 +2256,19 @@ body:not(.admin-body) .kbem-footer-bottom a:hover { color: #fff; }
   body:not(.admin-body) footer.kbem-footer-frame {
     width: 94%;
     margin: 22px 3% 18px;
-    padding: 24px 18px 18px;
+    min-height: auto;
+    height: auto;
+    padding: 12px 18px 9px;
     gap: 22px;
     border-radius: 20px;
   }
   body:not(.admin-body) .kbem-footer-columns {
     grid-template-columns: 1fr;
-    min-height: 0;
+    min-height: auto;
+    height: auto;
     gap: 14px;
   }
-  body:not(.admin-body) .kbem-footer-column { min-height: 70px; }
+  body:not(.admin-body) .kbem-footer-column { min-height: auto; height: auto; }
   body:not(.admin-body) .kbem-footer-bottom {
     align-items: flex-start;
     flex-direction: column;
