@@ -2259,7 +2259,7 @@ body:not(.admin-body) .kbem-footer-bottom a:hover { color: #fff; }
     min-height: auto;
     height: auto;
     padding: 12px 18px 9px;
-    gap: 14px;
+    gap: 22px;
     border-radius: 20px;
   }
   body:not(.admin-body) .kbem-footer-columns {
