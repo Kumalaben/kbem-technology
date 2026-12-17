@@ -606,7 +606,6 @@ async function loadProjects() {
       } else {
         await loadProjectCategories();
   await loadTechnologyLogosAdmin();
-  await loadCompanyStatsAdmin();
   await loadProjects();
       }
     });
@@ -1062,6 +1061,7 @@ async function refresh() {
    await loadAcademyCourseAdmin();
   await loadAcademyRegistrationsAdmin();
   await loadTechnologyLogosAdmin();
+  await loadCompanyStatsAdmin();
 
   await loadRecent("contact_messages", "messagesList");
   await loadRecent("quote_requests", "quotesList");
