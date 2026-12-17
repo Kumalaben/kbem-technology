@@ -618,28 +618,31 @@ async function loadPublicCompanySettings() {
       if (sub && sub.parent_id) counts.set(sub.parent_id, (counts.get(sub.parent_id) || 0) + 1);
     });
 
-    const security = roots.find(item => item.slug === "securite-deploiement");
-    const deployment = roots.find(item => item.slug === "installation-connectivite");
     const total = portfolioProjects.length;
-    const securityCount = security ? (counts.get(security.id) || 0) : 0;
-    const deploymentCount = deployment ? (counts.get(deployment.id) || 0) : 0;
+    const counts = new Map();
+    roots.forEach(root => {
+      const sectionIds = children.filter(child => child.parent_id === root.id).map(child => child.id);
+      counts.set(root.id, portfolioProjects.filter(project => sectionIds.includes(project.category_id)).length);
+    });
+
     document.querySelectorAll("[data-count]").forEach(element => {
       const key = element.dataset.count;
-      const value = key === "security" ? securityCount : key === "deployment" ? deploymentCount : total;
+      const slug = key === "security" ? "securite-deploiement" : "installation-connectivite";
+      const legacyRoot = roots.find(item => item.slug === slug);
+      const value = key === "total" ? total : (legacyRoot ? (counts.get(legacyRoot.id) || 0) : total);
       animatePortfolioCounter(element, value);
     });
 
     if (categoryContainer) {
-      const cards = [
-        { item: security, cls: "security", count: securityCount, fr: "Sécuriser les personnes et les biens, et déployer des solutions techniques adaptées à chaque site.", en: "Secure people and property, and deploy technical solutions tailored to each site." },
-        { item: deployment, cls: "deployment", count: deploymentCount, fr: "Installer, configurer et connecter des équipements et infrastructures réseau performants.", en: "Install, configure and connect high-performance network equipment and infrastructure." }
-      ].filter(card => card.item);
-      categoryContainer.innerHTML = cards.map(card => {
-        const name = card.item["name_" + lang] || card.item.name_fr;
-        const subcats = children.filter(child => child.parent_id === card.item.id);
-        const countText = lang === "fr" ? card.count + " réalisation(s) publiée(s)" : card.count + " published project(s)";
-        const description = lang === "fr" ? card.fr : card.en;
-        return '<article class="portfolio-category-card ' + card.cls + '"><div><h3>' + escapeHtml(name) + '</h3><p>' + escapeHtml(description) + '</p><span class="portfolio-category-count">' + escapeHtml(countText) + '</span><p class="portfolio-card-action">' + escapeHtml(subcats.map(x => x["name_" + lang] || x.name_fr).join(" • ")) + '</p><button type="button" class="btn small" data-category-open="' + escapeHtml(card.item.id) + '">' + (lang === "fr" ? "Voir les réalisations" : "View projects") + '</button></div></article>';
+      categoryContainer.innerHTML = roots.map(root => {
+        const name = root["name_" + lang] || root.name_fr;
+        const subcats = children.filter(child => child.parent_id === root.id);
+        const count = counts.get(root.id) || 0;
+        const countText = lang === "fr" ? count + " réalisation(s) publiée(s)" : count + " published project(s)";
+        const description = lang === "fr"
+          ? "Découvrez nos interventions et solutions réalisées dans le domaine " + name + "."
+          : "Discover our projects and solutions delivered in " + name + ".";
+        return '<article class="portfolio-category-card"><div><h3>' + escapeHtml(name) + '</h3><p>' + escapeHtml(description) + '</p><span class="portfolio-category-count">' + escapeHtml(countText) + '</span><p class="portfolio-card-action">' + escapeHtml(subcats.map(x => x["name_" + lang] || x.name_fr).join(" • ")) + '</p><button type="button" class="btn small" data-category-open="' + escapeHtml(root.id) + '">' + (lang === "fr" ? "Voir les réalisations" : "View projects") + '</button></div></article>';
       }).join("");
       categoryContainer.querySelectorAll("[data-category-open]").forEach(button => {
         button.addEventListener("click", () => {
