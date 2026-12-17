@@ -118,8 +118,8 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
    const entry = { id, platform: $("socialPlatform").value, url: $("socialUrl").value.trim(), display_order: Number($("socialOrder").value) || 0, is_published: $("socialPublished").checked };
    if (entry.platform === "gmail") {
      entry.url = entry.url.replace(/^mailto:/i, "").trim();
-     if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(entry.url)) { status("socialLinkStatus", "Saisissez une adresse e-mail valide pour Gmail."); return; }
-   } else if (!/^https:\\/\\//i.test(entry.url)) { status("socialLinkStatus", "Le lien doit commencer par https://"); return; }
+     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(entry.url)) { status("socialLinkStatus", "Saisissez une adresse e-mail valide pour Gmail."); return; }
+   } else if (!/^https:\/\//i.test(entry.url)) { status("socialLinkStatus", "Le lien doit commencer par https://"); return; }
    const exists = adminSocialLinks.some(item => item.id === id);
    const next = exists ? adminSocialLinks.map(item => item.id === id ? entry : item) : [...adminSocialLinks, entry];
    const button = $("socialSubmitBtn"); button.disabled = true; status("socialLinkStatus", "Enregistrement...");
