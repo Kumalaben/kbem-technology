@@ -82,7 +82,7 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
  const SOCIAL_PLATFORMS = { whatsapp_channel:{label:"Chaîne WhatsApp"},facebook:{label:"Facebook"},instagram:{label:"Instagram"},linkedin:{label:"LinkedIn"},x:{label:"X"},youtube:{label:"YouTube"},gmail:{label:"Gmail / E-mail"} };
  const SOCIAL_BRANDS = {"facebook":["facebook","0866FF"],"instagram":["instagram","E4405F"],"linkedin":["linkedin","0A66C2"],"x":["x","FFFFFF"],"twitter":["x","FFFFFF"],"youtube":["youtube","FF0033"],"whatsapp":["whatsapp","25D366"],"tiktok":["tiktok","FFFFFF"],"telegram":["telegram","26A5E4"],"gmail":["gmail","EA4335"],"google":["google","4285F4"],"pinterest":["pinterest","BD081C"],"snapchat":["snapchat","FFFC00"],"discord":["discord","5865F2"],"threads":["threads","FFFFFF"],"twitch":["twitch","9146FF"],"github":["github","FFFFFF"],"website":["googlechrome","35C5FF"]};
  function socialBrand(name) {
-   const key=String(name||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+   const key=String(name||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
    const aliases={whatsappchannel:"whatsapp",chainewhatsapp:"whatsapp",twitter:"x",x:"x",gmail:"gmail",email:"gmail",courriel:"gmail"};
    const slug=aliases[key]||key;
    return SOCIAL_BRANDS[slug]?{slug:SOCIAL_BRANDS[slug][0],color:SOCIAL_BRANDS[slug][1]}:null;
@@ -126,7 +126,7 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
    const id=$("socialLinkId").value||(window.crypto?.randomUUID?crypto.randomUUID():"social-"+Date.now());
    const name=$("socialPlatform").value.trim(),url=$("socialUrl").value.trim();
    if(!name){status("socialLinkStatus","Saisissez le nom du réseau social.");return;}
-   if(!/^https?:\\/\\//i.test(url)){status("socialLinkStatus","Le lien doit commencer par https://");return;}
+   if(!/^https?:\/\//i.test(url)){status("socialLinkStatus","Le lien doit commencer par https://");return;}
    const entry={id,name,platform:name,url,display_order:Number($("socialOrder").value)||0,is_published:$("socialPublished").checked};
    const exists=adminSocialLinks.some(item=>item.id===id),next=exists?adminSocialLinks.map(item=>item.id===id?entry:item):[...adminSocialLinks,entry];
    const button=$("socialSubmitBtn");button.disabled=true;status("socialLinkStatus","Enregistrement...");
