@@ -2291,3 +2291,68 @@ body:not(.admin-body) .kbem-footer-bottom a:hover { color: #fff; }
     padding-top: 215px !important;
   }
 }
+
+
+/* ===== REALISATIONS : APPARITION SEQUENTIELLE ET EFFET LUMINEUX DES CATEGORIES ===== */
+.realisations-page .portfolio-category-card {
+  opacity: 0;
+  animation: portfolioCategoryFloatIn .85s cubic-bezier(.2,.75,.25,1) forwards;
+  transition:
+    transform .4s cubic-bezier(.2,.75,.25,1),
+    box-shadow .4s ease,
+    border-color .4s ease,
+    filter .4s ease;
+  border: 1px solid rgba(91, 190, 255, .22);
+  box-shadow: 0 12px 32px rgba(4, 18, 38, .16);
+}
+.realisations-page .portfolio-category-card:nth-child(1) { animation-delay: .18s; }
+.realisations-page .portfolio-category-card:nth-child(2) { animation-delay: .52s; }
+.realisations-page .portfolio-category-card:nth-child(3) { animation-delay: .86s; }
+.realisations-page .portfolio-category-card:nth-child(4) { animation-delay: 1.20s; }
+.realisations-page .portfolio-category-card:nth-child(n+5) { animation-delay: 1.54s; }
+
+@keyframes portfolioCategoryFloatIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 42px, 0) scale(.97);
+    filter: brightness(.82);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, -5px, 0) scale(1.01);
+    filter: brightness(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: brightness(1);
+  }
+}
+
+.realisations-page .portfolio-category-card:hover,
+.realisations-page .portfolio-category-card:focus-within {
+  transform: translate3d(0, -9px, 0) scale(1.015);
+  border-color: rgba(83, 203, 255, .95);
+  box-shadow:
+    0 0 0 1px rgba(83, 203, 255, .32),
+    0 0 22px rgba(53, 197, 255, .48),
+    0 0 52px rgba(22, 119, 255, .34),
+    0 22px 48px rgba(4, 18, 38, .28);
+  filter: brightness(1.08);
+}
+.realisations-page .portfolio-category-card:hover:after,
+.realisations-page .portfolio-category-card:focus-within:after {
+  background: linear-gradient(0deg, rgba(4, 15, 31, .98), rgba(7, 48, 82, .18) 100%);
+}
+.realisations-page .portfolio-category-card:focus-within {
+  outline: 2px solid #53cbff;
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .realisations-page .portfolio-category-card {
+    opacity: 1;
+    animation: none;
+    transition: none;
+  }
+}
