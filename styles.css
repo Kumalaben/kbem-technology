@@ -2356,3 +2356,19 @@ body:not(.admin-body) .kbem-footer-bottom a:hover { color: #fff; }
     transition: none;
   }
 }
+
+
+/* ===== ACADEMY : MEME EN-TETE FLOTTANT QUE L'ACCUEIL ===== */
+.academy-page .academy-page-hero {
+  padding-top: 410px !important;
+}
+@media (min-width: 681px) and (max-width: 1100px) {
+  .academy-page .academy-page-hero {
+    padding-top: 275px !important;
+  }
+}
+@media (max-width: 680px) {
+  .academy-page .academy-page-hero {
+    padding-top: 215px !important;
+  }
+}
