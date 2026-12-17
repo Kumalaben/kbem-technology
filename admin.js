@@ -1061,6 +1061,7 @@ async function refresh() {
    await loadAcademyCourseAdmin();
   await loadAcademyRegistrationsAdmin();
   await loadTechnologyLogosAdmin();
+  await loadCompanyStatsAdmin();
 
   await loadRecent("contact_messages", "messagesList");
   await loadRecent("quote_requests", "quotesList");
