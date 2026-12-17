@@ -2613,3 +2613,114 @@ body:not(.admin-body) .kbem-footer-social p { color:#c4d8ec; font-size:13px; lin
 .kbem-stat-card span { color: rgba(255,255,255,.9); font-weight: 600; line-height: 1.45; }
 @media (max-width: 760px) { .kbem-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .kbem-stat-card { min-height: 120px; padding: 20px 15px; } }
 @media (max-width: 420px) { .kbem-stats-grid { grid-template-columns: 1fr 1fr; } .kbem-stat-card span { font-size: .9rem; } }
+
+
+/* ===== STATISTIQUES : CARTES PREMIUM ET ANIMATION D'APPARITION ===== */
+.kbem-stats-section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 12% 8%, rgba(22,119,255,.24), transparent 38%),
+    radial-gradient(ellipse at 92% 88%, rgba(53,197,255,.16), transparent 36%),
+    linear-gradient(135deg, #050f20 0%, #0a1d38 52%, #071326 100%);
+}
+.kbem-stats-section::before,
+.kbem-stats-section::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 340px;
+  height: 340px;
+  border: 1px solid rgba(92,203,255,.12);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.kbem-stats-section::before { top: -210px; left: -100px; box-shadow: 0 0 0 28px rgba(92,203,255,.025), 0 0 0 58px rgba(92,203,255,.02); }
+.kbem-stats-section::after { right: -190px; bottom: -230px; box-shadow: 0 0 0 30px rgba(92,203,255,.025), 0 0 0 62px rgba(92,203,255,.02); }
+.kbem-stats-grid { position: relative; z-index: 1; gap: 22px; }
+.kbem-stat-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 205px;
+  padding: 30px 26px;
+  gap: 13px;
+  align-items: flex-start;
+  border: 1px solid rgba(106,205,255,.32);
+  border-radius: 22px;
+  background: linear-gradient(145deg, rgba(255,255,255,.13), rgba(255,255,255,.035) 58%, rgba(22,119,255,.09));
+  box-shadow: 0 14px 34px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.16);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  opacity: 0;
+  transform: translateY(34px) scale(.965);
+  transition: opacity .75s ease, transform .8s cubic-bezier(.2,.75,.25,1), border-color .35s ease, box-shadow .35s ease, background .35s ease;
+  transition-delay: var(--stat-delay, 0ms);
+}
+.kbem-stat-card.is-visible { opacity: 1; transform: translateY(0) scale(1); }
+.kbem-stat-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(111,218,255,.85), transparent 38%, rgba(22,119,255,.55) 72%, rgba(111,218,255,.65));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.kbem-stat-card:hover {
+  transform: translateY(-8px) scale(1.015);
+  border-color: rgba(110,220,255,.8);
+  background: linear-gradient(145deg, rgba(255,255,255,.18), rgba(255,255,255,.055) 58%, rgba(22,119,255,.15));
+  box-shadow: 0 22px 48px rgba(0,0,0,.3), 0 0 28px rgba(53,197,255,.14), inset 0 1px 0 rgba(255,255,255,.2);
+}
+.kbem-stat-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid rgba(103,211,255,.38);
+  border-radius: 14px;
+  color: #8be1ff;
+  background: linear-gradient(145deg, rgba(53,197,255,.22), rgba(22,119,255,.13));
+  box-shadow: 0 6px 20px rgba(22,119,255,.16);
+  font-size: 1.1rem;
+}
+.kbem-stat-number {
+  display: block;
+  color: #fff;
+  font-size: clamp(2.5rem, 5vw, 3.6rem);
+  line-height: 1;
+  font-weight: 850;
+  letter-spacing: -.045em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 24px rgba(53,197,255,.28);
+}
+.kbem-stat-label { max-width: 260px; color: rgba(231,243,255,.88); font-size: .98rem; font-weight: 650; line-height: 1.45; }
+.kbem-stat-glow {
+  position: absolute;
+  width: 170px;
+  height: 170px;
+  right: -85px;
+  bottom: -105px;
+  border-radius: 50%;
+  background: rgba(53,197,255,.16);
+  filter: blur(34px);
+  pointer-events: none;
+  transition: opacity .35s ease, transform .45s ease;
+}
+.kbem-stat-card:hover .kbem-stat-glow { opacity: 1.5; transform: scale(1.35); }
+@media (max-width: 760px) {
+  .kbem-stats-grid { gap: 13px; }
+  .kbem-stat-card { min-height: 175px; padding: 22px 17px; border-radius: 18px; }
+  .kbem-stat-icon { width: 40px; height: 40px; border-radius: 12px; }
+  .kbem-stat-number { font-size: clamp(2rem, 8vw, 2.8rem); }
+  .kbem-stat-label { font-size: .88rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kbem-stat-card, .kbem-stat-card.is-visible { opacity: 1; transform: none; transition: none; }
+}
