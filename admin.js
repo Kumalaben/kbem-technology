@@ -173,6 +173,16 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
    let config = data?.social_links || {};
    if (typeof config === "string") { try { config = JSON.parse(config); } catch { config = {}; } }
    adminWhatsappMessages = Array.isArray(config?.whatsapp_messages) ? config.whatsapp_messages : [];
+   if (!adminWhatsappMessages.length) {
+     adminWhatsappMessages = [{
+       id: "whatsapp-default",
+       title: "Demande générale",
+       message: "Bonjour KBEM TECHNOLOGY, je souhaite obtenir des informations sur vos services.",
+       is_active: true
+     }];
+     const { error: seedError } = await persistSocialLinksConfig({ whatsapp_messages: adminWhatsappMessages });
+     if (seedError) console.warn("Le message WhatsApp par défaut n'a pas pu être initialisé :", seedError);
+   }
    renderWhatsappMessagesAdmin();
  }
  function renderWhatsappMessagesAdmin() {
