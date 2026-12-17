@@ -820,6 +820,7 @@ async function refresh() {
   await loadTeam();
    await loadAcademyCourseAdmin();
   await loadAcademyRegistrationsAdmin();
+  await loadTechnologyLogosAdmin();
 
   await loadRecent("contact_messages", "messagesList");
   await loadRecent("quote_requests", "quotesList");
