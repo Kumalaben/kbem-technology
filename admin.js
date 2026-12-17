@@ -606,6 +606,7 @@ async function loadProjects() {
       } else {
         await loadProjectCategories();
   await loadTechnologyLogosAdmin();
+  await loadCompanyStatsAdmin();
   await loadProjects();
       }
     });
