@@ -56,6 +56,7 @@ loadPublicWhyChooseUs();
 loadPublicTeam();
       loadPublicAboutSections();
       loadPublicPortfolio();
+  loadPublicTechnologyLogos();
     });
   }
 
@@ -649,6 +650,34 @@ async function loadPublicCompanySettings() {
       });
     }
     renderPortfolioProjects();
+  }
+
+  // ===== BANDE DEFILANTE DES TECHNOLOGIES MAITRISEES =====
+  async function loadPublicTechnologyLogos() {
+    const track = document.getElementById("portfolioTechTrack");
+    if (!track || !sb) return;
+    const { data, error } = await sb.from("technology_logos")
+      .select("id,name,image_url,display_order")
+      .eq("is_published", true)
+      .order("display_order", { ascending: true });
+    if (error) {
+      console.error("Erreur logos technologiques :", error);
+      track.innerHTML = '<p class="portfolio-loading">Impossible de charger les technologies.</p>';
+      return;
+    }
+    if (!data || !data.length) {
+      track.innerHTML = '<p class="portfolio-loading">Les technologies seront bientôt affichées.</p>';
+      return;
+    }
+    const group = () => '<div class="portfolio-tech-group">' + data.map(item => {
+      const image = item.image_url ? '<img src="' + escapeHtml(item.image_url) + '" alt="' + escapeHtml(item.name) + '" loading="lazy">' : '';
+      return '<div class="portfolio-tech-logo' + (image ? '' : ' no-image') + '">' + image + '<span>' + escapeHtml(item.name) + '</span></div>';
+    }).join("") + '</div>';
+    track.innerHTML = group() + group().replace('class="portfolio-tech-group"', 'class="portfolio-tech-group" aria-hidden="true"');
+    track.querySelectorAll(".portfolio-tech-logo img").forEach(image => image.addEventListener("error", () => {
+      image.hidden = true;
+      image.parentElement.classList.add("no-image");
+    }));
   }
 
   // Charger les contenus publics au démarrage
