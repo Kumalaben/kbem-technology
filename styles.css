@@ -2576,3 +2576,29 @@ body:not(.admin-body) .kbem-footer-social p { color:#c4d8ec; font-size:13px; lin
     height: 33px;
   }
 }
+
+
+/* ===== LOGOS IMAGES DES RESEAUX SOCIAUX ===== */
+.kbem-social-link > span {
+  overflow: hidden;
+  padding: 7px;
+  box-sizing: border-box;
+}
+.kbem-social-link > span img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
+}
+.social-admin-icon {
+  overflow: hidden;
+  padding: 7px;
+  box-sizing: border-box;
+}
+.social-admin-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}

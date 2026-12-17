@@ -100,15 +100,26 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
    return { error };
  }
 
+ function socialItemName(item) {
+   return String(item.name || SOCIAL_PLATFORMS[item.platform]?.label || item.platform || "Réseau social");
+ }
+ function socialItemLogo(item) {
+   if (item.logo_url) return item.logo_url;
+   try {
+     const domain = item.platform === "gmail" ? "gmail.com" : new URL(item.url).hostname;
+     return "https://www.google.com/s2/favicons?domain=" + encodeURIComponent(domain) + "&sz=128";
+   } catch { return ""; }
+ }
  function renderSocialLinksAdmin() {
    const list = $("socialLinksAdminList");
    if (!list) return;
    if (!adminSocialLinks.length) { list.innerHTML = '<p>Aucun réseau social enregistré pour le moment.</p>'; return; }
    list.innerHTML = adminSocialLinks.slice().sort((a,b) => (a.display_order || 0) - (b.display_order || 0)).map(item => {
-     const p = SOCIAL_PLATFORMS[item.platform] || { label: item.platform, short: "↗" };
-     const href = item.platform === "gmail" ? "mailto:" + item.url.replace(/^mailto:/i, "") : item.url;
+     const name = socialItemName(item);
+     const href = item.platform === "gmail" ? "mailto:" + String(item.url).replace(/^mailto:/i, "") : item.url;
      const target = item.platform === "gmail" ? "" : ' target="_blank" rel="noopener noreferrer"';
-     return '<article class="social-admin-item"><div class="social-admin-info"><span class="social-admin-icon">' + escapeHtml(p.short) + '</span><div><strong>' + escapeHtml(p.label) + '</strong><a href="' + escapeHtml(href) + '"' + target + '>' + escapeHtml(item.url) + '</a><small>' + (item.is_published ? 'Publié sur le site' : 'Dépublié — masqué du site') + '</small></div></div><div class="social-admin-actions"><button type="button" class="outline social-action-edit" onclick="editSocialLink(\'' + escapeHtml(item.id) + '\')">Modifier</button><button type="button" class="outline" onclick="toggleSocialLinkPublication(\'' + escapeHtml(item.id) + '\',' + (!item.is_published) + ')">' + (item.is_published ? 'Dépublier' : 'Publier') + '</button><button type="button" class="outline social-action-delete" onclick="deleteSocialLink(\'' + escapeHtml(item.id) + '\')">Supprimer</button></div></article>';
+     const logo = socialItemLogo(item);
+     return '<article class="social-admin-item"><div class="social-admin-info"><span class="social-admin-icon">' + (logo ? '<img src="' + escapeHtml(logo) + '" alt="" loading="lazy">' : '↗') + '</span><div><strong>' + escapeHtml(name) + '</strong><a href="' + escapeHtml(href) + '"' + target + '>' + escapeHtml(item.url) + '</a><small>' + (item.is_published ? 'Publié sur le site' : 'Dépublié — masqué du site') + '</small></div></div><div class="social-admin-actions"><button type="button" class="outline social-action-edit" onclick="editSocialLink(\'' + escapeHtml(item.id) + '\')">Modifier</button><button type="button" class="outline" onclick="toggleSocialLinkPublication(\'' + escapeHtml(item.id) + '\',' + (!item.is_published) + ')">' + (item.is_published ? 'Dépublier' : 'Publier') + '</button><button type="button" class="outline social-action-delete" onclick="deleteSocialLink(\'' + escapeHtml(item.id) + '\')">Supprimer</button></div></article>';
    }).join("");
  }
  async function loadSocialLinksAdmin() {
@@ -126,11 +137,25 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
  $("socialLinkForm")?.addEventListener("submit", async event => {
    event.preventDefault(); if (!sb) return;
    const id = $("socialLinkId").value || (window.crypto?.randomUUID ? crypto.randomUUID() : "social-" + Date.now());
-   const entry = { id, platform: $("socialPlatform").value, url: $("socialUrl").value.trim(), display_order: Number($("socialOrder").value) || 0, is_published: $("socialPublished").checked };
-   if (entry.platform === "gmail") {
-     entry.url = entry.url.replace(/^mailto:/i, "").trim();
-     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(entry.url)) { status("socialLinkStatus", "Saisissez une adresse e-mail valide pour Gmail."); return; }
-   } else if (!/^https:\/\//i.test(entry.url)) { status("socialLinkStatus", "Le lien doit commencer par https://"); return; }
+   const entry = {
+     id,
+     name: $("socialName").value.trim(),
+     url: $("socialUrl").value.trim(),
+     logo_url: $("socialLogoUrl").value.trim(),
+     display_order: Number($("socialOrder").value) || 0,
+     is_published: $("socialPublished").checked
+   };
+   if (!entry.name) { status("socialLinkStatus", "Saisissez le nom du réseau social."); return; }
+   try {
+     const parsedUrl = new URL(entry.url);
+     if (parsedUrl.protocol !== "https:") throw new Error("invalid");
+   } catch { status("socialLinkStatus", "Le lien du réseau doit être une URL valide commençant par https://"); return; }
+   if (entry.logo_url) {
+     try {
+       const logoUrl = new URL(entry.logo_url);
+       if (!["https:", "http:"].includes(logoUrl.protocol)) throw new Error("invalid");
+     } catch { status("socialLinkStatus", "L’URL du logo n’est pas valide."); return; }
+   }
    const exists = adminSocialLinks.some(item => item.id === id);
    const next = exists ? adminSocialLinks.map(item => item.id === id ? entry : item) : [...adminSocialLinks, entry];
    const button = $("socialSubmitBtn"); button.disabled = true; status("socialLinkStatus", "Enregistrement...");
@@ -143,7 +168,10 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
  $("socialCancelBtn")?.addEventListener("click", resetSocialLinkForm);
  window.editSocialLink = function(id) {
    const item = adminSocialLinks.find(link => link.id === id); if (!item) return;
-   $("socialLinkId").value = item.id; $("socialPlatform").value = item.platform; $("socialUrl").value = item.url || "";
+   $("socialLinkId").value = item.id;
+   $("socialName").value = socialItemName(item);
+   $("socialUrl").value = item.url || "";
+   $("socialLogoUrl").value = item.logo_url || "";
    $("socialOrder").value = item.display_order ?? 0; $("socialPublished").checked = !!item.is_published;
    $("socialSubmitBtn").textContent = "Enregistrer les modifications"; $("socialCancelBtn").hidden = false;
    $("socialLinkForm").scrollIntoView({ behavior: "smooth", block: "center" });
