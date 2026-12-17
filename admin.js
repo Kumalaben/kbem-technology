@@ -369,6 +369,7 @@ async function loadProjects() {
         alert("Erreur : " + error.message);
       } else {
         await loadProjectCategories();
+  await loadTechnologyLogosAdmin();
   await loadProjects();
       }
     });
@@ -615,6 +616,150 @@ if (teamSearchInput) {
 
 
  async function count(table,id){const {count,error}=await sb.from(table).select("*",{count:"exact",head:true});$(id).textContent=error?"—":count;}
+
+// ===== GESTION DES LOGOS TECHNOLOGIQUES =====
+let technologyLogosAdmin = [];
+
+function technologyLogoStoragePath(url) {
+  if (!url) return null;
+  const marker = "/technology-logos/";
+  const index = url.indexOf(marker);
+  return index < 0 ? null : decodeURIComponent(url.slice(index + marker.length).split("?")[0]);
+}
+
+async function removeTechnologyLogoFile(url) {
+  const path = technologyLogoStoragePath(url);
+  if (!path) return;
+  const { error } = await sb.storage.from("technology-logos").remove([path]);
+  if (error) console.warn("Image de logo non supprimée du stockage :", error.message);
+}
+
+async function loadTechnologyLogosAdmin() {
+  const list = $("technologyLogoList");
+  if (!list || !sb) return;
+  list.textContent = "Chargement des logos...";
+  const { data, error } = await sb.from("technology_logos").select("*")
+    .order("display_order", { ascending: true }).order("name", { ascending: true });
+  if (error) { list.textContent = "Erreur de chargement : " + error.message; return; }
+  technologyLogosAdmin = data || [];
+  if (!technologyLogosAdmin.length) { list.textContent = "Aucun logo enregistré."; return; }
+  list.innerHTML = technologyLogosAdmin.map(item => `
+    <article class="technology-admin-item">
+      <div class="technology-admin-image">${item.image_url ? '<img src="' + escapeHtml(item.image_url) + '" alt="">' : '<span>Logo</span>'}</div>
+      <div class="technology-admin-info"><strong>${escapeHtml(item.name)}</strong><small>Ordre : ${Number(item.display_order || 0)} · ${item.is_published ? "Publié" : "Masqué"}</small></div>
+      <div class="technology-admin-actions">
+        <button type="button" class="btn small" data-tech-edit="${item.id}">Modifier</button>
+        <button type="button" class="outline small" data-tech-toggle="${item.id}">${item.is_published ? "Masquer" : "Publier"}</button>
+        <button type="button" class="delete-btn" data-tech-delete="${item.id}">Supprimer</button>
+      </div>
+    </article>`).join("");
+
+  list.querySelectorAll("[data-tech-edit]").forEach(button => button.addEventListener("click", () => {
+    const item = technologyLogosAdmin.find(row => row.id === button.dataset.techEdit);
+    if (!item) return;
+    $("technologyLogoId").value = item.id;
+    $("technologyLogoName").value = item.name || "";
+    $("technologyLogoImageUrl").value = item.image_url || "";
+    $("technologyLogoOrder").value = item.display_order || 0;
+    $("technologyLogoPublished").checked = !!item.is_published;
+    const preview = $("technologyLogoPreview");
+    if (item.image_url) { preview.src = item.image_url; preview.hidden = false; }
+    else { preview.removeAttribute("src"); preview.hidden = true; }
+    $("technologyLogoSubmitBtn").textContent = "Enregistrer les modifications";
+    $("technologyLogoCancelBtn").hidden = false;
+    status("technologyLogoStatus", "Modification de : " + item.name);
+    $("technologyLogoForm").scrollIntoView({ behavior: "smooth", block: "center" });
+  }));
+
+  list.querySelectorAll("[data-tech-toggle]").forEach(button => button.addEventListener("click", async () => {
+    const item = technologyLogosAdmin.find(row => row.id === button.dataset.techToggle);
+    if (!item) return;
+    const { error: updateError } = await sb.from("technology_logos").update({ is_published: !item.is_published }).eq("id", item.id);
+    if (updateError) { alert("Erreur : " + updateError.message); return; }
+    await loadTechnologyLogosAdmin();
+  }));
+
+  list.querySelectorAll("[data-tech-delete]").forEach(button => button.addEventListener("click", async () => {
+    const item = technologyLogosAdmin.find(row => row.id === button.dataset.techDelete);
+    if (!item || !confirm("Supprimer définitivement le logo « " + item.name + " » ?")) return;
+    const { error: deleteError } = await sb.from("technology_logos").delete().eq("id", item.id);
+    if (deleteError) { alert("Erreur : " + deleteError.message); return; }
+    await removeTechnologyLogoFile(item.image_url);
+    await loadTechnologyLogosAdmin();
+    status("technologyLogoStatus", "Logo supprimé.");
+  }));
+}
+
+$("technologyLogoFile")?.addEventListener("change", event => {
+  const file = event.currentTarget.files?.[0];
+  const preview = $("technologyLogoPreview");
+  if (!file) return;
+  const allowed = ["image/png", "image/jpeg", "image/webp", "image/svg+xml"];
+  if (!allowed.includes(file.type) || file.size > 2 * 1024 * 1024) {
+    status("technologyLogoStatus", "Format non accepté ou fichier supérieur à 2 Mo.");
+    event.currentTarget.value = "";
+    return;
+  }
+  preview.src = URL.createObjectURL(file);
+  preview.hidden = false;
+});
+
+$("technologyLogoCancelBtn")?.addEventListener("click", () => {
+  $("technologyLogoForm").reset();
+  $("technologyLogoId").value = "";
+  $("technologyLogoImageUrl").value = "";
+  $("technologyLogoPreview").removeAttribute("src");
+  $("technologyLogoPreview").hidden = true;
+  $("technologyLogoSubmitBtn").textContent = "Ajouter le logo";
+  $("technologyLogoCancelBtn").hidden = true;
+  status("technologyLogoStatus", "");
+});
+
+$("technologyLogoForm")?.addEventListener("submit", async event => {
+  event.preventDefault();
+  const id = $("technologyLogoId").value;
+  const name = $("technologyLogoName").value.trim();
+  const file = $("technologyLogoFile").files?.[0];
+  const oldImageUrl = $("technologyLogoImageUrl").value.trim();
+  let imageUrl = oldImageUrl;
+  if (!id && !file) { status("technologyLogoStatus", "Choisissez une image pour le nouveau logo."); return; }
+  if (file) {
+    const allowed = ["image/png", "image/jpeg", "image/webp", "image/svg+xml"];
+    if (!allowed.includes(file.type) || file.size > 2 * 1024 * 1024) {
+      status("technologyLogoStatus", "Format non accepté ou fichier supérieur à 2 Mo."); return;
+    }
+    const safeName = file.name.replace(/[^\w.-]/g, "_");
+    const path = "logos/" + Date.now() + "-" + safeName;
+    status("technologyLogoStatus", "Téléversement du logo...");
+    const { error: uploadError } = await sb.storage.from("technology-logos").upload(path, file, {
+      contentType: file.type, cacheControl: "3600", upsert: false
+    });
+    if (uploadError) { status("technologyLogoStatus", "Erreur d'envoi : " + uploadError.message); return; }
+    imageUrl = sb.storage.from("technology-logos").getPublicUrl(path).data.publicUrl;
+  }
+  const payload = {
+    name, image_url: imageUrl,
+    display_order: Number($("technologyLogoOrder").value) || 0,
+    is_published: $("technologyLogoPublished").checked
+  };
+  const result = id
+    ? await sb.from("technology_logos").update(payload).eq("id", id)
+    : await sb.from("technology_logos").insert(payload);
+  if (result.error) {
+    if (file && imageUrl !== oldImageUrl) await removeTechnologyLogoFile(imageUrl);
+    status("technologyLogoStatus", "Erreur : " + result.error.message); return;
+  }
+  if (file && oldImageUrl && oldImageUrl !== imageUrl) await removeTechnologyLogoFile(oldImageUrl);
+  status("technologyLogoStatus", id ? "Logo modifié avec succès." : "Logo ajouté avec succès.");
+  $("technologyLogoForm").reset();
+  $("technologyLogoId").value = "";
+  $("technologyLogoImageUrl").value = "";
+  $("technologyLogoPreview").removeAttribute("src");
+  $("technologyLogoPreview").hidden = true;
+  $("technologyLogoSubmitBtn").textContent = "Ajouter le logo";
+  $("technologyLogoCancelBtn").hidden = true;
+  await loadTechnologyLogosAdmin();
+});
 
 async function refresh() {
   await loadCompanySettings();
