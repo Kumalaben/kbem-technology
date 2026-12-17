@@ -2018,3 +2018,39 @@ body:not(.admin-body) .hero {
   }
   body:not(.admin-body) .hero { padding-top: 315px; }
 }
+
+
+/* ===== NAVIGATION D'ACCUEIL FIXE ET CADRE PLUS AJUSTE ===== */
+.home-floating-nav {
+  position: fixed !important;
+  top: 12px !important;
+  height: 376px !important;
+  min-height: 376px !important;
+  padding: 8px 14px !important;
+  grid-template-rows: 360px !important;
+  box-sizing: border-box;
+}
+body:not(.admin-body) .hero {
+  padding-top: 410px !important;
+}
+@media (min-width: 681px) and (max-width: 1100px) {
+  .home-floating-nav {
+    top: 10px !important;
+    height: 244px !important;
+    min-height: 244px !important;
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+    grid-template-rows: 220px !important;
+  }
+  body:not(.admin-body) .hero { padding-top: 275px !important; }
+}
+@media (max-width: 680px) {
+  .home-floating-nav {
+    position: fixed !important;
+    top: 8px !important;
+    height: 176px !important;
+    min-height: 176px !important;
+    padding: 6px 10px !important;
+  }
+  body:not(.admin-body) .hero { padding-top: 215px !important; }
+}
