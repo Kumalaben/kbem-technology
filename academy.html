@@ -322,14 +322,41 @@
 
   </main>
 
-  <footer class="academy-page-footer">
-    <a class="brand" href="index.html#home" aria-label="KBEM TECHNOLOGY - Accueil">
-      <img class="brand-logo" src="assets/kbem-logo.svg" alt="Logo KBEM TECHNOLOGY">
-    </a>
-    <p>© KBEM TECHNOLOGY - KBEM ACADEMY</p>
-  </footer>
+  <footer class="kbem-footer-frame">
+  <div class="kbem-footer-columns" aria-label="Informations de KBEM TECHNOLOGY">
+    <div class="kbem-footer-column kbem-footer-about">
+      <h3>KBEM TECHNOLOGY</h3>
+      <p data-fr="Entreprise IT multiservices : des solutions fiables en technologie, connectivité et sécurité pour les entreprises, institutions et particuliers." data-en="IT multiservices company: reliable technology, connectivity and security solutions for businesses, institutions and individuals.">Entreprise IT multiservices : des solutions fiables en technologie, connectivité et sécurité pour les entreprises, institutions et particuliers.</p>
+      <p class="kbem-footer-tagline" data-fr="L’expertise au service de votre réussite." data-en="Expertise serving your success.">L’expertise au service de votre réussite.</p>
+    </div>
+    <div class="kbem-footer-column">
+      <h3 data-fr="Navigation" data-en="Quick links">Navigation</h3>
+      <ul class="kbem-footer-links">
+        <li><a href="index.html#home" data-fr="Accueil" data-en="Home">Accueil</a></li>
+        <li><a href="index.html#about" data-fr="À propos" data-en="About">À propos</a></li>
+        <li><a href="index.html#services" data-fr="Services" data-en="Services">Services</a></li>
+        <li><a href="realisations.html" data-fr="Réalisations" data-en="Projects">Réalisations</a></li>
+        <li><a href="academy.html" data-fr="Formation" data-en="Academy">Formation</a></li>
+        <li><a href="index.html#contact" data-fr="Contact" data-en="Contact">Contact</a></li>
+      </ul>
+    </div>
+    <div class="kbem-footer-column kbem-footer-contact">
+      <h3 data-fr="Nous contacter" data-en="Contact us">Nous contacter</h3>
+      <p><strong data-fr="Adresse :" data-en="Address:">Adresse :</strong> <span id="footerCompanyAddress">Chargement...</span></p>
+      <p><strong data-fr="E-mail :" data-en="Email:">E-mail :</strong> <a id="footerCompanyEmail" href="mailto:contact@kbemtechnology.com">contact@kbemtechnology.com</a></p>
+      <p><strong data-fr="Téléphone :" data-en="Phone:">Téléphone :</strong> <span id="footerCompanyPhone">—</span></p>
+      <p id="footerCompanyWhatsappRow" hidden><strong>WhatsApp :</strong> <a id="footerCompanyWhatsapp" href="#" target="_blank" rel="noopener noreferrer"></a></p>
+      <p><strong data-fr="Heures :" data-en="Hours:">Heures :</strong> <span id="footerCompanyHours">—</span></p>
+    </div>
+  </div>
+  <div class="kbem-footer-bottom">
+    <p>© <span id="year"></span> KBEM TECHNOLOGY. <span data-fr="Tous droits réservés." data-en="All rights reserved.">Tous droits réservés.</span></p>
+    <a href="admin.html">Administration</a>
+  </div>
+</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
+<script src="app.js"></script>
 <script src="academy.js"></script>
 </body>
 </html>
