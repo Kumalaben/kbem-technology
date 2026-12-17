@@ -216,6 +216,7 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
        });
      });
    }
+ }
 
  $("projectCategoryForm")?.addEventListener("submit", async event => {
    event.preventDefault();
