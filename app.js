@@ -572,7 +572,7 @@ async function loadPublicCompanySettings() {
     const legacyNames={whatsapp_channel:"Chaîne WhatsApp",facebook:"Facebook",instagram:"Instagram",linkedin:"LinkedIn",x:"X",youtube:"YouTube",gmail:"Gmail / E-mail"};
     const brands={"facebook":["facebook","0866FF"],"instagram":["instagram","E4405F"],"linkedin":["linkedin","0A66C2"],"x":["x","FFFFFF"],"twitter":["x","FFFFFF"],"youtube":["youtube","FF0033"],"whatsapp":["whatsapp","25D366"],"tiktok":["tiktok","FFFFFF"],"telegram":["telegram","26A5E4"],"gmail":["gmail","EA4335"],"google":["google","4285F4"],"pinterest":["pinterest","BD081C"],"snapchat":["snapchat","FFFC00"],"discord":["discord","5865F2"],"threads":["threads","FFFFFF"],"twitch":["twitch","9146FF"],"github":["github","FFFFFF"],"website":["googlechrome","35C5FF"]};
     function getBrand(name){
-      const key=String(name||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+      const key=String(name||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
       const aliases={whatsappchannel:"whatsapp",chainewhatsapp:"whatsapp",twitter:"x",x:"x",gmail:"gmail",email:"gmail",courriel:"gmail"};
       const slug=aliases[key]||key;return brands[slug]?{slug:brands[slug][0],color:brands[slug][1]}:null;
     }
