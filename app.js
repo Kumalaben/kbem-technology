@@ -472,19 +472,57 @@ async function loadPublicAboutSections() {
 
   // ===== STATISTIQUES PUBLIQUES MODIFIABLES =====
   async function loadPublicCompanyStats() {
-    const grid = document.getElementById("kbemCompanyStatsGrid"); if (!grid || !sb) return;
-    const { data, error } = await sb.from("company_stats").select("label_fr,label_en,value,display_order").eq("is_published", true).order("display_order", { ascending: true });
+    const grid = document.getElementById("kbemCompanyStatsGrid");
+    if (!grid || !sb) return;
+    const { data, error } = await sb.from("company_stats")
+      .select("label_fr,label_en,value,display_order")
+      .eq("is_published", true).order("display_order", { ascending: true });
     if (error) { console.error("Erreur chargement statistiques KBEM :", error); grid.innerHTML = ""; return; }
     if (!data || !data.length) { grid.innerHTML = ""; return; }
-    grid.innerHTML = data.map(item => {
-      const label = lang === "fr" ? item.label_fr : (item.label_en || item.label_fr), target = Math.max(0, Number(item.value) || 0);
-      return '<article class="kbem-stat-card"><b class="kbem-stat-number" data-target="' + target + '">0</b><span>' + escapeHtml(label) + '</span></article>';
+    const locale = lang === "fr" ? "fr-FR" : "en-US";
+    grid.innerHTML = data.map((item, index) => {
+      const label = lang === "fr" ? item.label_fr : (item.label_en || item.label_fr);
+      const target = Math.max(0, Number(item.value) || 0);
+      return '<article class="kbem-stat-card" style="--stat-delay:' + (index * 110) + 'ms">' +
+        '<span class="kbem-stat-icon" aria-hidden="true"><i class="fa-solid fa-chart-line"></i></span>' +
+        '<b class="kbem-stat-number" data-target="' + target + '">0</b>' +
+        '<span class="kbem-stat-label">' + escapeHtml(label) + '</span>' +
+        '<span class="kbem-stat-glow" aria-hidden="true"></span></article>';
     }).join("");
-    grid.querySelectorAll(".kbem-stat-number").forEach(counter => {
-      const target = Number(counter.dataset.target) || 0, start = performance.now(), duration = 1200;
-      const animate = now => { const progress = Math.min((now - start) / duration, 1), eased = 1 - Math.pow(1 - progress, 3); counter.textContent = Math.round(target * eased).toLocaleString(lang === "fr" ? "fr-FR" : "en-US"); if (progress < 1) requestAnimationFrame(animate); };
-      requestAnimationFrame(animate);
-    });
+
+    const animateCard = card => {
+      if (card.classList.contains("is-visible")) return;
+      card.classList.add("is-visible");
+      const counter = card.querySelector(".kbem-stat-number");
+      const target = Math.max(0, Number(counter.dataset.target) || 0);
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        counter.textContent = target.toLocaleString(locale);
+        return;
+      }
+      const duration = 1900, start = performance.now();
+      const tick = now => {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 4);
+        counter.textContent = Math.round(target * eased).toLocaleString(locale);
+        if (progress < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            animateCard(entry.target);
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.22 });
+      grid.querySelectorAll(".kbem-stat-card").forEach(card => observer.observe(card));
+    } else {
+      grid.querySelectorAll(".kbem-stat-card").forEach((card, index) => {
+        window.setTimeout(() => animateCard(card), index * 110);
+      });
+    }
   }
 \n// ===== CHARGER LES COORDONNEES PUBLIQUES DE L'ENTREPRISE =====
 async function loadPublicCompanySettings() {
