@@ -1566,3 +1566,133 @@ footer .brand,
   outline: 3px solid rgba(220, 38, 38, .3);
   outline-offset: 2px;
 }
+
+
+/* ===== IDENTITE VISUELLE PUBLIQUE : LOGO GRAND ET CENTRE ===== */
+body:not(.admin-body) .topbar {
+  min-height: 166px;
+  height: auto;
+  padding: 9px 6vw 13px;
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: 112px auto;
+  justify-items: center;
+  align-content: center;
+  gap: 5px;
+}
+body:not(.admin-body) .topbar .brand {
+  grid-row: 1;
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  margin: 0;
+  line-height: 0;
+}
+body:not(.admin-body) .topbar .brand-logo {
+  display: block;
+  width: 112px;
+  height: 112px;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+}
+body:not(.admin-body) .topbar nav {
+  grid-row: 2;
+  justify-self: center;
+  align-self: center;
+}
+body:not(.admin-body) .topbar .actions {
+  position: absolute;
+  top: 22px;
+  right: 6vw;
+  z-index: 2;
+}
+body:not(.admin-body) .topbar .menu { display: none; }
+
+body:not(.admin-body) footer,
+body:not(.admin-body) .academy-page-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 13px;
+  padding: 30px 7vw;
+}
+body:not(.admin-body) footer .brand,
+body:not(.admin-body) .academy-page-footer .brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  margin: 0 auto;
+  line-height: 0;
+}
+body:not(.admin-body) footer .brand-logo,
+body:not(.admin-body) .academy-page-footer .brand-logo {
+  display: block;
+  width: 140px;
+  height: 140px;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+}
+body:not(.admin-body) footer p,
+body:not(.admin-body) .academy-page-footer p { margin: 0; }
+
+@media (max-width: 900px) {
+  body:not(.admin-body) .topbar { padding-left: 4vw; padding-right: 4vw; }
+  body:not(.admin-body) .topbar nav { gap: 12px; }
+  body:not(.admin-body) .topbar .actions { right: 4vw; }
+}
+@media (max-width: 680px) {
+  body:not(.admin-body) .topbar {
+    min-height: 122px;
+    height: 122px;
+    padding: 5px 14px;
+    grid-template-rows: 108px;
+    gap: 0;
+  }
+  body:not(.admin-body) .topbar .brand-logo {
+    width: 104px;
+    height: 104px;
+  }
+  body:not(.admin-body) .topbar nav {
+    display: none;
+    position: absolute;
+    top: 122px;
+    left: 0;
+    right: 0;
+    width: 100%;
+    padding: 20px;
+    background: #fff;
+    flex-direction: column;
+    gap: 15px;
+    box-shadow: 0 12px 20px rgba(7,19,38,.12);
+  }
+  body:not(.admin-body) .topbar nav.open { display: flex; }
+  body:not(.admin-body) .topbar .menu {
+    display: block;
+    position: absolute;
+    top: 42px;
+    right: 16px;
+    border: 0;
+    background: transparent;
+    font-size: 25px;
+    z-index: 3;
+  }
+  body:not(.admin-body) .topbar .actions {
+    position: absolute;
+    top: 40px;
+    left: 16px;
+    right: auto;
+  }
+  body:not(.admin-body) .topbar .actions .btn { display: none; }
+  body:not(.admin-body) footer .brand-logo,
+  body:not(.admin-body) .academy-page-footer .brand-logo {
+    width: 124px;
+    height: 124px;
+  }
+}
