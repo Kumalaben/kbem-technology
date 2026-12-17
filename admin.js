@@ -89,6 +89,17 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
    gmail: { label: "Gmail / E-mail", short: "✉" }
  };
  let adminSocialLinks = [];
+ let adminWhatsappMessages = [];
+ async function persistSocialLinksConfig(patch) {
+   const { data, error: readError } = await sb.from("company_settings").select("social_links").eq("id", 1).maybeSingle();
+   if (readError) return { error: readError };
+   let config = data?.social_links || {};
+   if (typeof config === "string") { try { config = JSON.parse(config); } catch { config = {}; } }
+   if (!config || typeof config !== "object" || Array.isArray(config)) config = { items: Array.isArray(config) ? config : [] };
+   const { error } = await sb.from("company_settings").update({ social_links: { ...config, ...patch } }).eq("id", 1);
+   return { error };
+ }
+
  function renderSocialLinksAdmin() {
    const list = $("socialLinksAdminList");
    if (!list) return;
@@ -123,7 +134,7 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
    const exists = adminSocialLinks.some(item => item.id === id);
    const next = exists ? adminSocialLinks.map(item => item.id === id ? entry : item) : [...adminSocialLinks, entry];
    const button = $("socialSubmitBtn"); button.disabled = true; status("socialLinkStatus", "Enregistrement...");
-   const { error } = await sb.from("company_settings").update({ social_links: { items: next } }).eq("id", 1);
+   const { error } = await persistSocialLinksConfig({ items: next });
    button.disabled = false;
    if (error) { status("socialLinkStatus", "Erreur : " + error.message); return; }
    adminSocialLinks = next; renderSocialLinksAdmin(); resetSocialLinkForm();
@@ -139,20 +150,99 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
  };
  window.toggleSocialLinkPublication = async function(id, publish) {
    const next = adminSocialLinks.map(item => item.id === id ? { ...item, is_published: publish } : item);
-   const { error } = await sb.from("company_settings").update({ social_links: { items: next } }).eq("id", 1);
+   const { error } = await persistSocialLinksConfig({ items: next });
    if (error) { alert("Impossible de modifier la publication : " + error.message); return; }
    adminSocialLinks = next; renderSocialLinksAdmin();
  };
  window.deleteSocialLink = async function(id) {
    if (!confirm("Supprimer définitivement ce lien de réseau social ?")) return;
    const next = adminSocialLinks.filter(item => item.id !== id);
-   const { error } = await sb.from("company_settings").update({ social_links: { items: next } }).eq("id", 1);
+   const { error } = await persistSocialLinksConfig({ items: next });
    if (error) { alert("Impossible de supprimer ce lien : " + error.message); return; }
    adminSocialLinks = next; renderSocialLinksAdmin(); status("socialLinkStatus", "Lien supprimé.");
  };
 
 
  
+
+
+ // ===== GESTION DES MESSAGES AUTOMATIQUES WHATSAPP =====
+ async function loadWhatsappMessagesAdmin() {
+   const { data, error } = await sb.from("company_settings").select("social_links").eq("id", 1).maybeSingle();
+   if (error) { status("whatsappMessageStatus", "Erreur de chargement : " + error.message); return; }
+   let config = data?.social_links || {};
+   if (typeof config === "string") { try { config = JSON.parse(config); } catch { config = {}; } }
+   adminWhatsappMessages = Array.isArray(config?.whatsapp_messages) ? config.whatsapp_messages : [];
+   if (!adminWhatsappMessages.length) {
+     adminWhatsappMessages = [{
+       id: "whatsapp-default",
+       title: "Demande générale",
+       message: "Bonjour KBEM TECHNOLOGY, je souhaite obtenir des informations sur vos services.",
+       is_active: true
+     }];
+     const { error: seedError } = await persistSocialLinksConfig({ whatsapp_messages: adminWhatsappMessages });
+     if (seedError) console.warn("Le message WhatsApp par défaut n'a pas pu être initialisé :", seedError);
+   }
+   renderWhatsappMessagesAdmin();
+ }
+ function renderWhatsappMessagesAdmin() {
+   const list = $("whatsappMessagesAdminList");
+   if (!list) return;
+   if (!adminWhatsappMessages.length) { list.innerHTML = "<p>Aucun message enregistré. Ajoutez un premier message ci-dessus.</p>"; return; }
+   list.innerHTML = adminWhatsappMessages.map(item => '<article class="social-admin-item"><div class="social-admin-info"><div><strong>' + escapeHtml(item.title || "Message WhatsApp") + '</strong><p>' + escapeHtml(item.message || "") + '</p><small>' + (item.is_active ? "Message actif sur le bouton WhatsApp" : "Inactif") + '</small></div></div><div class="social-admin-actions"><button type="button" class="outline social-action-edit" onclick="editWhatsappMessage(\'' + escapeHtml(item.id) + '\')">Modifier</button>' + (!item.is_active ? '<button type="button" class="outline" onclick="activateWhatsappMessage(\'' + escapeHtml(item.id) + '\')">Activer</button>' : '<button type="button" class="outline" disabled>Actif</button>') + '<button type="button" class="outline social-action-delete" onclick="deleteWhatsappMessage(\'' + escapeHtml(item.id) + '\')">Supprimer</button></div></article>').join("");
+ }
+ function resetWhatsappMessageForm() {
+   $("whatsappMessageForm")?.reset();
+   $("whatsappMessageId").value = "";
+   $("whatsappMessageSubmitBtn").textContent = "Ajouter le message";
+   $("whatsappMessageCancelBtn").hidden = true;
+ }
+ async function saveWhatsappMessages(next, successText) {
+   const { error } = await persistSocialLinksConfig({ whatsapp_messages: next });
+   if (error) { status("whatsappMessageStatus", "Erreur : " + error.message); return false; }
+   adminWhatsappMessages = next;
+   renderWhatsappMessagesAdmin();
+   status("whatsappMessageStatus", successText);
+   return true;
+ }
+ $("whatsappMessageForm")?.addEventListener("submit", async event => {
+   event.preventDefault();
+   if (!sb) return;
+   const id = $("whatsappMessageId").value || (window.crypto?.randomUUID ? crypto.randomUUID() : "wa-message-" + Date.now());
+   const title = $("whatsappMessageTitle").value.trim();
+   const message = $("whatsappMessageText").value.trim();
+   if (!title || !message) { status("whatsappMessageStatus", "Renseignez le nom et le texte du message."); return; }
+   const exists = adminWhatsappMessages.some(item => item.id === id);
+   const entry = { id, title, message, is_active: exists ? !!adminWhatsappMessages.find(item => item.id === id)?.is_active : adminWhatsappMessages.length === 0 };
+   const next = exists ? adminWhatsappMessages.map(item => item.id === id ? entry : item) : [...adminWhatsappMessages, entry];
+   const button = $("whatsappMessageSubmitBtn");
+   button.disabled = true;
+   status("whatsappMessageStatus", "Enregistrement...");
+   const saved = await saveWhatsappMessages(next, exists ? "Message modifié avec succès." : "Message ajouté avec succès.");
+   button.disabled = false;
+   if (saved) resetWhatsappMessageForm();
+ });
+ $("whatsappMessageCancelBtn")?.addEventListener("click", resetWhatsappMessageForm);
+ window.editWhatsappMessage = function(id) {
+   const item = adminWhatsappMessages.find(message => message.id === id);
+   if (!item) return;
+   $("whatsappMessageId").value = item.id;
+   $("whatsappMessageTitle").value = item.title || "";
+   $("whatsappMessageText").value = item.message || "";
+   $("whatsappMessageSubmitBtn").textContent = "Enregistrer les modifications";
+   $("whatsappMessageCancelBtn").hidden = false;
+   $("whatsappMessageForm").scrollIntoView({ behavior: "smooth", block: "center" });
+ };
+ window.activateWhatsappMessage = async function(id) {
+   const next = adminWhatsappMessages.map(item => ({ ...item, is_active: item.id === id }));
+   await saveWhatsappMessages(next, "Le message sélectionné est maintenant actif.");
+ };
+ window.deleteWhatsappMessage = async function(id) {
+   if (!confirm("Supprimer définitivement ce message WhatsApp ?")) return;
+   let next = adminWhatsappMessages.filter(item => item.id !== id);
+   if (!next.some(item => item.is_active) && next.length) next = next.map((item, index) => ({ ...item, is_active: index === 0 }));
+   if (await saveWhatsappMessages(next, "Message supprimé.")) resetWhatsappMessageForm();
+ };
 
  // ===== CATEGORIES DES REALISATIONS =====
  let projectCategories = [];
@@ -882,6 +972,7 @@ $("technologyLogoForm")?.addEventListener("submit", async event => {
 async function refresh() {
   await loadCompanySettings();
   await loadSocialLinksAdmin();
+  await loadWhatsappMessagesAdmin();
   await Promise.all([
     count("contact_messages", "messagesCount"),
     count("quote_requests", "quotesCount"),

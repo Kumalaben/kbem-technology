@@ -503,7 +503,12 @@ async function loadPublicCompanySettings() {
       floatingWhatsapp.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16.02 3C8.86 3 3.04 8.8 3.04 15.94c0 2.28.6 4.5 1.75 6.47L3 29l6.78-1.77a13 13 0 0 0 6.23 1.58h.01c7.15 0 12.97-5.81 12.98-12.96A12.9 12.9 0 0 0 25.2 6.6 12.9 12.9 0 0 0 16.02 3Zm0 23.6h-.01a10.8 10.8 0 0 1-5.5-1.5l-.4-.24-4.02 1.05 1.07-3.91-.26-.41a10.72 10.72 0 0 1-1.65-5.65c0-5.93 4.83-10.76 10.78-10.76 2.88 0 5.58 1.12 7.61 3.16a10.7 10.7 0 0 1 3.15 7.62c0 5.94-4.84 10.76-10.77 10.76Zm5.9-8.06c-.32-.16-1.9-.94-2.2-1.05-.3-.11-.51-.16-.73.16-.21.32-.84 1.05-1.03 1.26-.19.21-.38.24-.7.08-.32-.16-1.35-.5-2.57-1.6-.95-.84-1.6-1.88-1.79-2.2-.19-.32-.02-.49.14-.65.14-.14.32-.38.48-.57.16-.19.21-.32.32-.54.11-.21.05-.4-.03-.56-.08-.16-.73-1.75-1-2.4-.26-.63-.53-.54-.73-.55h-.62c-.21 0-.56.08-.86.4-.3.32-1.12 1.1-1.12 2.68 0 1.58 1.15 3.1 1.31 3.31.16.21 2.26 3.45 5.48 4.84.77.33 1.37.53 1.84.68.77.24 1.47.2 2.02.12.62-.1 1.9-.78 2.17-1.53.27-.75.27-1.4.19-1.53-.08-.13-.29-.21-.61-.37Z"/></svg>';
       document.body.appendChild(floatingWhatsapp);
     }
-    const greeting = "Bonjour KBEM TECHNOLOGY, je souhaite obtenir des informations sur vos services.";
+    let whatsappConfig = data?.social_links || {};
+    if (typeof whatsappConfig === "string") { try { whatsappConfig = JSON.parse(whatsappConfig); } catch { whatsappConfig = {}; } }
+    const activeWhatsappMessage = Array.isArray(whatsappConfig?.whatsapp_messages)
+      ? whatsappConfig.whatsapp_messages.find(item => item && item.is_active && item.message)
+      : null;
+    const greeting = activeWhatsappMessage?.message || "Bonjour KBEM TECHNOLOGY, je souhaite obtenir des informations sur vos services.";
     floatingWhatsapp.href = "https://wa.me/" + floatingWhatsappNumber + "?text=" + encodeURIComponent(greeting);
     floatingWhatsapp.hidden = false;
   } else if (floatingWhatsapp) {
