@@ -2196,3 +2196,12 @@ body:not(.admin-body) .hero {
     font-size: 10px !important;
   }
 }
+
+/* Conserver uniquement le dégagement nécessaire sous l'en-tête fixe */
+body:not(.admin-body) .hero { padding-top: 410px !important; }
+@media (min-width: 681px) and (max-width: 1100px) {
+  body:not(.admin-body) .hero { padding-top: 275px !important; }
+}
+@media (max-width: 680px) {
+  body:not(.admin-body) .hero { padding-top: 215px !important; }
+}
