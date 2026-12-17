@@ -572,9 +572,13 @@ async function loadPublicCompanySettings() {
     floatingWhatsapp.remove();
   }
   const addressEl = document.getElementById("publicCompanyAddress");
-  if (!addressEl) return;
-  if (!data) { addressEl.textContent = "Coordonnées non renseignées."; return; }
-  addressEl.textContent = data.address || "Adresse non renseignée.";
+  if (!data) {
+    if (addressEl) addressEl.textContent = "Coordonnées non renseignées.";
+    return;
+  }
+  // L'adresse peut ne pas être affichée dans la page ; cela ne doit pas
+  // empêcher le chargement du téléphone, des horaires et des autres coordonnées.
+  if (addressEl) addressEl.textContent = data.address || "Adresse non renseignée.";
   const emailEl = document.getElementById("publicCompanyEmail");
   if (emailEl) {
     const email = data.email || "";
