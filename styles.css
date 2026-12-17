@@ -2528,3 +2528,51 @@ body:not(.admin-body) .kbem-footer-social p { color:#c4d8ec; font-size:13px; lin
   color:#fff !important;
 }
 .social-admin-actions .social-action-delete:hover { background:#bb2d3b !important; }
+
+
+/* ===== BOUTON WHATSAPP FLOTTANT SUR TOUTES LES PAGES PUBLIQUES ===== */
+.kbem-floating-whatsapp {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 10000;
+  display: flex;
+  width: 62px;
+  height: 62px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: #25D366;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .24);
+  text-decoration: none;
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.kbem-floating-whatsapp svg {
+  display: block;
+  width: 35px;
+  height: 35px;
+}
+.kbem-floating-whatsapp:hover {
+  color: #fff;
+  background: #1ebe5d;
+  transform: translateY(-3px) scale(1.04);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .3);
+}
+.kbem-floating-whatsapp:focus-visible {
+  outline: 3px solid #071326;
+  outline-offset: 4px;
+}
+@media (max-width: 680px) {
+  .kbem-floating-whatsapp {
+    right: 16px;
+    bottom: 16px;
+    width: 58px;
+    height: 58px;
+  }
+  .kbem-floating-whatsapp svg {
+    width: 33px;
+    height: 33px;
+  }
+}
