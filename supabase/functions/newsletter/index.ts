@@ -66,6 +66,7 @@ async function handleSubscribe(payload: Record<string, unknown>) {
     email,
     full_name: fullName || null,
     status: "active",
+    unsubscribe_token: crypto.randomUUID(),
     consent_at: now,
     subscribed_at: now,
     unsubscribed_at: null,
