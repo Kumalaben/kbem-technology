@@ -2893,5 +2893,26 @@ body:not(.admin-body) .kbem-stat-card p { text-align: justify; text-justify: int
   .newsletter-section .newsletter-form { width: min(100%, 500px); padding: 16px; }
 }
 
+/* Centrer visuellement les deux champs Nom et Adresse e-mail dans le formulaire. */
+.newsletter-section .newsletter-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+}
+.newsletter-section .newsletter-fields input {
+  display: block;
+  width: min(100%, 360px);
+  max-width: 360px;
+  justify-self: center;
+  margin-inline: auto;
+  text-align: center;
+}
+@media (max-width: 680px) {
+  .newsletter-section .newsletter-fields input {
+    width: 100%;
+    max-width: 360px;
+  }
+}
+
 /* Les textes d'introduction restent centrés malgré la justification générale. */
 body:not(.admin-body) .quote-heading p { text-align: center; }
