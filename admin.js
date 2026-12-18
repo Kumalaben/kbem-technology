@@ -1049,7 +1049,6 @@ async function refresh() {
   await loadSocialLinksAdmin();
   await loadWhatsappMessagesAdmin();
   await Promise.all([
-    count("contact_messages", "messagesCount"),
     count("quote_requests", "quotesCount"),
     count("applications", "appsCount")
   ]);
@@ -1062,8 +1061,161 @@ async function refresh() {
   await loadAcademyRegistrationsAdmin();
   await loadTechnologyLogosAdmin();
   await loadCompanyStatsAdmin();
+  await loadNewsletterAdmin();
 
-  await loadRecent("contact_messages", "messagesList");
+ // ===== GESTION DE LA NEWSLETTER =====
+ let newsletterSubscribersAdmin = [];
+ let newsletterSubscribersPage = 1;
+ const NEWSLETTER_SUBSCRIBERS_PER_PAGE = 10;
+
+ function renderNewsletterSubscribers() {
+   const list = $("newsletterSubscribersList");
+   const total = $("newsletterSubscribersTotal");
+   const pagination = $("newsletterSubscribersPagination");
+   if (!list || !total || !pagination) return;
+   const term = ($("newsletterSubscribersSearch")?.value || "").trim().toLowerCase();
+   const filtered = newsletterSubscribersAdmin.filter(item =>
+     [item.email, item.full_name, item.status].filter(Boolean).join(" ").toLowerCase().includes(term)
+   );
+   const pages = Math.max(1, Math.ceil(filtered.length / NEWSLETTER_SUBSCRIBERS_PER_PAGE));
+   newsletterSubscribersPage = Math.min(Math.max(1, newsletterSubscribersPage), pages);
+   const start = (newsletterSubscribersPage - 1) * NEWSLETTER_SUBSCRIBERS_PER_PAGE;
+   const current = filtered.slice(start, start + NEWSLETTER_SUBSCRIBERS_PER_PAGE);
+   total.textContent = filtered.length + " abonné(s) trouvé(s) · " +
+     newsletterSubscribersAdmin.filter(item => item.status === "active").length + " actif(s)";
+   list.innerHTML = current.length ? current.map(item =>
+     '<article class="newsletter-subscriber-row"><div><strong>' + escapeHtml(item.full_name || "Nom non renseigné") +
+     '</strong><span>' + escapeHtml(item.email) + '</span><small>Inscription : ' +
+     (item.subscribed_at ? escapeHtml(new Date(item.subscribed_at).toLocaleDateString("fr-FR")) : "—") +
+     '</small></div><div class="newsletter-subscriber-actions"><span class="newsletter-status ' +
+     (item.status === "active" ? "is-active" : "is-inactive") + '">' +
+     (item.status === "active" ? "Actif" : "Désabonné") +
+     '</span><button type="button" class="outline small" data-newsletter-toggle="' + item.id + '">' +
+     (item.status === "active" ? "Désactiver" : "Réactiver") +
+     '</button><button type="button" class="delete-btn" data-newsletter-delete="' + item.id + '">Supprimer</button></div></article>'
+   ).join("") : "<p>Aucun abonné ne correspond à votre recherche.</p>";
+   pagination.innerHTML = filtered.length ? (
+     '<button type="button" data-newsletter-page="' + Math.max(1, newsletterSubscribersPage - 1) + '"' +
+     (newsletterSubscribersPage === 1 ? " disabled" : "") + '>Précédent</button><span>Page ' +
+     newsletterSubscribersPage + " / " + pages + '</span><button type="button" data-newsletter-page="' +
+     Math.min(pages, newsletterSubscribersPage + 1) + '"' +
+     (newsletterSubscribersPage === pages ? " disabled" : "") + '>Suivant</button>'
+   ) : "";
+   const activeCount = newsletterSubscribersAdmin.filter(item => item.status === "active").length;
+   if ($("newsletterCount")) $("newsletterCount").textContent = String(activeCount);
+ }
+
+ async function loadNewsletterSubscribersAdmin() {
+   const list = $("newsletterSubscribersList");
+   if (!list || !sb) return;
+   list.textContent = "Chargement des abonnés...";
+   const { data, error } = await sb.from("newsletter_subscribers")
+     .select("id,email,full_name,status,subscribed_at,created_at")
+     .order("created_at", { ascending: false }).limit(2000);
+   if (error) { list.textContent = "Erreur : " + error.message; return; }
+   newsletterSubscribersAdmin = data || [];
+   newsletterSubscribersPage = 1;
+   renderNewsletterSubscribers();
+ }
+
+ async function loadNewsletterCampaignsAdmin() {
+   const list = $("newsletterCampaignsList");
+   if (!list || !sb) return;
+   const { data, error } = await sb.from("newsletter_campaigns").select("*")
+     .order("created_at", { ascending: false }).limit(20);
+   if (error) { list.textContent = "Erreur : " + error.message; return; }
+   const campaigns = data || [];
+   list.innerHTML = campaigns.length ? campaigns.map(item =>
+     '<article class="newsletter-campaign-row"><div><strong>' + escapeHtml(item.subject) +
+     '</strong><small>' + (item.created_at ? escapeHtml(new Date(item.created_at).toLocaleString("fr-FR")) : "") +
+     '</small><span>' + Number(item.sent_count || 0) + ' envoyé(s) · ' + Number(item.failed_count || 0) +
+     ' échec(s) · ' + Number(item.total_recipients || 0) + ' destinataire(s)</span></div><span class="newsletter-status ' +
+     (item.status === "sent" ? "is-active" : (item.status === "failed" || item.status === "partial" ? "is-inactive" : "")) +
+     '">' + ({draft:"Brouillon",sending:"En cours",sent:"Envoyée",partial:"Partielle",failed:"Échec"}[item.status] || escapeHtml(item.status)) +
+     '</span></article>'
+   ).join("") : "<p>Aucune campagne envoyée pour le moment.</p>";
+ }
+
+ $("newsletterSubscribersSearch")?.addEventListener("input", () => {
+   newsletterSubscribersPage = 1;
+   renderNewsletterSubscribers();
+ });
+ $("newsletterSubscribersPagination")?.addEventListener("click", event => {
+   const button = event.target.closest("button[data-newsletter-page]");
+   if (!button || button.disabled) return;
+   newsletterSubscribersPage = Number(button.dataset.newsletterPage);
+   renderNewsletterSubscribers();
+ });
+ $("newsletterSubscribersList")?.addEventListener("click", async event => {
+   const toggle = event.target.closest("[data-newsletter-toggle]");
+   const remove = event.target.closest("[data-newsletter-delete]");
+   if (toggle) {
+     const item = newsletterSubscribersAdmin.find(row => row.id === toggle.dataset.newsletterToggle);
+     if (!item) return;
+     const nextStatus = item.status === "active" ? "unsubscribed" : "active";
+     const { error } = await sb.from("newsletter_subscribers").update({
+       status: nextStatus,
+       unsubscribed_at: nextStatus === "unsubscribed" ? new Date().toISOString() : null,
+       updated_at: new Date().toISOString()
+     }).eq("id", item.id);
+     if (error) { status("newsletterSubscribersStatus", "Erreur : " + error.message); return; }
+     status("newsletterSubscribersStatus", nextStatus === "active" ? "Abonné réactivé." : "Abonnement désactivé.");
+     await loadNewsletterSubscribersAdmin();
+   }
+   if (remove) {
+     const item = newsletterSubscribersAdmin.find(row => row.id === remove.dataset.newsletterDelete);
+     if (!item || !confirm("Supprimer définitivement l’abonné " + item.email + " ?")) return;
+     const { error } = await sb.from("newsletter_subscribers").delete().eq("id", item.id);
+     if (error) { status("newsletterSubscribersStatus", "Erreur : " + error.message); return; }
+     status("newsletterSubscribersStatus", "Abonné supprimé.");
+     await loadNewsletterSubscribersAdmin();
+   }
+ });
+
+ $("newsletterCampaignForm")?.addEventListener("submit", async event => {
+   event.preventDefault();
+   if (!sb) return;
+   const subjectValue = $("newsletterSubject").value.trim();
+   const bodyValue = $("newsletterBody").value.trim();
+   if (!subjectValue || !bodyValue) { status("newsletterCampaignStatus", "Renseignez l’objet et le message."); return; }
+   const { data: userData, error: userError } = await sb.auth.getUser();
+   if (userError || !userData.user) { status("newsletterCampaignStatus", "Votre session a expiré. Reconnectez-vous."); return; }
+   const button = $("newsletterSendBtn");
+   if (!confirm("Envoyer cette newsletter à tous les abonnés actifs ? Cette action déclenchera l’envoi des e-mails.")) return;
+   button.disabled = true;
+   status("newsletterCampaignStatus", "Préparation de la campagne...");
+   try {
+     const { data: campaign, error: insertError } = await sb.from("newsletter_campaigns").insert({
+       subject: subjectValue,
+       preview_text: $("newsletterPreview").value.trim() || null,
+       body: bodyValue,
+       created_by: userData.user.id
+     }).select("*").single();
+     if (insertError) throw insertError;
+     status("newsletterCampaignStatus", "Envoi en cours vers les abonnés actifs...");
+     const { data, error } = await sb.functions.invoke("newsletter", {
+       body: { action: "send", campaign_id: campaign.id }
+     });
+     if (error) throw error;
+     if (data?.error) throw new Error(data.error);
+     status("newsletterCampaignStatus", "Campagne terminée : " + Number(data.sent || 0) +
+       " e-mail(s) envoyé(s), " + Number(data.failed || 0) + " échec(s).");
+     $("newsletterCampaignForm").reset();
+     await loadNewsletterCampaignsAdmin();
+     await loadNewsletterSubscribersAdmin();
+   } catch (error) {
+     status("newsletterCampaignStatus", "Envoi non terminé : " + (error.message || "erreur inconnue") +
+       ". Vérifiez la configuration e-mail et l’historique.");
+     await loadNewsletterCampaignsAdmin();
+   } finally {
+     button.disabled = false;
+   }
+ });
+
+ async function loadNewsletterAdmin() {
+   await Promise.all([loadNewsletterSubscribersAdmin(), loadNewsletterCampaignsAdmin()]);
+ }
+
   await loadRecent("quote_requests", "quotesList");
 }
 // CHARGER LES SERVICES
