@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Administration | KBEM TECHNOLOGY</title><link rel="stylesheet" href="styles.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body class="admin-body"><header class="topbar"><a class="brand" href="index.html"><img class="brand-logo" src="assets/kbem-logo.svg" alt="KBEM TECHNOLOGY"><span>KBEM <b>TECHNOLOGY</b><small>ADMINISTRATION</small></span></a><a href="index.html" class="textlink">← Site public</a></header><main class="admin-wrap"><section class="admin-card" id="loginPanel"><p class="eyebrow">SECURE ACCESS</p><h1>Espace administrateur</h1><p>Connectez-vous avec le compte créé dans Supabase Authentication.</p><form id="loginForm" class="form"><input type="email" name="email" placeholder="Adresse e-mail" required><input type="password" name="password" placeholder="Mot de passe" required><button class="btn">Se connecter</button><p id="loginStatus" class="form-status"></p></form></section><section id="dashboard" hidden><div class="admin-heading"><div><p class="eyebrow">CONTROL CENTER</p><h1>Tableau de bord</h1><p id="welcome"></p></div><button class="outline" id="logoutBtn">Déconnexion</button></div><div class="admin-grid"><article class="admin-tile"><b id="messagesCount">—</b><span>Messages reçus</span></article><article class="admin-tile"><b id="quotesCount">—</b><span>Demandes de devis</span></article><article class="admin-tile"><b id="appsCount">—</b><span>Candidatures</span></article></div><section class="admin-card" id="companySettingsCard">
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Administration | KBEM TECHNOLOGY</title><link rel="stylesheet" href="styles.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body class="admin-body"><header class="topbar"><a class="brand" href="index.html"><img class="brand-logo" src="assets/kbem-logo.svg" alt="KBEM TECHNOLOGY"><span>KBEM <b>TECHNOLOGY</b><small>ADMINISTRATION</small></span></a><a href="index.html" class="textlink">← Site public</a></header><main class="admin-wrap"><section class="admin-card" id="loginPanel"><p class="eyebrow">SECURE ACCESS</p><h1>Espace administrateur</h1><p>Connectez-vous avec le compte créé dans Supabase Authentication.</p><form id="loginForm" class="form"><input type="email" name="email" placeholder="Adresse e-mail" required><input type="password" name="password" placeholder="Mot de passe" required><button class="btn">Se connecter</button><p id="loginStatus" class="form-status"></p></form></section><section id="dashboard" hidden><div class="admin-heading"><div><p class="eyebrow">CONTROL CENTER</p><h1>Tableau de bord</h1><p id="welcome"></p></div><button class="outline" id="logoutBtn">Déconnexion</button></div><div class="admin-grid"><article class="admin-tile"><b id="newsletterCount">—</b><span>Abonnés actifs à la newsletter</span></article><article class="admin-tile"><b id="quotesCount">—</b><span>Demandes de devis</span></article><article class="admin-tile"><b id="appsCount">—</b><span>Candidatures</span></article></div><section class="admin-card" id="companySettingsCard">
   <h2>Identité visuelle de l'entreprise</h2>
   <p>Le logo affiché sur le site public et KBEM Academy. Vous pourrez le remplacer à tout moment.</p>
   <div class="company-logo-manager">
@@ -636,25 +636,37 @@
 
 
 
+
+<section class="admin-card newsletter-campaign-card" id="newsletterCampaignAdminCard">
+  <h2>Rédiger et envoyer une newsletter</h2>
+  <p>Rédigez une information, une actualité ou une annonce. Elle sera envoyée par e-mail à tous les abonnés actifs. Chaque destinataire disposera d’un lien de désabonnement.</p>
+  <form id="newsletterCampaignForm" class="form newsletter-admin-form">
+    <label for="newsletterSubject">Objet de l’e-mail</label>
+    <input id="newsletterSubject" maxlength="180" placeholder="Ex. Découvrez nos nouvelles solutions IT" required>
+    <label for="newsletterPreview">Texte d’aperçu (facultatif)</label>
+    <input id="newsletterPreview" maxlength="180" placeholder="Une courte phrase visible dans la boîte de réception">
+    <label for="newsletterBody">Votre message</label>
+    <textarea id="newsletterBody" rows="9" maxlength="12000" placeholder="Bonjour,\n\nNous avons le plaisir de vous informer..." required></textarea>
+    <small class="form-help">Le texte sera présenté dans un e-mail aux couleurs de KBEM TECHNOLOGY. Les retours à la ligne seront conservés.</small>
+    <button type="submit" class="btn" id="newsletterSendBtn">Envoyer à tous les abonnés actifs</button>
+    <p id="newsletterCampaignStatus" class="form-status" role="status" aria-live="polite"></p>
+  </form>
+  <h3>Historique des campagnes</h3>
+  <div id="newsletterCampaignsList">Chargement des campagnes...</div>
+</section>
+
 <!-- ===== GESTION DES MESSAGES ET DEVIS ===== -->
 
 <div class="admin-columns">
 
-  <section class="admin-card">
-    <h2>Messages reçus</h2>
-
-    <input
-      type="search"
-      id="messagesSearch"
-      placeholder="Rechercher un message..."
-      class="admin-search"
-    >
-
-    <p id="messagesTotal">Chargement...</p>
-
-    <div id="messagesList">Chargement...</div>
-
-    <div id="messagesPagination" class="admin-pagination"></div>
+  <section class="admin-card" id="newsletterSubscribersCard">
+    <h2>Abonnés à la newsletter</h2>
+    <p>Consultez et gérez les personnes qui ont donné leur accord pour recevoir les actualités de KBEM TECHNOLOGY.</p>
+    <input type="search" id="newsletterSubscribersSearch" placeholder="Rechercher un abonné par nom ou e-mail..." class="admin-search">
+    <p id="newsletterSubscribersTotal">Chargement des abonnés...</p>
+    <div id="newsletterSubscribersList">Chargement...</div>
+    <div id="newsletterSubscribersPagination" class="admin-pagination"></div>
+    <p id="newsletterSubscribersStatus" class="form-status" role="status"></p>
   </section>
 
   <section class="admin-card">
