@@ -533,7 +533,6 @@ async function loadProjects() {
 
     ${pageData.map(x => `
       <div class="list-row">
-        ${x.image_url ? `<img class="service-admin-list-image" src="${escapeHtml(x.image_url)}" alt="Photo de ${escapeHtml(x.title_fr || "service")}" loading="lazy">` : ""}
         <h3>${escapeHtml(x.title_fr || "")}</h3>
 
         <p><strong>English :</strong>
@@ -1348,6 +1347,7 @@ async function loadServices() {
 
     ${pageData.map(x => `
       <div class="list-row">
+        ${x.image_url ? `<img class="service-admin-list-image" src="${escapeHtml(x.image_url)}" alt="Photo de ${escapeHtml(x.title_fr || "service")}" loading="lazy">` : ""}
         <h3>${escapeHtml(x.title_fr || "")}</h3>
 
         <p><strong>English :</strong> ${escapeHtml(x.title_en || "")}</p>
@@ -1647,7 +1647,7 @@ async function uploadServiceImage(file) {
   if (file.size > 5 * 1024 * 1024) {
     throw new Error("La photo ne doit pas dépasser 5 Mo.");
   }
-  const safeName = file.name.replace(/[^\\w.-]/g, "_");
+  const safeName = file.name.replace(/[^\w.-]/g, "_");
   const path = `services/${Date.now()}-${safeName}`;
   const { error } = await sb.storage.from("imageProjet").upload(path, file, {
     contentType: file.type,
@@ -1663,6 +1663,15 @@ serviceImageInput?.addEventListener("change", () => {
   const file = serviceImageInput.files?.[0];
   const preview = $("serviceImagePreview");
   if (!file) { preview.hidden = true; preview.removeAttribute("src"); return; }
+  preview.src = URL.createObjectURL(file);
+  preview.hidden = false;
+});
+
+const editServiceImageInput = $("editServiceImageFile");
+editServiceImageInput?.addEventListener("change", () => {
+  const file = editServiceImageInput.files?.[0];
+  const preview = $("editServiceImagePreview");
+  if (!file) return;
   preview.src = URL.createObjectURL(file);
   preview.hidden = false;
 });
