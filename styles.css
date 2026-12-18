@@ -2855,3 +2855,40 @@ body:not(.admin-body) .kbem-footer-social p { color:#c4d8ec; font-size:13px; lin
     scroll-margin-top: 115px;
   }
 }
+
+
+/* ===== ALIGNEMENT EDITORIAL ET FORMULAIRE NEWSLETTER ===== */
+/* Les paragraphes du site sont justifiés pour une lecture homogène. */
+body:not(.admin-body) p { text-align: justify; text-justify: inter-word; }
+/* Les contenus des cartes, y compris les cartes chargées dynamiquement, suivent le même alignement. */
+body:not(.admin-body) .card p,
+body:not(.admin-body) .value-card p,
+body:not(.admin-body) .objective-card p,
+body:not(.admin-body) .why-item p,
+body:not(.admin-body) .team-card p,
+body:not(.admin-body) .project-card p,
+body:not(.admin-body) .academy-course-card p,
+body:not(.admin-body) .kbem-stat-card p { text-align: justify; text-justify: inter-word; }
+/* Formulaire newsletter plus court, champs et bouton centrés. */
+.newsletter-section .newsletter-form {
+  width: min(100%, 500px);
+  padding: 18px 20px;
+  margin-inline: auto;
+  justify-items: center;
+}
+.newsletter-section .newsletter-fields {
+  width: 100%;
+  grid-template-columns: 1fr;
+  justify-items: stretch;
+}
+.newsletter-section .newsletter-fields input { width: 100%; box-sizing: border-box; }
+.newsletter-section .newsletter-consent { width: 100%; box-sizing: border-box; }
+.newsletter-section .newsletter-form .btn {
+  justify-self: center;
+  margin-inline: auto;
+  min-width: 190px;
+}
+.newsletter-section .newsletter-form .form-status { width: 100%; text-align: center; }
+@media (max-width: 680px) {
+  .newsletter-section .newsletter-form { width: min(100%, 500px); padding: 16px; }
+}
