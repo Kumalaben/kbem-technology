@@ -2794,3 +2794,29 @@ body:not(.admin-body) .kbem-footer-social p { color:#c4d8ec; font-size:13px; lin
   .newsletter-section .newsletter-form { padding: 17px; }
   .newsletter-section .newsletter-fields { grid-template-columns: 1fr; }
 }
+
+/* ===== PRESENTATION DE L'EQUIPE : ACCUEIL ET PAGE DEDIEE ===== */
+.team-promo-section { display:grid; grid-template-columns:minmax(0,1fr) minmax(320px,.95fr); align-items:center; gap:clamp(30px,6vw,90px); background:#f3f8ff; }
+.team-promo-copy { max-width:650px; }
+.team-promo-copy h2 { color:var(--navy); font-size:clamp(30px,3.5vw,44px); line-height:1.15; margin:12px 0 18px; }
+.team-promo-copy p:not(.eyebrow) { color:var(--muted); line-height:1.85; margin:0 0 25px; }
+.team-promo-visual { min-height:340px; position:relative; overflow:hidden; border-radius:18px; background:linear-gradient(135deg,#071326,#123d70 58%,#1688d8); box-shadow:0 22px 55px rgba(7,19,38,.16); }
+.team-promo-visual img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.team-cover-fallback { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; color:white; background:radial-gradient(circle at 75% 25%,rgba(53,197,255,.45),transparent 35%); letter-spacing:.16em; }
+.team-cover-fallback span { font:800 clamp(54px,8vw,100px) Manrope,sans-serif; color:#fff; }
+.team-cover-fallback strong { font-size:17px; color:#8bdcff; }
+.team-cover-fallback small { margin-top:18px; font-size:10px; }
+.team-page-hero { padding:125px 8vw 65px; background:linear-gradient(180deg,#071326,#0d2748); color:#fff; }
+.team-page-hero-inner { max-width:1250px; margin:0 auto; display:grid; grid-template-columns:1fr .9fr; gap:55px; align-items:center; }
+.team-page-hero h1 { color:#fff; font-size:clamp(38px,5vw,62px); line-height:1.08; margin:12px 0 20px; }
+.team-page-hero p:not(.eyebrow) { color:#d3e1f2; line-height:1.85; max-width:650px; }
+.team-page-hero .eyebrow { color:#63cfff; letter-spacing:.13em; font-size:11px; font-weight:800; }
+.team-page-cover { min-height:310px; border:1px solid rgba(255,255,255,.16); }
+.team-page-members { background:#f7faff; }
+.team-page-members .section-head { margin-bottom:35px; }
+.team-page-members .team-grid { margin-top:0; }
+.team-cover-admin { margin:22px 0 28px; padding:20px; border:1px solid var(--line); border-radius:12px; background:#f7faff; display:grid; gap:10px; }
+.team-cover-admin h3 { margin:0; color:var(--navy); }
+.team-cover-admin p { margin:0; color:var(--muted); font-size:13px; line-height:1.6; }
+.team-cover-admin img { width:min(100%,420px); max-height:220px; object-fit:cover; border-radius:10px; }
+@media(max-width:760px) { .team-promo-section,.team-page-hero-inner { grid-template-columns:1fr; } .team-promo-visual { min-height:250px; } .team-page-hero { padding:105px 6vw 45px; } .team-page-cover { min-height:230px; } }

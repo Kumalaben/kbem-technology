@@ -10,6 +10,15 @@
       <p id="companyLogoStatus" class="form-status" aria-live="polite"></p>
     </div>
   </div>
+  <div class="team-cover-admin">
+    <h3>Photo de présentation de l'équipe</h3>
+    <p>Cette image sera affichée dans le bloc « Notre équipe » de l'accueil et en haut de la page dédiée. Vous pourrez la remplacer à tout moment.</p>
+    <img id="teamCoverPreview" src="" alt="Aperçu de la photo de présentation de l'équipe" hidden>
+    <label for="teamCoverFile">Choisir une photo d'équipe (JPG, PNG ou WEBP — 5 Mo maximum)</label>
+    <input type="file" id="teamCoverFile" accept="image/jpeg,image/png,image/webp">
+    <button type="button" class="btn" id="uploadTeamCoverBtn">Enregistrer la photo de l'équipe</button>
+    <p id="teamCoverStatus" class="form-status" aria-live="polite"></p>
+  </div>
   <h2>Coordonnées de l'entreprise</h2>
   <p>Ces informations sont utilisées sur le site public.</p>
   <form id="companySettingsForm" class="form">

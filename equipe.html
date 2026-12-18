@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="KBEM TECHNOLOGY — IT Multiservices Company">
+  <title>Notre équipe | KBEM TECHNOLOGY</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+
+</head>
+<body>
+<header class="topbar home-floating-nav">
+  <a class="brand" href="index.html#home" aria-label="KBEM TECHNOLOGY - Accueil"><img class="brand-logo" src="assets/kbem-logo.svg" alt="Logo KBEM TECHNOLOGY"></a>
+  <button class="menu" id="menuBtn" aria-label="Ouvrir le menu">☰</button>
+  <nav id="nav"><a href="#home" data-fr="Accueil" data-en="Home">Accueil</a><a href="index.html#about" data-fr="À propos" data-en="About">À propos</a><a href="index.html#services" data-fr="Services" data-en="Services">Services</a><a href="realisations.html" data-fr="Réalisations" data-en="Projects">Réalisations</a><a href="academy.html" data-fr="Formation" data-en="Academy">Formation</a><a href="index.html#newsletter" data-fr="Newsletter" data-en="Newsletter">Newsletter</a></nav>
+  <div class="actions"><button id="langBtn" class="outline">EN</button><a class="btn small" href="index.html#quote" data-fr="Demander un devis" data-en="Request a quote">Demander un devis</a></div>
+</header>
+<main>
+  <section class="team-page-hero">
+    <div class="team-page-hero-inner">
+      <div>
+        <p class="eyebrow" data-fr="LES TALENTS QUI FONT KBEM TECHNOLOGY" data-en="THE TALENT BEHIND KBEM TECHNOLOGY">LES TALENTS QUI FONT KBEM TECHNOLOGY</p>
+        <h1 data-fr="Notre équipe" data-en="Our team">Notre équipe</h1>
+        <p data-fr="Des femmes et des hommes passionnés, aux compétences complémentaires, qui mettent leur savoir-faire au service de vos ambitions. Ensemble, nous concevons, déployons et accompagnons des solutions technologiques fiables, avec proximité, rigueur et engagement." data-en="Passionate people with complementary skills, putting their expertise at the service of your ambitions. Together, we design, deploy and support reliable technology solutions with care, rigor and commitment.">Des femmes et des hommes passionnés, aux compétences complémentaires, qui mettent leur savoir-faire au service de vos ambitions. Ensemble, nous concevons, déployons et accompagnons des solutions technologiques fiables, avec proximité, rigueur et engagement.</p>
+      </div>
+      <div class="team-promo-visual team-page-cover">
+        <img data-team-cover src="" alt="L'équipe de KBEM TECHNOLOGY" hidden>
+        <div class="team-cover-fallback" data-team-cover-fallback aria-hidden="true"><span>KBEM</span><strong>TECHNOLOGY</strong><small>ONE TEAM · ONE VISION</small></div>
+      </div>
+    </div>
+  </section>
+  <section class="section team-page-members">
+    <div class="section-head">
+      <div><p class="eyebrow" data-fr="NOS COMPÉTENCES, NOTRE FORCE" data-en="OUR SKILLS, OUR STRENGTH">NOS COMPÉTENCES, NOTRE FORCE</p><h2 data-fr="Découvrez les membres de notre équipe" data-en="Meet our team members">Découvrez les membres de notre équipe</h2></div>
+      <p data-fr="Chaque membre contribue à la qualité de nos interventions et à la réussite des projets qui nous sont confiés. Consultez leur parcours et leurs domaines d'expertise." data-en="Every team member contributes to the quality of our work and the success of the projects entrusted to us. Explore their background and areas of expertise.">Chaque membre contribue à la qualité de nos interventions et à la réussite des projets qui nous sont confiés. Consultez leur parcours et leurs domaines d'expertise.</p>
+    </div>
+    <div class="team-grid" id="teamGrid"><p>Chargement de notre équipe...</p></div>
+  </section>
+</main>
+<footer class="kbem-footer-frame">
+  <div class="kbem-footer-columns" aria-label="Informations de KBEM TECHNOLOGY">
+    <div class="kbem-footer-column kbem-footer-about">
+      <h3>KBEM TECHNOLOGY</h3>
+      <p data-fr="Entreprise IT multiservices : des solutions fiables en technologie, connectivité et sécurité pour les entreprises, institutions et particuliers." data-en="IT multiservices company: reliable technology, connectivity and security solutions for businesses, institutions and individuals.">Entreprise IT multiservices : des solutions fiables en technologie, connectivité et sécurité pour les entreprises, institutions et particuliers.</p>
+      <p class="kbem-footer-tagline" data-fr="L’expertise au service de votre réussite." data-en="Expertise serving your success.">L’expertise au service de votre réussite.</p>
+    </div>
+    <div class="kbem-footer-column">
+      <h3 data-fr="Navigation" data-en="Quick links">Navigation</h3>
+      <ul class="kbem-footer-links">
+        <li><a href="index.html#home" data-fr="Accueil" data-en="Home">Accueil</a></li>
+        <li><a href="index.html#about" data-fr="À propos" data-en="About">À propos</a></li>
+        <li><a href="index.html#services" data-fr="Services" data-en="Services">Services</a></li>
+        <li><a href="realisations.html" data-fr="Réalisations" data-en="Projects">Réalisations</a></li>
+        <li><a href="equipe.html" data-fr="Notre équipe" data-en="Our team">Notre équipe</a></li>
+        <li><a href="academy.html" data-fr="Formation" data-en="Academy">Formation</a></li>
+        <li><a href="index.html#newsletter" data-fr="Newsletter" data-en="Newsletter">Newsletter</a></li>
+      </ul>
+    </div>
+    <div class="kbem-footer-column kbem-footer-contact">
+      <h3 data-fr="Nous contacter" data-en="Contact us">Nous contacter</h3>
+      <p><strong data-fr="Adresse :" data-en="Address:">Adresse :</strong> <span id="footerCompanyAddress">Chargement...</span></p>
+      <p><strong data-fr="E-mail :" data-en="Email:">E-mail :</strong> <a id="footerCompanyEmail" href="mailto:contact@kbemtechnology.com">contact@kbemtechnology.com</a></p>
+      <p><strong data-fr="Téléphone :" data-en="Phone:">Téléphone :</strong> <span id="footerCompanyPhone">—</span></p>
+      <p id="footerCompanyWhatsappRow" hidden><strong>WhatsApp :</strong> <a id="footerCompanyWhatsapp" href="#" target="_blank" rel="noopener noreferrer"></a></p>
+      <p><strong data-fr="Heures :" data-en="Hours:">Heures :</strong> <span id="footerCompanyHours">—</span></p>
+    </div>
+    <div class="kbem-footer-column kbem-footer-social" hidden>
+      <h3 data-fr="Suivez-nous" data-en="Follow us">Suivez-nous</h3>
+      <p data-fr="Retrouvez KBEM TECHNOLOGY sur nos plateformes officielles." data-en="Connect with KBEM TECHNOLOGY on our official platforms.">Retrouvez KBEM TECHNOLOGY sur nos plateformes officielles.</p>
+      <div class="kbem-social-links" data-kbem-social-links aria-label="Réseaux sociaux KBEM TECHNOLOGY"></div>
+    </div>
+  </div>
+  <div class="kbem-footer-bottom">
+    <p>© <span id="year"></span> KBEM TECHNOLOGY. <span data-fr="Tous droits réservés." data-en="All rights reserved.">Tous droits réservés.</span></p>
+    <a href="admin.html">Administration</a>
+  </div>
+</footer>
+<script src="config.js"></script><script src="app.js"></script>
+</body>
+</html>

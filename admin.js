@@ -47,16 +47,50 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
    }
  });
 
+ // ===== PHOTO DE PRESENTATION DE L'EQUIPE =====
+ $("uploadTeamCoverBtn")?.addEventListener("click", async () => {
+   const input = $("teamCoverFile");
+   const file = input?.files?.[0];
+   if (!file) { status("teamCoverStatus", "Choisissez d'abord une photo."); return; }
+   const allowed = ["image/jpeg", "image/png", "image/webp"];
+   if (!allowed.includes(file.type)) { status("teamCoverStatus", "Format non accepté. Utilisez JPG, PNG ou WEBP."); return; }
+   if (file.size > 5 * 1024 * 1024) { status("teamCoverStatus", "La photo dépasse la limite de 5 Mo."); return; }
+   const button = $("uploadTeamCoverBtn");
+   button.disabled = true;
+   status("teamCoverStatus", "Téléversement de la photo...");
+   try {
+     const safeName = file.name.replace(/[^\w.-]/g, "_");
+     const path = "team-page/" + Date.now() + "-" + safeName;
+     const { error: uploadError } = await sb.storage.from("Team_pictures").upload(path, file, {
+       contentType: file.type, cacheControl: "3600", upsert: false
+     });
+     if (uploadError) throw uploadError;
+     const { data: publicData } = sb.storage.from("Team_pictures").getPublicUrl(path);
+     const imageUrl = publicData.publicUrl;
+     const { error: saveError } = await sb.from("company_settings").update({ team_cover_url: imageUrl }).eq("id", 1);
+     if (saveError) throw saveError;
+     $("teamCoverPreview").src = imageUrl;
+     $("teamCoverPreview").hidden = false;
+     input.value = "";
+     status("teamCoverStatus", "Photo de présentation enregistrée. Elle sera visible sur l'accueil et la page Notre équipe.");
+   } catch (error) {
+     status("teamCoverStatus", "Erreur : " + (error.message || "impossible d'enregistrer la photo."));
+   } finally {
+     button.disabled = false;
+   }
+ });
  // ===== COORDONNEES DE L'ENTREPRISE =====
  async function loadCompanySettings() {
    const form = $("companySettingsForm");
    if (!form || !sb) return;
    const { data, error } = await sb.from("company_settings")
-     .select("address,email,phone,secondary_phone,whatsapp,opening_hours,logo_url")
+     .select("address,email,phone,secondary_phone,whatsapp,opening_hours,logo_url,team_cover_url")
      .eq("id", 1).maybeSingle();
    if (error) { status("companySettingsStatus", "Erreur de chargement : " + error.message); return; }
    if (!data) { status("companySettingsStatus", "Aucune coordonnée trouvée pour l'identifiant 1."); return; }
    applyAdminCompanyLogo(data.logo_url);
+   const teamCoverPreview = $("teamCoverPreview");
+   if (teamCoverPreview) { teamCoverPreview.src = data.team_cover_url || ""; teamCoverPreview.hidden = !data.team_cover_url; }
    form.elements.address.value = data.address || "";
    form.elements.email.value = data.email || "";
    form.elements.phone.value = data.phone || "";
