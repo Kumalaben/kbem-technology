@@ -2820,3 +2820,25 @@ body:not(.admin-body) .kbem-footer-social p { color:#c4d8ec; font-size:13px; lin
 .team-cover-admin p { margin:0; color:var(--muted); font-size:13px; line-height:1.6; }
 .team-cover-admin img { width:min(100%,420px); max-height:220px; object-fit:cover; border-radius:10px; }
 @media(max-width:760px) { .team-promo-section,.team-page-hero-inner { grid-template-columns:1fr; } .team-promo-visual { min-height:250px; } .team-page-hero { padding:105px 6vw 45px; } .team-page-cover { min-height:230px; } }
+
+
+/* ===== PAGE NOTRE EQUIPE : ESPACEMENT SOUS L'ENTETE FIXE ===== */
+.team-page-hero {
+  padding-top: clamp(190px, 17vw, 230px);
+}
+.team-page-cover {
+  margin-top: 18px;
+}
+@media (max-width: 760px) {
+  .team-page-hero {
+    padding-top: 155px;
+  }
+  .team-page-cover {
+    margin-top: 12px;
+  }
+}
+@media (max-width: 680px) {
+  .team-page-hero {
+    padding-top: 140px;
+  }
+}
