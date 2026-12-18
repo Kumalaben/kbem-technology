@@ -87,7 +87,7 @@
   <div id="whatsappMessagesAdminList">Chargement des messages...</div>
 </section>
 
-<div class="admin-columns"><section class="admin-card"><h2>Ajouter un service</h2><form id="serviceForm" class="form"><input name="title_fr" placeholder="Titre en français" required><input name="title_en" placeholder="Title in English"><textarea name="description_fr" placeholder="Description en français"></textarea><textarea name="description_en" placeholder="Description in English"></textarea><label class="check"><input type="checkbox" name="is_published"> Publier immédiatement</label><button class="btn">Enregistrer le service</button><p class="form-status" id="serviceStatus"></p></form></section><section class="admin-card"><h2>Gestion des services</h2><input
+<div class="admin-columns"><section class="admin-card"><h2>Ajouter un service</h2><form id="serviceForm" class="form"><input name="title_fr" placeholder="Titre en français" required><input name="title_en" placeholder="Title in English"><textarea name="description_fr" placeholder="Description en français"></textarea><textarea name="description_en" placeholder="Description in English"></textarea><label for="serviceImageFile">Photo du service (facultatif)</label><input type="file" id="serviceImageFile" accept="image/*"><img id="serviceImagePreview" class="service-admin-preview" alt="Aperçu de la photo du service" hidden><label class="check"><input type="checkbox" name="is_published"> Publier immédiatement</label><button class="btn">Enregistrer le service</button><p class="form-status" id="serviceStatus"></p></form></section><section class="admin-card"><h2>Gestion des services</h2><input
   type="search"
   id="servicesSearch"
   placeholder="Rechercher un service par nom..."
@@ -113,6 +113,10 @@
 
     <label>Description en anglais</label>
     <textarea id="editDescriptionEn"></textarea>
+
+    <label for="editServiceImageFile">Photo du service (facultatif, choisir une nouvelle photo pour la remplacer)</label>
+    <input type="file" id="editServiceImageFile" accept="image/*">
+    <img id="editServiceImagePreview" class="service-admin-preview" alt="Aperçu de la photo du service" hidden>
 
     <div style="display:flex;gap:10px;flex-wrap:wrap;">
       <input type="hidden" id="courseEditId">

@@ -1347,6 +1347,7 @@ async function loadServices() {
 
     ${pageData.map(x => `
       <div class="list-row">
+        ${x.image_url ? `<img class="service-admin-list-image" src="${escapeHtml(x.image_url)}" alt="Photo de ${escapeHtml(x.title_fr || "service")}" loading="lazy">` : ""}
         <h3>${escapeHtml(x.title_fr || "")}</h3>
 
         <p><strong>English :</strong> ${escapeHtml(x.title_en || "")}</p>
@@ -1422,6 +1423,10 @@ async function loadServices() {
       $("editTitleEn").value = service.title_en || "";
       $("editDescriptionFr").value = service.description_fr || "";
       $("editDescriptionEn").value = service.description_en || "";
+      $("editServiceImageFile").value = "";
+      const servicePreview = $("editServiceImagePreview");
+      servicePreview.src = service.image_url || "";
+      servicePreview.hidden = !service.image_url;
 
       $("editServiceStatus").textContent = "";
       $("editServicePanel").hidden = false;
@@ -1633,7 +1638,77 @@ async function loadRecent(table, id) {
   renderRecent(key);
 }
 
- $("serviceForm").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target);const payload={title_fr:f.get("title_fr"),title_en:f.get("title_en"),description_fr:f.get("description_fr"),description_en:f.get("description_en"),is_published:f.get("is_published")==="on"};const {error}=await sb.from("services").insert(payload);status("serviceStatus",error?error.message:"Service enregistré.");if(!error){e.target.reset();loadServices();}});
+// Téléversement des photos des services dans le bucket public déjà utilisé par les réalisations.
+async function uploadServiceImage(file) {
+  if (!file) return null;
+  if (!file.type || !file.type.startsWith("image/")) {
+    throw new Error("Veuillez sélectionner un fichier image valide.");
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    throw new Error("La photo ne doit pas dépasser 5 Mo.");
+  }
+  const safeName = file.name.replace(/[^\w.-]/g, "_");
+  const path = `services/${Date.now()}-${safeName}`;
+  const { error } = await sb.storage.from("imageProjet").upload(path, file, {
+    contentType: file.type,
+    cacheControl: "3600",
+    upsert: false
+  });
+  if (error) throw error;
+  return sb.storage.from("imageProjet").getPublicUrl(path).data.publicUrl;
+}
+
+const serviceImageInput = $("serviceImageFile");
+serviceImageInput?.addEventListener("change", () => {
+  const file = serviceImageInput.files?.[0];
+  const preview = $("serviceImagePreview");
+  if (!file) { preview.hidden = true; preview.removeAttribute("src"); return; }
+  preview.src = URL.createObjectURL(file);
+  preview.hidden = false;
+});
+
+const editServiceImageInput = $("editServiceImageFile");
+editServiceImageInput?.addEventListener("change", () => {
+  const file = editServiceImageInput.files?.[0];
+  const preview = $("editServiceImagePreview");
+  if (!file) return;
+  preview.src = URL.createObjectURL(file);
+  preview.hidden = false;
+});
+
+$("serviceForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const submitButton = e.target.querySelector('button[type="submit"], button:not([type])');
+  if (submitButton) submitButton.disabled = true;
+  try {
+    let imageUrl = null;
+    const imageFile = $("serviceImageFile").files?.[0];
+    if (imageFile) {
+      status("serviceStatus", "Téléversement de la photo en cours...");
+      imageUrl = await uploadServiceImage(imageFile);
+    }
+    const payload = {
+      title_fr: f.get("title_fr"),
+      title_en: f.get("title_en"),
+      description_fr: f.get("description_fr"),
+      description_en: f.get("description_en"),
+      image_url: imageUrl,
+      is_published: f.get("is_published") === "on"
+    };
+    const { error } = await sb.from("services").insert(payload);
+    if (error) throw error;
+    status("serviceStatus", "Service enregistré avec succès.");
+    e.target.reset();
+    $("serviceImagePreview").hidden = true;
+    $("serviceImagePreview").removeAttribute("src");
+    await loadServices();
+  } catch (error) {
+    status("serviceStatus", "Erreur : " + error.message);
+  } finally {
+    if (submitButton) submitButton.disabled = false;
+  }
+});
 
 // ENREGISTRER UN PROJET
 
@@ -2179,12 +2254,20 @@ $("editServiceForm").addEventListener("submit", async event => {
 
   $("editServiceStatus").textContent = "Enregistrement en cours...";
 
-  const { error } = await sb
-    .from("services")
-    .update(updates)
-    .eq("id", id);
+  try {
+    const imageFile = $("editServiceImageFile").files?.[0];
+    if (imageFile) {
+      $("editServiceStatus").textContent = "Téléversement de la nouvelle photo...";
+      updates.image_url = await uploadServiceImage(imageFile);
+    }
 
-  if (error) {
+    const { error } = await sb
+      .from("services")
+      .update(updates)
+      .eq("id", id);
+
+    if (error) throw error;
+  } catch (error) {
     $("editServiceStatus").textContent = "Erreur : " + error.message;
     return;
   }
