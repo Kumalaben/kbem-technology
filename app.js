@@ -278,10 +278,28 @@ console.log("TITRE À AFFICHER :", data[0].title_fr);
 
 async function loadPublicTeam() {
   console.log("CHARGEMENT DE L'EQUIPE KBEM");
+  if (!sb) return;
+
+  const coverTargets = document.querySelectorAll("[data-team-cover]");
+  if (coverTargets.length) {
+    const { data: settings, error: settingsError } = await sb
+      .from("company_settings")
+      .select("team_cover_url")
+      .eq("id", 1)
+      .maybeSingle();
+    if (settingsError) console.error("Erreur image de présentation de l'équipe :", settingsError);
+    const coverUrl = settings?.team_cover_url || "";
+    coverTargets.forEach(image => {
+      image.hidden = !coverUrl;
+      image.src = coverUrl;
+    });
+    document.querySelectorAll("[data-team-cover-fallback]").forEach(fallback => {
+      fallback.hidden = Boolean(coverUrl);
+    });
+  }
 
   const grid = document.getElementById("teamGrid");
-  if (!grid || !sb) return;
-
+  if (!grid) return;
   const { data, error } = await sb
     .from("team_members")
     .select("full_name,position_fr,position_en,bio_fr,bio_en,expertise_fr,expertise_en,photo_url,linkedin_url,display_order,is_published")
