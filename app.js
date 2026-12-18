@@ -192,7 +192,7 @@ async function loadPublicServices() {
 
   const { data, error } = await sb
     .from("services")
-    .select("title_fr,title_en,description_fr,description_en,is_published,created_at")
+    .select("title_fr,title_en,description_fr,description_en,image_url,is_published,created_at")
     .eq("is_published", true)
     .order("created_at", { ascending: false });
 
@@ -207,7 +207,8 @@ async function loadPublicServices() {
       grid.innerHTML = "<p>Aucun service publié pour le moment.</p>";
     } else {
       grid.innerHTML = data.map(service => `
-        <article class="card">
+        <article class="card service-public-card">
+          ${service.image_url ? `<img class="service-public-image" src="${escapeHtml(service.image_url)}" alt="${escapeHtml(service[`title_${lang}`] || service.title_fr || "Service KBEM TECHNOLOGY")}" loading="lazy">` : ""}
           <h3>${escapeHtml(service[`title_${lang}`] || service.title_fr || "")}</h3>
           <p>${escapeHtml(service[`description_${lang}`] || service.description_fr || "")}</p>
         </article>
