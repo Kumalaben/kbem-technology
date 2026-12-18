@@ -2765,3 +2765,32 @@ body:not(.admin-body) .kbem-footer-social p { color:#c4d8ec; font-size:13px; lin
   .newsletter-subscriber-row, .newsletter-campaign-row { align-items: flex-start; flex-direction: column; }
   .newsletter-subscriber-actions { justify-content: flex-start; }
 }
+
+
+/* ===== NEWSLETTER : FORMULAIRE COMPACT, SUR LE MODELE DU DEVIS ===== */
+.newsletter-section .newsletter-form {
+  width: min(100%, 650px);
+  margin: 0 auto;
+  padding: 22px;
+  gap: 10px;
+}
+.newsletter-section .newsletter-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.newsletter-section .newsletter-form input:not([type="checkbox"]):not([type="text"][name="website"]) {
+  min-width: 0;
+  padding: 11px 12px;
+}
+.newsletter-section .newsletter-consent {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.newsletter-section .newsletter-form .btn,
+.newsletter-section .newsletter-form .form-status {
+  grid-column: 1 / -1;
+}
+@media (max-width: 680px) {
+  .newsletter-section .newsletter-form { padding: 17px; }
+  .newsletter-section .newsletter-fields { grid-template-columns: 1fr; }
+}
