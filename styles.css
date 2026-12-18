@@ -2916,3 +2916,67 @@ body:not(.admin-body) .kbem-stat-card p { text-align: justify; text-justify: int
 
 /* Les textes d'introduction restent centrés malgré la justification générale. */
 body:not(.admin-body) .quote-heading p { text-align: center; }
+
+
+/* ===== NEWSLETTER : CHAMPS ET ELEMENTS ALIGNES SUR LE MEME AXE ===== */
+.newsletter-section .newsletter-form {
+  width: min(100%, 560px);
+  margin-inline: auto;
+  justify-items: stretch;
+}
+.newsletter-section .newsletter-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  justify-items: stretch;
+  gap: 12px;
+}
+.newsletter-section .newsletter-fields input {
+  display: block;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 14px 16px;
+  text-align: left;
+  font: 14px 'DM Sans', sans-serif;
+}
+.newsletter-section .newsletter-fields input::placeholder {
+  opacity: 1;
+  overflow: visible;
+}
+.newsletter-section .newsletter-consent {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  margin: 0;
+  box-sizing: border-box;
+}
+.newsletter-section .newsletter-consent input {
+  width: auto;
+  flex: 0 0 auto;
+  margin: 3px 0 0;
+}
+.newsletter-section .newsletter-form > .btn {
+  justify-self: stretch;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  box-sizing: border-box;
+}
+.newsletter-section .newsletter-form > .form-status {
+  width: 100%;
+  margin: 0;
+  text-align: center;
+}
+@media (max-width: 680px) {
+  .newsletter-section .newsletter-form {
+    width: 100%;
+    padding: 17px;
+  }
+  .newsletter-section .newsletter-fields input {
+    width: 100%;
+    max-width: none;
+  }
+}
