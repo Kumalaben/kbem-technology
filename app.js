@@ -122,8 +122,40 @@ if (formId === "quoteForm") {
     });
   }
 
-  submitForm("contactForm", "contact_messages", "contactStatus");
   submitForm("quoteForm", "quote_requests", "quoteStatus");
+
+  // Inscription à la newsletter (traitée côté serveur pour protéger les données).
+  const newsletterForm = document.getElementById("newsletterForm");
+  if (newsletterForm) {
+    newsletterForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const status = document.getElementById("newsletterStatus");
+      const button = newsletterForm.querySelector('button[type="submit"]');
+      if (!sb) { status.textContent = "Configuration Supabase indisponible."; return; }
+      const formData = new FormData(newsletterForm);
+      const payload = {
+        action: "subscribe",
+        full_name: String(formData.get("full_name") || "").trim(),
+        email: String(formData.get("email") || "").trim(),
+        consent: formData.get("consent") === "true",
+        website: String(formData.get("website") || "")
+      };
+      button.disabled = true;
+      status.textContent = lang === "fr" ? "Enregistrement de votre abonnement..." : "Saving your subscription...";
+      try {
+        const { data, error } = await sb.functions.invoke("newsletter", { body: payload });
+        if (error) throw error;
+        if (data?.error) throw new Error(data.error);
+        status.textContent = data?.message || (lang === "fr" ? "Votre abonnement est confirmé. Merci !" : "Your subscription is confirmed. Thank you!");
+        newsletterForm.reset();
+      } catch (error) {
+        status.textContent = error.message || (lang === "fr" ? "Impossible de confirmer l’abonnement." : "Unable to confirm your subscription.");
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+
 
   // Chargement dynamique des services depuis Supabase
 
