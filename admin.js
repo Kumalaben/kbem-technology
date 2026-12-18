@@ -1216,7 +1216,6 @@ async function refresh() {
   await loadTechnologyLogosAdmin();
   await loadCompanyStatsAdmin();
   await loadNewsletterAdmin();
-  await loadNewsletterAdmin();
 
   await loadRecent("quote_requests", "quotesList");
 }
