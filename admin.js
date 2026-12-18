@@ -1044,25 +1044,6 @@ $("technologyLogoForm")?.addEventListener("submit", async event => {
    }
  });
 
-async function refresh() {
-  await loadCompanySettings();
-  await loadSocialLinksAdmin();
-  await loadWhatsappMessagesAdmin();
-  await Promise.all([
-    count("quote_requests", "quotesCount"),
-    count("applications", "appsCount")
-  ]);
-
-  await loadServices();
-  await loadProjectCategories();
-  await loadProjects();
-  await loadTeam();
-   await loadAcademyCourseAdmin();
-  await loadAcademyRegistrationsAdmin();
-  await loadTechnologyLogosAdmin();
-  await loadCompanyStatsAdmin();
-  await loadNewsletterAdmin();
-
  // ===== GESTION DE LA NEWSLETTER =====
  let newsletterSubscribersAdmin = [];
  let newsletterSubscribersPage = 1;
@@ -1215,6 +1196,27 @@ async function refresh() {
  async function loadNewsletterAdmin() {
    await Promise.all([loadNewsletterSubscribersAdmin(), loadNewsletterCampaignsAdmin()]);
  }
+
+
+async function refresh() {
+  await loadCompanySettings();
+  await loadSocialLinksAdmin();
+  await loadWhatsappMessagesAdmin();
+  await Promise.all([
+    count("quote_requests", "quotesCount"),
+    count("applications", "appsCount")
+  ]);
+
+  await loadServices();
+  await loadProjectCategories();
+  await loadProjects();
+  await loadTeam();
+   await loadAcademyCourseAdmin();
+  await loadAcademyRegistrationsAdmin();
+  await loadTechnologyLogosAdmin();
+  await loadCompanyStatsAdmin();
+  await loadNewsletterAdmin();
+  await loadNewsletterAdmin();
 
   await loadRecent("quote_requests", "quotesList");
 }
