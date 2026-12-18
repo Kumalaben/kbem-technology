@@ -3016,3 +3016,47 @@ body:not(.admin-body) .quote-heading p { text-align: center; }
   border-radius: 9px;
   margin: 8px 0 14px;
 }
+
+
+/* ===== DESCRIPTIONS DEROULANTES DES SERVICES ===== */
+.service-public-info { padding: 0 25px; }
+.service-public-info h3 { margin: 0 0 14px; }
+.service-description-toggle,
+.service-admin-description-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px 15px;
+  border: 1px solid var(--cyan);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--blue);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .3s ease;
+}
+.service-description-toggle:hover,
+.service-admin-description-toggle:hover {
+  background: var(--cyan);
+  color: var(--navy);
+}
+.service-description-content,
+.service-admin-description-content {
+  margin-top: 14px;
+  padding: 16px;
+  border-left: 3px solid var(--cyan);
+  border-radius: 0 8px 8px 0;
+  background: rgba(53, 197, 255, .06);
+  animation: teamJourneyAppear .3s ease;
+}
+.service-description-content[hidden],
+.service-admin-description-content[hidden] { display: none; }
+.service-description-content p,
+.service-admin-description-content p {
+  margin: 0;
+  line-height: 1.7;
+  white-space: pre-line;
+}
+.service-admin-description-toggle { margin: 12px 0; }
