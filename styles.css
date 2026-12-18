@@ -2892,3 +2892,6 @@ body:not(.admin-body) .kbem-stat-card p { text-align: justify; text-justify: int
 @media (max-width: 680px) {
   .newsletter-section .newsletter-form { width: min(100%, 500px); padding: 16px; }
 }
+
+/* Les textes d'introduction restent centrés malgré la justification générale. */
+body:not(.admin-body) .quote-heading p { text-align: center; }
