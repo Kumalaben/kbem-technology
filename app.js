@@ -61,14 +61,32 @@ loadPublicTeam();
     });
   }
 
-  // Menu mobile
-  const menuBtn = document.getElementById("menuBtn");
+  // Menu mobile et tablette : ouverture/fermeture sur toutes les pages publiques.
+  // Les identifiants diffèrent sur la page Academy.
+  document.querySelectorAll(".topbar").forEach(topbar => {
+    const menuBtn = topbar.querySelector(".menu");
+    const nav = topbar.querySelector("nav");
 
-  if (menuBtn) {
+    if (!menuBtn || !nav) return;
+
     menuBtn.addEventListener("click", () => {
-      document.getElementById("nav").classList.toggle("open");
+      nav.classList.toggle("open");
     });
-  }
+
+    // Après le choix d'une rubrique, refermer immédiatement le menu.
+    nav.addEventListener("click", event => {
+      const selectedLink = event.target.closest("a");
+      if (!selectedLink) return;
+
+      nav.classList.remove("open");
+      menuBtn.setAttribute("aria-expanded", "false");
+    });
+
+    menuBtn.setAttribute("aria-expanded", nav.classList.contains("open") ? "true" : "false");
+    menuBtn.addEventListener("click", () => {
+      menuBtn.setAttribute("aria-expanded", nav.classList.contains("open") ? "true" : "false");
+    });
+  });
 
   // Formulaires
   async function submitForm(formId, table, statusId) {
