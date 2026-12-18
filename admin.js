@@ -1352,13 +1352,14 @@ async function loadServices() {
 
         <p><strong>English :</strong> ${escapeHtml(x.title_en || "")}</p>
 
-        <p><strong>Description FR :</strong>
-          ${escapeHtml(x.description_fr || "Non renseignée")}
-        </p>
-
-        <p><strong>Description EN :</strong>
-          ${escapeHtml(x.description_en || "Not provided")}
-        </p>
+        <button type="button" class="service-admin-description-toggle" aria-expanded="false">
+          <span>Voir les descriptions</span>
+          <span class="team-journey-arrow">⌄</span>
+        </button>
+        <div class="service-admin-description-content" hidden>
+          <p><strong>Description FR :</strong> ${escapeHtml(x.description_fr || "Non renseignée")}</p>
+          <p><strong>Description EN :</strong> ${escapeHtml(x.description_en || "Not provided")}</p>
+        </div>
 
         <span>${x.is_published ? "Publié" : "Brouillon"}</span>
 
@@ -1479,6 +1480,20 @@ async function loadServices() {
     });
   });
 }
+
+
+// OUVRIR / FERMER LES DESCRIPTIONS DES SERVICES DANS L'ADMINISTRATION
+document.addEventListener("click", event => {
+  const button = event.target.closest(".service-admin-description-toggle");
+  if (!button) return;
+  const content = button.nextElementSibling;
+  if (!content) return;
+  const isOpen = button.getAttribute("aria-expanded") === "true";
+  content.hidden = isOpen;
+  button.setAttribute("aria-expanded", String(!isOpen));
+  button.querySelector("span:first-child").textContent = isOpen ? "Voir les descriptions" : "Fermer les descriptions";
+  button.querySelector(".team-journey-arrow").textContent = isOpen ? "⌄" : "⌃";
+});
 
 // ===== RECHERCHE DES SERVICES =====
 

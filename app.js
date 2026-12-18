@@ -209,8 +209,16 @@ async function loadPublicServices() {
       grid.innerHTML = data.map(service => `
         <article class="card service-public-card">
           ${service.image_url ? `<img class="service-public-image" src="${escapeHtml(service.image_url)}" alt="${escapeHtml(service[`title_${lang}`] || service.title_fr || "Service KBEM TECHNOLOGY")}" loading="lazy">` : ""}
-          <h3>${escapeHtml(service[`title_${lang}`] || service.title_fr || "")}</h3>
-          <p>${escapeHtml(service[`description_${lang}`] || service.description_fr || "")}</p>
+          <div class="service-public-info">
+            <h3>${escapeHtml(service[`title_${lang}`] || service.title_fr || "")}</h3>
+            <button type="button" class="service-description-toggle" aria-expanded="false">
+              <span>${lang === "fr" ? "Voir la description" : "View description"}</span>
+              <span class="team-journey-arrow">⌄</span>
+            </button>
+            <div class="service-description-content" hidden>
+              <p>${escapeHtml(service[`description_${lang}`] || service.description_fr || (lang === "fr" ? "Description à venir." : "Description coming soon."))}</p>
+            </div>
+          </div>
         </article>
       `).join("");
     }
@@ -380,6 +388,22 @@ async function loadPublicTeam() {
   `).join("");
 }
 
+
+
+// OUVRIR / FERMER LA DESCRIPTION D'UN SERVICE
+document.addEventListener("click", event => {
+  const button = event.target.closest(".service-description-toggle");
+  if (!button) return;
+  const content = button.nextElementSibling;
+  if (!content) return;
+  const isOpen = button.getAttribute("aria-expanded") === "true";
+  content.hidden = isOpen;
+  button.setAttribute("aria-expanded", String(!isOpen));
+  button.querySelector("span:first-child").textContent = isOpen
+    ? (lang === "fr" ? "Voir la description" : "View description")
+    : (lang === "fr" ? "Fermer la description" : "Close description");
+  button.querySelector(".team-journey-arrow").textContent = isOpen ? "⌄" : "⌃";
+});
 
 // OUVRIR / FERMER LE PARCOURS D'UN MEMBRE
 document.addEventListener("click", event => {
