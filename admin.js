@@ -1110,13 +1110,49 @@ $("technologyLogoForm")?.addEventListener("submit", async event => {
      '<article class="newsletter-campaign-row"><div><strong>' + escapeHtml(item.subject) +
      '</strong><small>' + (item.created_at ? escapeHtml(new Date(item.created_at).toLocaleString("fr-FR")) : "") +
      '</small><span>' + Number(item.sent_count || 0) + ' envoyé(s) · ' + Number(item.failed_count || 0) +
-     ' échec(s) · ' + Number(item.total_recipients || 0) + ' destinataire(s)</span></div><span class="newsletter-status ' +
+     ' échec(s) · ' + Number(item.total_recipients || 0) + ' destinataire(s)</span></div><div class="newsletter-subscriber-actions"><span class="newsletter-status ' +
      (item.status === "sent" ? "is-active" : (item.status === "failed" || item.status === "partial" ? "is-inactive" : "")) +
      '">' + ({draft:"Brouillon",sending:"En cours",sent:"Envoyée",partial:"Partielle",failed:"Échec"}[item.status] || escapeHtml(item.status)) +
-     '</span></article>'
-   ).join("") : "<p>Aucune campagne envoyée pour le moment.</p>";
+     '</span>' + (item.status === "draft" ? '<button type="button" class="btn small" data-newsletter-send="' + item.id + '">Envoyer cette campagne</button>' : '') +
+     '</div></article>'
+   ).join("") : "<p>Aucune campagne enregistrée pour le moment.</p>";
  }
 
+ async function sendNewsletterCampaign(campaignId) {
+   if (!sb || !campaignId) return;
+   const { data: userData, error: userError } = await sb.auth.getUser();
+   if (userError || !userData.user) {
+     status("newsletterCampaignStatus", "Votre session a expiré. Reconnectez-vous.");
+     return;
+   }
+   const confirmed = confirm("Confirmer l’envoi de cette campagne à TOUS les abonnés actifs ? Cette action enverra réellement les e-mails.");
+   if (!confirmed) return;
+   const button = document.querySelector('[data-newsletter-send="' + campaignId + '"]');
+   if (button) button.disabled = true;
+   status("newsletterCampaignStatus", "Envoi de la campagne en cours…");
+   try {
+     const { data, error } = await sb.functions.invoke("newsletter", {
+       body: { action: "send", campaign_id: campaignId }
+     });
+     if (error) throw error;
+     if (data?.error) throw new Error(data.error);
+     status("newsletterCampaignStatus", "Campagne terminée : " + Number(data.sent || 0) +
+       " e-mail(s) envoyé(s), " + Number(data.failed || 0) + " échec(s).");
+     await loadNewsletterCampaignsAdmin();
+     await loadNewsletterSubscribersAdmin();
+   } catch (error) {
+     status("newsletterCampaignStatus", "Envoi non terminé : " + (error.message || "erreur inconnue") +
+       ". Vérifiez la configuration e-mail et l’historique.");
+     await loadNewsletterCampaignsAdmin();
+   } finally {
+     if (button) button.disabled = false;
+   }
+ }
+
+ $("newsletterCampaignsList")?.addEventListener("click", event => {
+   const button = event.target.closest("[data-newsletter-send]");
+   if (button) sendNewsletterCampaign(button.dataset.newsletterSend);
+ });
  $("newsletterSubscribersSearch")?.addEventListener("input", () => {
    newsletterSubscribersPage = 1;
    renderNewsletterSubscribers();
@@ -1158,41 +1194,36 @@ $("technologyLogoForm")?.addEventListener("submit", async event => {
    if (!sb) return;
    const subjectValue = $("newsletterSubject").value.trim();
    const bodyValue = $("newsletterBody").value.trim();
-   if (!subjectValue || !bodyValue) { status("newsletterCampaignStatus", "Renseignez l’objet et le message."); return; }
+   if (!subjectValue || !bodyValue) {
+     status("newsletterCampaignStatus", "Renseignez l’objet et le message.");
+     return;
+   }
    const { data: userData, error: userError } = await sb.auth.getUser();
-   if (userError || !userData.user) { status("newsletterCampaignStatus", "Votre session a expiré. Reconnectez-vous."); return; }
-   const button = $("newsletterSendBtn");
-   if (!confirm("Envoyer cette newsletter à tous les abonnés actifs ? Cette action déclenchera l’envoi des e-mails.")) return;
+   if (userError || !userData.user) {
+     status("newsletterCampaignStatus", "Votre session a expiré. Reconnectez-vous.");
+     return;
+   }
+   const button = $("newsletterSaveDraftBtn");
    button.disabled = true;
-   status("newsletterCampaignStatus", "Préparation de la campagne...");
+   status("newsletterCampaignStatus", "Enregistrement du brouillon… Aucun e-mail ne sera envoyé.");
    try {
      const { data: campaign, error: insertError } = await sb.from("newsletter_campaigns").insert({
        subject: subjectValue,
        preview_text: $("newsletterPreview").value.trim() || null,
        body: bodyValue,
+       status: "draft",
        created_by: userData.user.id
      }).select("*").single();
      if (insertError) throw insertError;
-     status("newsletterCampaignStatus", "Envoi en cours vers les abonnés actifs...");
-     const { data, error } = await sb.functions.invoke("newsletter", {
-       body: { action: "send", campaign_id: campaign.id }
-     });
-     if (error) throw error;
-     if (data?.error) throw new Error(data.error);
-     status("newsletterCampaignStatus", "Campagne terminée : " + Number(data.sent || 0) +
-       " e-mail(s) envoyé(s), " + Number(data.failed || 0) + " échec(s).");
+     status("newsletterCampaignStatus", "Brouillon enregistré avec succès. Aucun e-mail n’a été envoyé.");
      $("newsletterCampaignForm").reset();
      await loadNewsletterCampaignsAdmin();
-     await loadNewsletterSubscribersAdmin();
    } catch (error) {
-     status("newsletterCampaignStatus", "Envoi non terminé : " + (error.message || "erreur inconnue") +
-       ". Vérifiez la configuration e-mail et l’historique.");
-     await loadNewsletterCampaignsAdmin();
+     status("newsletterCampaignStatus", "Impossible d’enregistrer le brouillon : " + (error.message || "erreur inconnue"));
    } finally {
      button.disabled = false;
    }
  });
-
  async function loadNewsletterAdmin() {
    await Promise.all([loadNewsletterSubscribersAdmin(), loadNewsletterCampaignsAdmin()]);
  }

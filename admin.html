@@ -638,8 +638,8 @@
 
 
 <section class="admin-card newsletter-campaign-card" id="newsletterCampaignAdminCard">
-  <h2>Rédiger et envoyer une newsletter</h2>
-  <p>Rédigez une information, une actualité ou une annonce. Elle sera envoyée par e-mail à tous les abonnés actifs. Chaque destinataire disposera d’un lien de désabonnement.</p>
+  <h2>Préparer une campagne newsletter</h2>
+  <p>Rédigez et enregistrez d’abord votre campagne comme brouillon. Aucun e-mail ne sera envoyé lors de l’enregistrement. L’envoi se déclenche uniquement depuis le bouton dédié dans l’historique, après confirmation.</p>
   <form id="newsletterCampaignForm" class="form newsletter-admin-form">
     <label for="newsletterSubject">Objet de l’e-mail</label>
     <input id="newsletterSubject" maxlength="180" placeholder="Ex. Découvrez nos nouvelles solutions IT" required>
@@ -648,7 +648,8 @@
     <label for="newsletterBody">Votre message</label>
     <textarea id="newsletterBody" rows="9" maxlength="12000" placeholder="Bonjour,\n\nNous avons le plaisir de vous informer..." required></textarea>
     <small class="form-help">Le texte sera présenté dans un e-mail aux couleurs de KBEM TECHNOLOGY. Les retours à la ligne seront conservés.</small>
-    <button type="submit" class="btn" id="newsletterSendBtn">Envoyer à tous les abonnés actifs</button>
+    <button type="submit" class="btn" id="newsletterSaveDraftBtn">Enregistrer le brouillon</button>
+    <small class="form-help">L’enregistrement ne déclenche aucun envoi. Vous pourrez retrouver le brouillon dans l’historique.</small>
     <p id="newsletterCampaignStatus" class="form-status" role="status" aria-live="polite"></p>
   </form>
   <h3>Historique des campagnes</h3>
