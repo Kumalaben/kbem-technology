@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "kbem-technology",
+  "name": "rackrdc",
   "compatibility_date": "2026-12-10",
   "observability": {
     "enabled": true

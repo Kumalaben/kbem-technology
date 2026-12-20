@@ -1,6 +1,6 @@
 
 (() => {
-const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABASE_URL.startsWith("https://")&&typeof c.SUPABASE_ANON_KEY==="string"&&(c.SUPABASE_ANON_KEY.startsWith("ey")||c.SUPABASE_ANON_KEY.startsWith("sb_publishable_"));
+const c=window.RACKRDC_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABASE_URL.startsWith("https://")&&typeof c.SUPABASE_ANON_KEY==="string"&&(c.SUPABASE_ANON_KEY.startsWith("ey")||c.SUPABASE_ANON_KEY.startsWith("sb_publishable_"));
  const sb=ready?window.supabase.createClient(c.SUPABASE_URL,c.SUPABASE_ANON_KEY):null;
  const $=id=>document.getElementById(id), status=(id,msg)=>$(id).textContent=msg;
  if(!sb){status("loginStatus","Ajoutez d'abord l'URL et la clé publique Supabase dans config.js.");}
@@ -10,7 +10,7 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
 
 
  // ===== GESTION DU LOGO DE L'ENTREPRISE =====
- const DEFAULT_COMPANY_LOGO = "assets/kbem-logo.svg";
+ const DEFAULT_COMPANY_LOGO = "assets/rackrdc-logo.svg";
  function applyAdminCompanyLogo(url) {
    const logo = url || DEFAULT_COMPANY_LOGO;
    const preview = $("companyLogoPreview");
@@ -38,7 +38,7 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
      const { error: saveError } = await sb.from("company_settings").update({ logo_url: logoUrl }).eq("id", 1);
      if (saveError) throw saveError;
      applyAdminCompanyLogo(logoUrl);
-     status("companyLogoStatus", "Logo mis à jour avec succès sur KBEM TECHNOLOGY et KBEM Academy.");
+     status("companyLogoStatus", "Logo mis à jour avec succès sur RACKRDC et RACKRDC Academy.");
      fileInput.value = "";
    } catch (error) {
      status("companyLogoStatus", "Erreur : " + (error.message || "impossible d'enregistrer le logo."));
@@ -239,7 +239,7 @@ const c=window.KBEM_CONFIG||{}, ready=typeof c.SUPABASE_URL==="string"&&c.SUPABA
      adminWhatsappMessages = [{
        id: "whatsapp-default",
        title: "Demande générale",
-       message: "Bonjour KBEM TECHNOLOGY, je souhaite obtenir des informations sur vos services.",
+       message: "Bonjour RACKRDC, je souhaite obtenir des informations sur vos services.",
        is_active: true
      }];
      const { error: seedError } = await persistSocialLinksConfig({ whatsapp_messages: adminWhatsappMessages });
@@ -2381,10 +2381,10 @@ $("cancelEdit").addEventListener("click", () => {
  sb?.auth.getSession().then(({data})=>{if(data.session)showDashboard(data.session.user);});
 
 
-// ===== KBEM ACADEMY : GESTION DES FORMATIONS =====
+// ===== RACKRDC ACADEMY : GESTION DES FORMATIONS =====
 
 
-// ===== KBEM ACADEMY : GESTION DES FORMATIONS =====
+// ===== RACKRDC ACADEMY : GESTION DES FORMATIONS =====
 
 
 async function loadAcademyCourseAdmin() {
@@ -2800,7 +2800,7 @@ window.changeAcademyRegistrationsPage = function(direction) {
 
 
  
-// ===== MODIFIER UNE INSCRIPTION KBEM ACADEMY =====
+// ===== MODIFIER UNE INSCRIPTION RACKRDC ACADEMY =====
 
 window.updateAcademyRegistration = async function(id) {
   const amountPaid = Number($(`paid-${id}`).value);
@@ -2832,7 +2832,7 @@ window.updateAcademyRegistration = async function(id) {
 };
 
 
-// ===== SUPPRIMER UNE INSCRIPTION KBEM ACADEMY =====
+// ===== SUPPRIMER UNE INSCRIPTION RACKRDC ACADEMY =====
 
 window.deleteAcademyRegistration = async function(id) {
   const confirmation = confirm(

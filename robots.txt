@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /admin
-Sitemap: https://kbem-technology.benkumala1.workers.dev/sitemap.xml
+Sitemap: https://rackrdc.benkumala1.workers.dev/sitemap.xml
