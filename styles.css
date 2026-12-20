@@ -5,7 +5,7 @@
   margin:25px 0 12px;
   color:#ffffff;
 }.card p{font-size:13px;line-height:1.7;color:#a8bad0}.empty-state{border:1px dashed #c8d5e5;border-radius:15px;min-height:170px;display:flex;align-items:center;justify-content:center;gap:10px;color:#73839a}.empty-state b{color:var(--blue)}.empty-state span{margin-left:10px}.academy{background:#edf5ff;display:flex;align-items:center;justify-content:space-between;gap:30px}.academy>div:first-child{max-width:650px}.academy .btn{margin-top:15px}.academy-mark{font:800 150px Manrope;color:#c7ddfa;letter-spacing:-.12em}.academy-mark span{color:#1677ff}.contact-section{background:#f7f9fc;display:grid;grid-template-columns:1fr 1fr;gap:9vw}.contact-note{margin-top:30px;font-size:14px}.contact-note small{font-size:10px}.form{display:grid;gap:12px;background:#fff;padding:27px;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 35px #102a4a0b}.form h3{margin:0 0 5px}.form input,.form textarea{width:100%;padding:13px 14px;border:1px solid #dce4ee;border-radius:6px;font:14px 'DM Sans';outline-color:#1688ff}.form textarea{min-height:110px;resize:vertical}.form-status{font-size:12px;color:#087d50;overflow-wrap:anywhere}.quote-section{display:grid;grid-template-columns:1fr 1.2fr;gap:8vw;align-items:start}.compact{grid-template-columns:1fr 1fr}.compact textarea,.compact button,.compact .form-status{grid-column:1/-1}footer{background:#061123;color:#c4d0df;padding:35px 8vw;display:flex;justify-content:space-between;align-items:center;gap:20px;font-size:12px}footer .brand{color:#fff}footer p{color:#8fa0b6}.admin-body{background:#f3f6fb;min-height:100vh}.admin-wrap{max-width:1150px;margin:55px auto;padding:0 24px}.admin-card{background:#fff;padding:28px;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 35px #102a4a08}.admin-card h2{font-size:19px}.admin-card .form{box-shadow:none;padding:0;border:0}.admin-wrap h1{font-size:34px}.admin-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}.admin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:20px}.admin-tile{background:#0b1d37;color:white;padding:22px;border-radius:10px}.admin-tile b{display:block;font:800 30px Manrope;color:#45baff}.admin-tile span{font-size:12px;color:#c1d2e7}.admin-columns{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}.list-row{padding:12px 0;border-bottom:1px solid var(--line);display:grid;gap:5px;font-size:13px}.list-row span,.list-row small{color:var(--muted);overflow-wrap:anywhere}.delete-btn{justify-self:start;border:0;background:#fff0f0;color:#b42318;border-radius:5px;padding:6px 9px;cursor:pointer}.check{display:flex;gap:8px;font-size:13px;color:var(--muted)}[hidden]{display:none!important}@media(max-width:900px){.topbar{padding:0 4vw}.topbar nav{gap:12px}.cards{grid-template-columns:repeat(2,1fr)}.hero{padding:65px 6vw}.section{padding:75px 6vw}}@media(max-width:680px){.topbar{height:70px}.topbar nav{display:none;position:absolute;top:70px;left:0;right:0;background:white;padding:20px;flex-direction:column}.topbar nav.open{display:flex}.menu{display:block;border:0;background:none;font-size:23px}.actions .btn{display:none}.hero{grid-template-columns:1fr;padding:65px 7vw}.hero-visual{height:330px}.stats{gap:20px}.stats span{font-size:9px}.intro,.contact-section,.quote-section,.admin-columns{grid-template-columns:1fr}.section-head{display:block}.cards{grid-template-columns:1fr}.academy-mark{font-size:90px}.compact{grid-template-columns:1fr}.compact>*{grid-column:1!important}footer{flex-direction:column;align-items:flex-start}.admin-grid{grid-template-columns:1fr}.admin-heading{align-items:flex-start;gap:15px;flex-direction:column}}
-/* KBEM - Boutons administration */
+/* RACKRDC - Boutons administration */
 .list-row button {
   border: none;
   padding: 10px 18px;
@@ -115,7 +115,7 @@
   color:#a8bad0;
   line-height:1.7;
 }
-/* ===== KBEM PROJECTS DESIGN ===== */
+/* ===== RACKRDC PROJECTS DESIGN ===== */
 
 .project-card {
   background: linear-gradient(145deg, #102744, #0a1b31);
@@ -160,7 +160,7 @@
   line-height: 1.7;
   margin: 0 20px 22px;
 }
-/* ===== KBEM PROJECT LIGHTBOX ===== */
+/* ===== RACKRDC PROJECT LIGHTBOX ===== */
 
 #projectLightbox {
   position: fixed;
@@ -244,7 +244,7 @@
 }
 
 
-/* ===== KBEM LIGHTBOX INFORMATION ===== */
+/* ===== RACKRDC LIGHTBOX INFORMATION ===== */
 
 .lightbox-content {
   display: flex;
@@ -285,7 +285,7 @@
     font-size: 12px;
   }
 }
-/* ===== KBEM VALUES SECTION ===== */
+/* ===== RACKRDC VALUES SECTION ===== */
 
 .values-section {
   background: #fff;
@@ -350,7 +350,7 @@
   }
 }
 
-/* ===== KBEM STRATEGIC OBJECTIVES ===== */
+/* ===== RACKRDC STRATEGIC OBJECTIVES ===== */
 
 .objectives-section {
   background: #fff;
@@ -413,7 +413,7 @@
     grid-template-columns: 1fr;
   }
 }
-/* ===== KBEM WHY CHOOSE US ===== */
+/* ===== RACKRDC WHY CHOOSE US ===== */
 
 .why-section {
   background: #fff;
@@ -505,7 +505,7 @@
     padding: 0 18px 18px;
   }
 }
-/* ===== KBEM TEAM SECTION ===== */
+/* ===== RACKRDC TEAM SECTION ===== */
 
 .team-section {
   background: #fff;
@@ -666,7 +666,7 @@
 }
 
 
-/* ===== KBEM ACADEMY : CARTES FORMATIONS ===== */
+/* ===== RACKRDC ACADEMY : CARTES FORMATIONS ===== */
 
 .academy-course-card {
   background: #ffffff;
@@ -740,7 +740,7 @@
 }
 
 
-/* ===== KBEM ACADEMY - CARTES DEROULANTES ===== */
+/* ===== RACKRDC ACADEMY - CARTES DEROULANTES ===== */
 
 .academy-course-card {
   background: linear-gradient(145deg, #0b1e38, #071326);
@@ -827,7 +827,7 @@
 
 
 
-/* ===== KBEM ACADEMY : DESIGN IDENTIQUE AUX CARTES EQUIPE ===== */
+/* ===== RACKRDC ACADEMY : DESIGN IDENTIQUE AUX CARTES EQUIPE ===== */
 
 #academyGrid,
 #academyArchives {
@@ -1029,7 +1029,7 @@
 }
 
 
-/* ===== DESIGN PROFESSIONNEL DES FORMULAIRES KBEM ===== */
+/* ===== DESIGN PROFESSIONNEL DES FORMULAIRES RACKRDC ===== */
 
 .contact-section,
 .quote-section {
@@ -1188,7 +1188,7 @@
 }
 
 
-/* ===== LOGO DYNAMIQUE KBEM ===== */
+/* ===== LOGO DYNAMIQUE RACKRDC ===== */
 .brand { display: inline-flex; align-items: center; gap: 12px; }
 .brand-logo { display: block; width: 54px; height: 54px; object-fit: contain; flex: 0 0 auto; }
 .admin-body .topbar .brand-logo { width: 48px; height: 48px; }
@@ -1198,7 +1198,7 @@
 @media(max-width:600px) { .brand-logo { width: 42px; height: 42px; } .company-logo-manager { align-items: flex-start; } }
 
 
-/* ===== AGRANDISSEMENT DU LOGO KBEM ===== */
+/* ===== AGRANDISSEMENT DU LOGO RACKRDC ===== */
 .topbar {
   height: 96px;
 }
@@ -1224,7 +1224,7 @@
 }
 
 
-/* ===== LOGO KBEM : VISIBILITE RENFORCEE ===== */
+/* ===== LOGO RACKRDC : VISIBILITE RENFORCEE ===== */
 .topbar {
   min-height: 132px;
   height: 132px;
@@ -2020,7 +2020,7 @@ body:not(.admin-body) .hero {
 }
 
 
-/* ===== EN-TETE KBEM : CADRE AJUSTE ET ALIGNEMENT HORIZONTAL ===== */
+/* ===== EN-TETE RACKRDC : CADRE AJUSTE ET ALIGNEMENT HORIZONTAL ===== */
 .home-floating-nav {
   position: fixed !important;
   top: 12px !important;
@@ -2485,7 +2485,7 @@ body:not(.admin-body) .kbem-footer-contact a:hover {
 body:not(.admin-body) .kbem-footer-contact p { overflow-wrap: anywhere; }
 
 
-/* ===== RESEAUX SOCIAUX KBEM : PIED DE PAGE ET ADMINISTRATION ===== */
+/* ===== RESEAUX SOCIAUX RACKRDC : PIED DE PAGE ET ADMINISTRATION ===== */
 body:not(.admin-body) .kbem-footer-columns { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 body:not(.admin-body) .kbem-footer-social p { color:#c4d8ec; font-size:13px; line-height:1.65; }
 .kbem-social-links { display:flex; flex-wrap:wrap; align-items:flex-start; gap:10px; margin-top:15px; }
@@ -2603,7 +2603,7 @@ body:not(.admin-body) .kbem-footer-social p { color:#c4d8ec; font-size:13px; lin
   object-fit: contain;
 }
 
-/* Statistiques KBEM TECHNOLOGY */
+/* Statistiques RACKRDC */
 .kbem-stats-section { background: linear-gradient(135deg, #071326, #0b1e38); color: #fff; }
 .kbem-stats-section .section-head h2, .kbem-stats-section .section-head p { color: #fff; }
 .kbem-stats-section .section-head .eyebrow { color: #35c5ff; }
@@ -2740,7 +2740,7 @@ body:not(.admin-body) .kbem-footer-social p { color:#c4d8ec; font-size:13px; lin
   margin: 0 auto;
 }
 
-/* ===== NEWSLETTER KBEM TECHNOLOGY ===== */
+/* ===== NEWSLETTER RACKRDC ===== */
 .newsletter-section { display: block; background: linear-gradient(180deg, #f7faff 0%, #edf5ff 100%); }
 .newsletter-section .quote-heading { max-width: 850px; margin: 0 auto 32px; text-align: center; }
 .newsletter-form { width: min(100%, 850px); margin: 0 auto; padding: 32px; border: 1px solid #dce8f5; border-radius: 18px; box-shadow: 0 18px 50px rgba(7, 19, 38, .08); }
@@ -2844,7 +2844,7 @@ body:not(.admin-body) .kbem-footer-social p { color:#c4d8ec; font-size:13px; lin
 }
 
 
-/* Ancrage précis des formulaires avec l'en-tête fixe KBEM */
+/* Ancrage précis des formulaires avec l'en-tête fixe RACKRDC */
 #newsletterForm,
 #quoteForm {
   scroll-margin-top: 145px;
@@ -3062,7 +3062,7 @@ body:not(.admin-body) .quote-heading p { text-align: center; }
 .service-admin-description-toggle { margin: 12px 0; }
 
 
-/* ===== KBEM VISUAL POLISH — COUCHE 100% PRESENTATION ===== */
+/* ===== RACKRDC VISUAL POLISH — COUCHE 100% PRESENTATION ===== */
 /* Cette couche ne modifie ni le contenu HTML, ni les textes, ni les interactions. */
 body:not(.admin-body) {
   background: #f7faff;
