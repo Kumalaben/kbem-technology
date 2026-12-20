@@ -3283,3 +3283,36 @@ body:not(.admin-body) button:focus-visible {
   }
 }
 /* ===== FIN DE LA COUCHE VISUELLE ===== */
+
+
+/* ===== RACKRDC : REDUCTION DU LOGO DANS L'ENTETE ===== */
+/* Réduction du logo sans modifier les autres contenus ni les fonctionnalités. */
+.home-floating-nav {
+  grid-template-columns: clamp(150px, 17vw, 240px) minmax(0, 1fr) auto !important;
+}
+.home-floating-nav .brand {
+  width: clamp(150px, 17vw, 240px) !important;
+  height: auto !important;
+}
+.home-floating-nav .brand-logo {
+  width: 100% !important;
+  height: auto !important;
+}
+@media (max-width: 1100px) {
+  .home-floating-nav {
+    grid-template-columns: minmax(0, 1fr) auto auto !important;
+  }
+  .home-floating-nav .brand {
+    width: clamp(125px, 16vw, 175px) !important;
+  }
+}
+@media (max-width: 680px) {
+  .home-floating-nav .brand {
+    width: 110px !important;
+  }
+  .home-floating-nav .brand-logo {
+    width: 100% !important;
+    height: auto !important;
+  }
+}
+/* ===== FIN REDUCTION LOGO ===== */
