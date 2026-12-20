@@ -1,3 +1,5 @@
-# kbem-technology
-Corporate website and management platform for KBEM TECHNOLOGY
-GitHub to Cloudflare automatic deployment test.
+# RACKRDC
+
+Site institutionnel et plateforme d'administration de RACKRDC — Réseau, Administration, Cybersécurité et Connexion en RDC.
+
+Déploiement Cloudflare Workers avec Wrangler.
