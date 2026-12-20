@@ -3285,34 +3285,54 @@ body:not(.admin-body) button:focus-visible {
 /* ===== FIN DE LA COUCHE VISUELLE ===== */
 
 
-/* ===== RACKRDC : REDUCTION DU LOGO DANS L'ENTETE ===== */
-/* Réduction du logo sans modifier les autres contenus ni les fonctionnalités. */
+/* ===== RACKRDC : LOGO D'ENTETE PLUS COMPACT ===== */
+/* Le logo seul est réduit ; les logos du pied de page et de l'administration restent inchangés. */
 .home-floating-nav {
-  grid-template-columns: clamp(150px, 17vw, 240px) minmax(0, 1fr) auto !important;
+  grid-template-columns: 112px minmax(0, 1fr) auto !important;
 }
 .home-floating-nav .brand {
-  width: clamp(150px, 17vw, 240px) !important;
+  width: 96px !important;
+  min-width: 96px !important;
   height: auto !important;
+  justify-self: start !important;
 }
 .home-floating-nav .brand-logo {
-  width: 100% !important;
-  height: auto !important;
+  display: block !important;
+  width: 96px !important;
+  height: 96px !important;
+  min-width: 0 !important;
+  max-width: 96px !important;
+  max-height: 96px !important;
+  object-fit: contain !important;
 }
 @media (max-width: 1100px) {
   .home-floating-nav {
-    grid-template-columns: minmax(0, 1fr) auto auto !important;
+    grid-template-columns: 82px auto auto !important;
   }
   .home-floating-nav .brand {
-    width: clamp(125px, 16vw, 175px) !important;
+    width: 76px !important;
+    min-width: 76px !important;
+  }
+  .home-floating-nav .brand-logo {
+    width: 76px !important;
+    height: 76px !important;
+    max-width: 76px !important;
+    max-height: 76px !important;
   }
 }
 @media (max-width: 680px) {
+  .home-floating-nav {
+    grid-template-columns: 64px auto auto !important;
+  }
   .home-floating-nav .brand {
-    width: 110px !important;
+    width: 60px !important;
+    min-width: 60px !important;
   }
   .home-floating-nav .brand-logo {
-    width: 100% !important;
-    height: auto !important;
+    width: 60px !important;
+    height: 60px !important;
+    max-width: 60px !important;
+    max-height: 60px !important;
   }
 }
-/* ===== FIN REDUCTION LOGO ===== */
+/* ===== FIN LOGO D'ENTETE PLUS COMPACT ===== */
