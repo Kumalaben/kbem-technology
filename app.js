@@ -1,5 +1,5 @@
 (() => {
-  const cfg = window.KBEM_CONFIG || {};
+  const cfg = window.RACKRDC_CONFIG || window.KBEM_CONFIG || {};
 
   const ready =
     typeof cfg.SUPABASE_URL === "string" &&
@@ -208,7 +208,7 @@ async function loadPublicServices() {
     } else {
       grid.innerHTML = data.map(service => `
         <article class="card service-public-card">
-          ${service.image_url ? `<img class="service-public-image" src="${escapeHtml(service.image_url)}" alt="${escapeHtml(service[`title_${lang}`] || service.title_fr || "Service KBEM TECHNOLOGY")}" loading="lazy">` : ""}
+          ${service.image_url ? `<img class="service-public-image" src="${escapeHtml(service.image_url)}" alt="${escapeHtml(service[`title_${lang}`] || service.title_fr || "Service RACKRDC")}" loading="lazy">` : ""}
           <div class="service-public-info">
             <h3>${escapeHtml(service[`title_${lang}`] || service.title_fr || "")}</h3>
             <button type="button" class="service-description-toggle" aria-expanded="false">
@@ -265,7 +265,7 @@ async function loadPublicServices() {
 
 // CHARGER LES PROJETS PUBLICS
 async function loadPublicProjects() {
-  console.log("CHARGEMENT DES PROJETS KBEM");
+  console.log("CHARGEMENT DES PROJETS RACKRDC");
   const grid = document.getElementById("projectsGrid");
   const emptyState = document.getElementById("projectsEmptyState");
 
@@ -293,7 +293,7 @@ async function loadPublicProjects() {
 console.log("TITRE À AFFICHER :", data[0].title_fr);
   grid.innerHTML = data.map(project => `
    <article class="project-card">
-     ${project.image_url ? `<img class="project-image" src="${escapeHtml(project.image_url)}" alt="${escapeHtml(project.title_fr || "Projet KBEM")}" style="width:100%;border-radius:10px;cursor:zoom-in;">` : ""}
+     ${project.image_url ? `<img class="project-image" src="${escapeHtml(project.image_url)}" alt="${escapeHtml(project.title_fr || "Projet RACKRDC")}" style="width:100%;border-radius:10px;cursor:zoom-in;">` : ""}
       <h3>${escapeHtml(project[`title_${lang}`] || project.title_fr || "")}</h3>
       <p>${escapeHtml(project[`description_${lang}`] || project.description_fr || "")}</p>
     </article>
@@ -304,7 +304,7 @@ console.log("TITRE À AFFICHER :", data[0].title_fr);
 
 
 async function loadPublicTeam() {
-  console.log("CHARGEMENT DE L'EQUIPE KBEM");
+  console.log("CHARGEMENT DE L'EQUIPE RACKRDC");
   if (!sb) return;
 
   const coverTargets = document.querySelectorAll("[data-team-cover]");
@@ -571,7 +571,7 @@ async function loadPublicAboutSections() {
     const { data, error } = await sb.from("company_stats")
       .select("label_fr,label_en,value,display_order")
       .eq("is_published", true).order("display_order", { ascending: true });
-    if (error) { console.error("Erreur chargement statistiques KBEM :", error); grid.innerHTML = ""; return; }
+    if (error) { console.error("Erreur chargement statistiques RACKRDC :", error); grid.innerHTML = ""; return; }
     if (!data || !data.length) { grid.innerHTML = ""; return; }
     const locale = lang === "fr" ? "fr-FR" : "en-US";
     grid.innerHTML = data.map((item, index) => {
@@ -623,12 +623,12 @@ async function loadPublicAboutSections() {
 async function loadPublicCompanySettings() {
   if (!sb) return;
   // Le logo doit être chargé sur toutes les pages, même celles sans bloc de coordonnées.
-  document.querySelectorAll(".brand-logo").forEach(img => { img.src = "assets/kbem-logo.svg"; });
+  document.querySelectorAll(".brand-logo").forEach(img => { img.src = "assets/rackrdc-logo.svg"; });
   const { data, error } = await sb.from("company_settings")
     .select("address,email,phone,secondary_phone,whatsapp,opening_hours,logo_url,social_links")
     .eq("id", 1).maybeSingle();
   if (error) {
-    console.error("Erreur chargement coordonnées KBEM :", error);
+    console.error("Erreur chargement coordonnées RACKRDC :", error);
     const addressEl = document.getElementById("publicCompanyAddress");
     if (addressEl) addressEl.textContent = "Coordonnées momentanément indisponibles.";
     return;
@@ -646,8 +646,8 @@ async function loadPublicCompanySettings() {
       floatingWhatsapp = document.createElement("a");
       floatingWhatsapp.id = "kbemFloatingWhatsapp";
       floatingWhatsapp.className = "kbem-floating-whatsapp";
-      floatingWhatsapp.setAttribute("aria-label", "Contacter KBEM TECHNOLOGY sur WhatsApp");
-      floatingWhatsapp.setAttribute("title", "Discuter avec KBEM TECHNOLOGY sur WhatsApp");
+      floatingWhatsapp.setAttribute("aria-label", "Contacter RACKRDC sur WhatsApp");
+      floatingWhatsapp.setAttribute("title", "Discuter avec RACKRDC sur WhatsApp");
       floatingWhatsapp.target = "_blank";
       floatingWhatsapp.rel = "noopener noreferrer";
       floatingWhatsapp.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16.02 3C8.86 3 3.04 8.8 3.04 15.94c0 2.28.6 4.5 1.75 6.47L3 29l6.78-1.77a13 13 0 0 0 6.23 1.58h.01c7.15 0 12.97-5.81 12.98-12.96A12.9 12.9 0 0 0 25.2 6.6 12.9 12.9 0 0 0 16.02 3Zm0 23.6h-.01a10.8 10.8 0 0 1-5.5-1.5l-.4-.24-4.02 1.05 1.07-3.91-.26-.41a10.72 10.72 0 0 1-1.65-5.65c0-5.93 4.83-10.76 10.78-10.76 2.88 0 5.58 1.12 7.61 3.16a10.7 10.7 0 0 1 3.15 7.62c0 5.94-4.84 10.76-10.77 10.76Zm5.9-8.06c-.32-.16-1.9-.94-2.2-1.05-.3-.11-.51-.16-.73.16-.21.32-.84 1.05-1.03 1.26-.19.21-.38.24-.7.08-.32-.16-1.35-.5-2.57-1.6-.95-.84-1.6-1.88-1.79-2.2-.19-.32-.02-.49.14-.65.14-.14.32-.38.48-.57.16-.19.21-.32.32-.54.11-.21.05-.4-.03-.56-.08-.16-.73-1.75-1-2.4-.26-.63-.53-.54-.73-.55h-.62c-.21 0-.56.08-.86.4-.3.32-1.12 1.1-1.12 2.68 0 1.58 1.15 3.1 1.31 3.31.16.21 2.26 3.45 5.48 4.84.77.33 1.37.53 1.84.68.77.24 1.47.2 2.02.12.62-.1 1.9-.78 2.17-1.53.27-.75.27-1.4.19-1.53-.08-.13-.29-.21-.61-.37Z"/></svg>';
@@ -658,7 +658,7 @@ async function loadPublicCompanySettings() {
     const activeWhatsappMessage = Array.isArray(whatsappConfig?.whatsapp_messages)
       ? whatsappConfig.whatsapp_messages.find(item => item && item.is_active && item.message)
       : null;
-    const greeting = activeWhatsappMessage?.message || "Bonjour KBEM TECHNOLOGY, je souhaite obtenir des informations sur vos services.";
+    const greeting = activeWhatsappMessage?.message || "Bonjour RACKRDC, je souhaite obtenir des informations sur vos services.";
     floatingWhatsapp.href = "https://wa.me/" + floatingWhatsappNumber + "?text=" + encodeURIComponent(greeting);
     floatingWhatsapp.hidden = false;
   } else if (floatingWhatsapp) {
@@ -811,7 +811,7 @@ async function loadPublicCompanySettings() {
     grid.innerHTML = visible.map(project => {
       const sub = categoryById.get(project.category_id);
       const root = sub ? rootById.get(sub.parent_id) : null;
-      const categoryName = root ? (root["name_" + lang] || root.name_fr) : (lang === "fr" ? "Réalisation KBEM" : "KBEM project");
+      const categoryName = root ? (root["name_" + lang] || root.name_fr) : (lang === "fr" ? "Réalisation RACKRDC" : "RACKRDC project");
       const subName = sub ? (sub["name_" + lang] || sub.name_fr) : "";
       const title = project["title_" + lang] || project.title_fr || project.title || "";
       const description = project["description_" + lang] || project.description_fr || "";
@@ -934,7 +934,7 @@ if (document.readyState === "loading") {
   initPublicContent();
 }
 })();
-// ===== KBEM PROJECT LIGHTBOX =====
+// ===== RACKRDC PROJECT LIGHTBOX =====
 
 let currentProjectIndex = 0;
 
@@ -957,7 +957,7 @@ document.addEventListener("click", function(e) {
   <button id="prevProject">&#10094;</button>
 
   <div class="lightbox-content">
-    <img id="lightboxImage" src="" alt="Projet KBEM">
+    <img id="lightboxImage" src="" alt="Projet RACKRDC">
 
     <div id="lightboxInfo">
       <h3 id="lightboxTitle"></h3>
@@ -1031,7 +1031,7 @@ document.addEventListener("keydown", function(e) {
   }
 
 });
-// ===== KBEM WHY CHOOSE US ACCORDION =====
+// ===== RACKRDC WHY CHOOSE US ACCORDION =====
 
 document.addEventListener("click", event => {
   const button = event.target.closest(".why-question");
