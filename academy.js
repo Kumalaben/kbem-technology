@@ -1,7 +1,7 @@
 
 (() => {
   // ===== CONNEXION SUPABASE =====
-  const cfg = window.RACKRDC_CONFIG || window.KBEM_CONFIG || {};
+  const cfg = window.RACKRDC_CONFIG || {};
 
   const ready =
     typeof cfg.SUPABASE_URL === "string" &&
