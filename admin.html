@@ -1,8 +1,8 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Administration | KBEM TECHNOLOGY</title><link rel="stylesheet" href="styles.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body class="admin-body"><header class="topbar"><a class="brand" href="index.html"><img class="brand-logo" src="assets/kbem-logo.svg" alt="KBEM TECHNOLOGY"><span>KBEM <b>TECHNOLOGY</b><small>ADMINISTRATION</small></span></a><a href="index.html" class="textlink">← Site public</a></header><main class="admin-wrap"><section class="admin-card" id="loginPanel"><p class="eyebrow">SECURE ACCESS</p><h1>Espace administrateur</h1><p>Connectez-vous avec le compte créé dans Supabase Authentication.</p><form id="loginForm" class="form"><input type="email" name="email" placeholder="Adresse e-mail" required><input type="password" name="password" placeholder="Mot de passe" required><button class="btn">Se connecter</button><p id="loginStatus" class="form-status"></p></form></section><section id="dashboard" hidden><div class="admin-heading"><div><p class="eyebrow">CONTROL CENTER</p><h1>Tableau de bord</h1><p id="welcome"></p></div><button class="outline" id="logoutBtn">Déconnexion</button></div><div class="admin-grid"><article class="admin-tile"><b id="newsletterCount">—</b><span>Abonnés actifs à la newsletter</span></article><article class="admin-tile"><b id="quotesCount">—</b><span>Demandes de devis</span></article><article class="admin-tile"><b id="appsCount">—</b><span>Candidatures</span></article></div><section class="admin-card" id="companySettingsCard">
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Administration | RACKRDC</title><link rel="stylesheet" href="styles.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body class="admin-body"><header class="topbar"><a class="brand" href="index.html"><img class="brand-logo" src="assets/rackrdc-logo.svg" alt="RACKRDC"><span>RACKRDC <b>TECHNOLOGY</b><small>ADMINISTRATION</small></span></a><a href="index.html" class="textlink">← Site public</a></header><main class="admin-wrap"><section class="admin-card" id="loginPanel"><p class="eyebrow">SECURE ACCESS</p><h1>Espace administrateur</h1><p>Connectez-vous avec le compte créé dans Supabase Authentication.</p><form id="loginForm" class="form"><input type="email" name="email" placeholder="Adresse e-mail" required><input type="password" name="password" placeholder="Mot de passe" required><button class="btn">Se connecter</button><p id="loginStatus" class="form-status"></p></form></section><section id="dashboard" hidden><div class="admin-heading"><div><p class="eyebrow">CONTROL CENTER</p><h1>Tableau de bord</h1><p id="welcome"></p></div><button class="outline" id="logoutBtn">Déconnexion</button></div><div class="admin-grid"><article class="admin-tile"><b id="newsletterCount">—</b><span>Abonnés actifs à la newsletter</span></article><article class="admin-tile"><b id="quotesCount">—</b><span>Demandes de devis</span></article><article class="admin-tile"><b id="appsCount">—</b><span>Candidatures</span></article></div><section class="admin-card" id="companySettingsCard">
   <h2>Identité visuelle de l'entreprise</h2>
-  <p>Le logo affiché sur le site public et KBEM Academy. Vous pourrez le remplacer à tout moment.</p>
+  <p>Le logo affiché sur le site public et RACKRDC Academy. Vous pourrez le remplacer à tout moment.</p>
   <div class="company-logo-manager">
-    <img id="companyLogoPreview" src="assets/kbem-logo.svg" alt="Aperçu du logo KBEM TECHNOLOGY">
+    <img id="companyLogoPreview" src="assets/rackrdc-logo.svg" alt="Aperçu du logo RACKRDC">
     <div class="form">
       <label for="companyLogoFile">Remplacer le logo (PNG, JPG, WEBP ou SVG — 2 Mo maximum)</label>
       <input type="file" id="companyLogoFile" accept="image/png,image/jpeg,image/webp,image/svg+xml">
@@ -35,10 +35,10 @@
 
 <section class="admin-card" id="socialLinksAdminCard">
   <h2>Gestion des réseaux sociaux</h2>
-  <p>Gérez ici les icônes et les liens affichés dans le pied de page du site KBEM TECHNOLOGY.</p>
+  <p>Gérez ici les icônes et les liens affichés dans le pied de page du site RACKRDC.</p>
   <div class="social-admin-manager">
-    <h2>Réseaux sociaux de KBEM TECHNOLOGY</h2>
-    <p>Ajoutez les liens officiels de vos pages. Chaque réseau peut être publié ou dépublié indépendamment. Les liens publiés apparaîtront dans le pied de page de l'accueil, de KBEM Academy et des réalisations.</p>
+    <h2>Réseaux sociaux de RACKRDC</h2>
+    <p>Ajoutez les liens officiels de vos pages. Chaque réseau peut être publié ou dépublié indépendamment. Les liens publiés apparaîtront dans le pied de page de l'accueil, de RACKRDC Academy et des réalisations.</p>
     <form id="socialLinkForm" class="form">
       <input type="hidden" id="socialLinkId">
       <label for="socialName">Nom du réseau social</label>
@@ -75,7 +75,7 @@
     <label for="whatsappMessageTitle">Nom du message (repère administratif)</label>
     <input id="whatsappMessageTitle" placeholder="Ex. Demande générale" required>
     <label for="whatsappMessageText">Texte envoyé sur WhatsApp</label>
-    <textarea id="whatsappMessageText" rows="4" maxlength="1000" placeholder="Bonjour KBEM TECHNOLOGY, je souhaite obtenir des informations sur vos services." required></textarea>
+    <textarea id="whatsappMessageText" rows="4" maxlength="1000" placeholder="Bonjour RACKRDC, je souhaite obtenir des informations sur vos services." required></textarea>
     <small class="form-help">Ce texte sera prérempli dans WhatsApp. Le visiteur pourra le modifier avant de l'envoyer.</small>
     <div class="technology-logo-form-actions">
       <button type="submit" class="btn" id="whatsappMessageSubmitBtn">Ajouter le message</button>
@@ -299,7 +299,7 @@
 </div>
 <!-- FIN GESTION DES PROJETS -->
   
-<!-- ===== GESTION DE L'EQUIPE KBEM ===== -->
+<!-- ===== GESTION DE L'EQUIPE RACKRDC ===== -->
 
 <section class="admin-card">
   <h2>Gestion de la présentation</h2>
@@ -513,10 +513,10 @@
 
 <!-- ===== FIN GESTION DE L'EQUIPE ===== -->
   
-<!-- ===== GESTION KBEM ACADEMY ===== -->
+<!-- ===== GESTION RACKRDC ACADEMY ===== -->
 
 <section class="admin-card">
-  <h2>Gestion de KBEM ACADEMY</h2>
+  <h2>Gestion de RACKRDC ACADEMY</h2>
 
   <form id="academyCourseForm" class="form">
 
@@ -646,7 +646,7 @@
 </div>
 </section>
 
-<!-- ===== FIN GESTION KBEM ACADEMY ===== -->
+<!-- ===== FIN GESTION RACKRDC ACADEMY ===== -->
 
 
 
@@ -661,7 +661,7 @@
     <input id="newsletterPreview" maxlength="180" placeholder="Une courte phrase visible dans la boîte de réception">
     <label for="newsletterBody">Votre message</label>
     <textarea id="newsletterBody" rows="9" maxlength="12000" placeholder="Bonjour,\n\nNous avons le plaisir de vous informer..." required></textarea>
-    <small class="form-help">Le texte sera présenté dans un e-mail aux couleurs de KBEM TECHNOLOGY. Les retours à la ligne seront conservés.</small>
+    <small class="form-help">Le texte sera présenté dans un e-mail aux couleurs de RACKRDC. Les retours à la ligne seront conservés.</small>
     <button type="submit" class="btn" id="newsletterSaveDraftBtn">Enregistrer le brouillon</button>
     <small class="form-help">L’enregistrement ne déclenche aucun envoi. Vous pourrez retrouver le brouillon dans l’historique.</small>
     <p id="newsletterCampaignStatus" class="form-status" role="status" aria-live="polite"></p>
@@ -676,7 +676,7 @@
 
   <section class="admin-card" id="newsletterSubscribersCard">
     <h2>Abonnés à la newsletter</h2>
-    <p>Consultez et gérez les personnes qui ont donné leur accord pour recevoir les actualités de KBEM TECHNOLOGY.</p>
+    <p>Consultez et gérez les personnes qui ont donné leur accord pour recevoir les actualités de RACKRDC.</p>
     <input type="search" id="newsletterSubscribersSearch" placeholder="Rechercher un abonné par nom ou e-mail..." class="admin-search">
     <p id="newsletterSubscribersTotal">Chargement des abonnés...</p>
     <div id="newsletterSubscribersList">Chargement...</div>
