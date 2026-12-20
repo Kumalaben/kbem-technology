@@ -1,7 +1,7 @@
 
 (() => {
   // ===== CONNEXION SUPABASE =====
-  const cfg = window.KBEM_CONFIG || {};
+  const cfg = window.RACKRDC_CONFIG || window.KBEM_CONFIG || {};
 
   const ready =
     typeof cfg.SUPABASE_URL === "string" &&
@@ -16,10 +16,10 @@
 
   let lang = "fr";
 
-  // Charger le logo commun à KBEM TECHNOLOGY et KBEM Academy
+  // Charger le logo commun à RACKRDC et RACKRDC Academy
   async function loadAcademyCompanyLogo() {
     if (!sb) return;
-    document.querySelectorAll(".brand-logo").forEach(img => { img.src = "assets/kbem-logo.svg"; });
+    document.querySelectorAll(".brand-logo").forEach(img => { img.src = "assets/rackrdc-logo.svg"; });
     const { data, error } = await sb.from("company_settings").select("logo_url").eq("id", 1).maybeSingle();
     if (!error && data?.logo_url) {
       document.querySelectorAll(".brand-logo").forEach(img => { img.src = data.logo_url; });
@@ -292,7 +292,7 @@ document.addEventListener("keydown", function(event) {
 });
 
 
-// ENREGISTRER UNE INSCRIPTION KBEM ACADEMY
+// ENREGISTRER UNE INSCRIPTION RACKRDC ACADEMY
 document.getElementById("academyRegistrationForm")
   ?.addEventListener("submit", async function (event) {
     event.preventDefault();
