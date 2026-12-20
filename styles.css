@@ -3398,3 +3398,33 @@ body:not(.admin-body) button:focus-visible {
   }
 }
 /* ===== FIN TAILLE FIXE DU LOGO PRINCIPAL ===== */
+
+
+/* ===== APERÇUS DES PHOTOS DE PROJETS DANS L'ADMINISTRATION ===== */
+.project-admin-preview {
+  display: block;
+  width: min(100%, 420px);
+  max-height: 240px;
+  object-fit: cover;
+  object-position: center;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin: 10px 0 16px;
+  background: #f2f7fc;
+}
+.project-admin-list-image {
+  display: block;
+  width: min(100%, 360px);
+  max-height: 210px;
+  object-fit: cover;
+  object-position: center;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin: 10px 0 14px;
+  background: #f2f7fc;
+}
+.project-admin-no-image {
+  color: var(--muted);
+  font-size: 13px;
+  font-style: italic;
+}
