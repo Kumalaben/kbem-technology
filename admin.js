@@ -534,6 +534,7 @@ async function loadProjects() {
     ${pageData.map(x => `
       <div class="list-row">
         <h3>${escapeHtml(x.title_fr || "")}</h3>
+        ${x.image_url ? `<img class="project-admin-list-image" src="${escapeHtml(x.image_url)}" alt="Aperçu du projet ${escapeHtml(x.title_fr || "")}" loading="lazy">` : '<p class="project-admin-no-image">Aucune photo enregistrée pour ce projet.</p>'}
 
         <p><strong>English :</strong>
           ${escapeHtml(x.title_en || "")}
@@ -610,6 +611,8 @@ async function loadProjects() {
       $("editProjectLocation").value = project.location || "";
       $("editProjectCompletedAt").value = project.completed_at || "";
       $("editProjectImage").value = project.image_url || "";
+      const editPreview = $("editProjectImagePreview");
+      if (editPreview) { editPreview.src = project.image_url || ""; editPreview.hidden = !project.image_url; }
 
       $("editProjectStatus").textContent = "";
       $("editProjectPanel").hidden = false;
@@ -1722,6 +1725,29 @@ $("serviceForm").addEventListener("submit", async e => {
     status("serviceStatus", "Erreur : " + error.message);
   } finally {
     if (submitButton) submitButton.disabled = false;
+  }
+});
+
+// APERÇU DE LA PHOTO DU NOUVEAU PROJET
+$("projectImageFile")?.addEventListener("change", event => {
+  const file = event.currentTarget.files?.[0];
+  const preview = $("projectImagePreview");
+  if (!preview) return;
+  if (!file) { preview.removeAttribute("src"); preview.hidden = true; return; }
+  preview.src = URL.createObjectURL(file);
+  preview.hidden = false;
+});
+
+// APERÇU DE LA NOUVELLE PHOTO D'UN PROJET EN MODIFICATION
+$("editProjectImageFile")?.addEventListener("change", event => {
+  const file = event.currentTarget.files?.[0];
+  const preview = $("editProjectImagePreview");
+  if (!preview) return;
+  if (file) { preview.src = URL.createObjectURL(file); preview.hidden = false; }
+  else {
+    const currentUrl = $("editProjectImage")?.value || "";
+    if (currentUrl) { preview.src = currentUrl; preview.hidden = false; }
+    else { preview.removeAttribute("src"); preview.hidden = true; }
   }
 });
 
