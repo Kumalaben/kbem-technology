@@ -4,6 +4,3 @@ window.RACKRDC_CONFIG = {
   SUPABASE_URL: "https://xxrfxtwlihyepwayrbva.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_WdKVGWI6fEZNIk5jJ7hOVw_d1gVCFCk"
 };
-
-// Alias de compatibilité temporaire pour les scripts historiques.
-window.KBEM_CONFIG = window.RACKRDC_CONFIG;
